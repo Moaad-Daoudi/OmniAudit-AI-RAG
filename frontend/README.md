@@ -1,4 +1,4 @@
-# OmniAudit AI · Interface React
+# Trivium AI · Interface React
 
 Par défaut, l’interface utilise le mode connecté et les dossiers enregistrés dans la [plateforme locale](../platform_api/README.md). Ce sont les analystes qui créent les dossiers et importent les pièces ; l’extraction, l’indexation du contrat et le rapprochement appellent les services locaux. Pour explorer les huit maquettes sans serveur métier, démarrer explicitement en mode démo avec `VITE_API_MODE=mock`. Les données de démonstration sont synthétiques.
 

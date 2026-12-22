@@ -1,4 +1,4 @@
-# OmniAudit AI — Sovereign Accounts Payable & Contract Intelligence Platform
+# Trivium AI — Sovereign Accounts Payable & Contract Intelligence Platform
 
 ![Offline Sovereign](https://img.shields.io/badge/Deployment-100%25%20Offline%20On--Premise-0F172A?style=flat-square)
 ![Hardware Budget](https://img.shields.io/badge/Hardware-4%20GB%20VRAM%20%7C%2016%20GB%20RAM-2563EB?style=flat-square)
@@ -6,7 +6,7 @@
 ![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%7C%20TypeScript%20%7C%20Three.js-0284C7?style=flat-square)
 ![Tests](https://img.shields.io/badge/Automated%20Tests-2%2C764%20Passing-15803D?style=flat-square)
 
-**OmniAudit AI** is an enterprise-grade, **100% local and sovereign** Accounts Payable (AP) auditing and contract verification platform. It automates three-way matching (**Invoice ↔ Purchase Order ↔ Goods Received Note**) and verifies every financial discrepancy directly against supplier contracts with verbatim, page-level citations — without sending a single byte of sensitive financial data to external cloud AI APIs.
+**Trivium AI** is an enterprise-grade, **100% local and sovereign** Accounts Payable (AP) auditing and contract verification platform. It automates three-way matching (**Invoice ↔ Purchase Order ↔ Goods Received Note**) and verifies every financial discrepancy directly against supplier contracts with verbatim, page-level citations — without sending a single byte of sensitive financial data to external cloud AI APIs.
 
 ---
 
@@ -14,7 +14,7 @@
 
 Enterprise finance teams routinely lose 1–3% of procurement spend to undetected unit-price overbilling, quantity discrepancies against warehouse receipts, duplicate invoices, and unapplied late-delivery penalties. Cloud-only AI tools are frequently blocked by corporate data-sovereignty, GDPR, and banking compliance policies, while naive LLM pipelines hallucinate numbers and contract clauses.
 
-**OmniAudit AI solves this through strict separation of concerns:**
+**Trivium AI solves this through strict separation of concerns:**
 - **Deterministic `Decimal` Engine** handles 100% of financial arithmetic, tax verification, tolerance caps, and duplicate detection.
 - **Hybrid Local Contract RAG (`pgvector` + `BM25` + `RRF`)** retrieves exact contractual clauses and verifies every quoted passage and 1-based page number in Python before presenting it.
 - **Mandatory Human-in-the-Loop (`HITL`) Governance** enforces role-based segregation of duties (**AP Analyst**, **Finance Approver**, **System Admin**) and logs every action in a tamper-proof PostgreSQL audit journal.

@@ -92,7 +92,7 @@ export function Brand({ close }: { close?: () => void }) {
         <path fill="#5bb8ff" d="M18 0 35 10v19L18 39 1 29V10zm0 6L6 13v13l12 7 12-7V13z" fillRule="evenodd" />
         <path fill="#ff9e44" d="m9 19 3-3 5 5L30 8l3 3-16 16z" />
       </svg>
-      OmniAudit <span>AI</span>
+      Trivium <span>AI</span>
     </Link>
   )
 }
