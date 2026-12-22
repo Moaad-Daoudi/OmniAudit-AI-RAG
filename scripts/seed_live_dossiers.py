@@ -18,6 +18,7 @@ import httpx
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_ROOT = REPO_ROOT / "data" / "dossiers"
+PRESENTATION_ROOT = REPO_ROOT / "data" / "presentation_10_cases"
 PLATFORM_URL = "http://127.0.0.1:8003"
 
 CONTRACTS = [
@@ -130,6 +131,16 @@ def organize_folders(companies: list[dict]) -> list[dict]:
             copied[kind] = dst
         bundles.append({**comp, "dir": dest_dir, "copied": copied})
     print(f"[OK] Organized {len(bundles)} company PDF folders in {OUT_ROOT.relative_to(REPO_ROOT)}")
+
+    # Copy the 10 reserved presentation cases (eval cases 01..10 covering all 10 contracts)
+    PRESENTATION_ROOT.mkdir(parents=True, exist_ok=True)
+    reserved = [b for b in bundles if b["folder"].startswith(tuple(f"{n:02d}_eval_case_" for n in range(4, 14)))]
+    for idx, b in enumerate(reserved, start=1):
+        pdir = PRESENTATION_ROOT / f"Case_{idx:02d}_{b['contrat']}"
+        pdir.mkdir(parents=True, exist_ok=True)
+        for kind, src_pdf in b["copied"].items():
+            shutil.copy2(src_pdf, pdir / f"{kind}.pdf")
+    print(f"[OK] Prepared {len(reserved)} reserved presentation folders in {PRESENTATION_ROOT.relative_to(REPO_ROOT)}")
     return bundles
 
 
@@ -191,12 +202,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Organize ALL company PDFs and seed live OmniAudit dossiers")
     parser.add_argument("--copy-only", action="store_true", help="Only organize data/dossiers/ without calling platform_api")
     parser.add_argument("--all", action="store_true", help="Seed ALL discovered dossiers into platform_api")
+    parser.add_argument("--skip-presentation", action="store_true", help="Skip the 10 reserved presentation cases so you can upload them live")
     parser.add_argument("--limit", type=int, default=10, help="Number of dossiers to seed (default: 10; ignored with --all)")
     parser.add_argument("--url", default=PLATFORM_URL, help="platform_api base URL")
     args = parser.parse_args()
 
     companies = discover_companies()
     bundles = organize_folders(companies)
+    if args.skip_presentation:
+        reserved_prefixes = tuple(f"{n:02d}_eval_case_" for n in range(4, 14))
+        bundles = [b for b in bundles if not b["folder"].startswith(reserved_prefixes)]
+        print(f"[INFO] Skipped 10 presentation cases -> {len(bundles)} dossiers ready to seed")
     if not args.copy_only:
         target = bundles if args.all else bundles[: args.limit]
         seed_platform(target, args.url)

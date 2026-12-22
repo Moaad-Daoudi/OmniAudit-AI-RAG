@@ -153,12 +153,6 @@ export default function Landing({
     }
   }, [])
 
-  useEffect(() => {
-    if (!visible || !playing || reduced) return
-    const timer = setTimeout(() => play(false), 8000)
-    return () => clearTimeout(timer)
-  }, [visible, playing, reduced])
-
   const inspect = (path: string) => {
     if (path === 'contract')
       return navigate(role === 'Admin' ? '/fournisseurs' : role === 'Approbateur' ? '/regles' : '/contrats')
