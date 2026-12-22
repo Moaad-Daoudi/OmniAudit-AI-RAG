@@ -106,32 +106,31 @@ All core components are evaluated independently on real and public datasets rath
 ## Quickstart (Local Deployment)
 
 ### Prerequisites
-- Docker Desktop (PostgreSQL `pgvector`, Redis, MinIO)
-- Python 3.11+ & Node.js 20+
-- Ollama running locally with `phi3.5:3.8b` (optional for mock/CPU-only testing)
+- Docker Desktop, started (PostgreSQL `pgvector`, Redis, MinIO)
+- Python 3.11+ and Node.js 20+
+- Ollama with a local model: `ollama pull qwen2.5:7b` (or `phi3.5:3.8b` on a 4 GB GPU)
+- `.env` copied from `.env.example` and filled in
 
-### 1. Start Local Infrastructure
+### 1. Check the Machine
 ```powershell
-docker compose up -d postgres redis minio
+powershell -ExecutionPolicy Bypass -File scripts\demarrer.ps1 -Verifier
 ```
+Every missing item is listed with the command that fixes it. Nothing is started.
 
-### 2. Initialize Environment & Database (First Time Only)
-Copy `.env.example` to `.env`, then run migrations and seed the 3 role accounts (`analyste@omniaudit.local`, `approbateur@omniaudit.local`, `admin@omniaudit.local`):
+### 2. Launch the Full Stack (1 Command)
 ```powershell
-. .\scripts\load-env.ps1
-python -m alembic -c platform_api\alembic.ini upgrade head
-$env:PLATFORM_SEED_PASSWORD = "OmniAudit2026!"
-python -m platform_api.seed
-Remove-Item Env:PLATFORM_SEED_PASSWORD
+powershell -ExecutionPolicy Bypass -File scripts\demarrer.ps1
 ```
+The script starts the containers, applies the migrations, creates the contract storage, then starts the five services **with the real local models**. On the first start it asks for the password of the three local accounts; it is never written to disk.
 
-### 3. Launch the Full Stack (1 Command)
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1 -Minimized
-```
-Open **http://localhost:5173** to access the 3D Digital Twin home page and role-based audit cockpit.
+| Option | Effect |
+| :--- | :--- |
+| `-Modele phi3.5:3.8b` | Uses another Ollama model |
+| `-Simule` | Fixed answers instead of the models, for a machine without Ollama |
 
-To stop all services cleanly:
+Open **http://localhost:5173**. The bottom-left corner always says whether the AI is real or simulated.
+
+### 3. Stop
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
 ```

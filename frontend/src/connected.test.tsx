@@ -1,21 +1,32 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
-import Connected from './Connected'
+import Connected, { totals } from './Connected'
+import type { Health } from './api/http'
+import { aiMode } from './System'
+import { Synthesis, explain } from './Case'
+import type { AuditReport } from './api/schemas'
 import { amount } from './remote'
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
-  vi.unstubAllEnvs()
+  sessionStorage.clear()
 })
 
-async function open(role: string) {
+const health = (mode: string) => ({ services: [
+  { service: 'documents', disponible: true, delai_ms: 3, ia: { mode: 'aucune' } },
+  { service: 'rapprochement', disponible: true, delai_ms: 4, ia: { mode, modele: mode === 'reelle' ? 'qwen3:8b' : null,
+    tolerances: { rounding_epsilon: '0.02', price_tolerance_percent: '0.00', qty_tolerance_percent: '0.00', delivery_grace_days: 0 } } },
+  { service: 'contrats', disponible: true, delai_ms: 5, ia: { mode, modele: mode === 'reelle' ? 'qwen3:8b' : null } },
+] }) as Health
+
+function start(role: string, path: string, mode = 'reelle') {
   const permissions = role === 'approbateur' ? ['dossiers:decision'] : ['dossiers:creation', 'dossiers:traitement']
   const item = { id: 'abc', supplier: 'Test', date: '2026-12-20', status: 'À traiter', version: 1,
     risk: null, amount: null, penalty: null, affectation_id: 'user', documents: [{ id: 'x', type: 'invoice', nom: 'test.pdf' }] }
   const responses: Record<string, unknown> = {
-    '/auth/login': { access_token: 'test', expires_in: 900 },
+    '/api/v1/sante': health(mode),
     '/api/v1/utilisateurs/me': { id: 'user', email: 'test@local', role, permissions },
     '/api/v1/dossiers': { items: [item], total: 1 },
     '/api/v1/dossiers/abc': item,
@@ -30,26 +41,27 @@ async function open(role: string) {
     return data ? Response.json(data) : new Response(null, { status: 401 })
   })
   vi.stubGlobal('fetch', request)
-  render(<MemoryRouter><Connected/></MemoryRouter>)
-  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'test@local' } })
-  fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'fictif' } })
-  fireEvent.click(screen.getByText('Se connecter'))
-  fireEvent.click(await screen.findByText('Test'))
-  await screen.findByText('Historique des décisions')
+  sessionStorage.setItem('connected_role', role)
+  render(<MemoryRouter initialEntries={[path]}><Connected/></MemoryRouter>)
+  return request
+}
+async function open(role: string) {
+  const request = start(role, '/dossiers/abc')
+  await screen.findByText('Test')
   return request
 }
 
-it.each(['analyste','admin'])('autorise le traitement sans décision pour %s puis traite un 401 PDF', async role => {
+it.each(['analyste', 'admin'])('autorise le traitement sans décision pour %s', async role => {
   await open(role)
-  expect(screen.getByText('Lancer l’audit')).toBeTruthy()
-  expect(screen.queryByText('Motif obligatoire')).toBeNull()
-  fireEvent.click(screen.getByText('Ouvrir le PDF'))
-  expect(await screen.findByText(/Session expirée/)).toBeTruthy()
-  expect(screen.getByText('Se connecter')).toBeTruthy()
+  fireEvent.click(screen.getByText('Rapprochement'))
+  expect(screen.getByText(/Lancer l’audit/)).toBeTruthy()
+  fireEvent.click(screen.getByText('Décision'))
+  expect(screen.queryByLabelText('Motif obligatoire')).toBeNull()
 })
 it('réserve la revue à l’approbateur et transmet le champ extrait avec sa valeur initiale', async () => {
   const request = await open('approbateur')
-  expect(screen.queryByText('Lancer l’audit')).toBeNull()
+  expect(screen.queryByText(/Lancer l’audit/)).toBeNull()
+  fireEvent.click(screen.getByText('Décision'))
   fireEvent.click(screen.getByText('Ajouter des corrections'))
   fireEvent.change(await screen.findByPlaceholderText('Nouvelle valeur'), { target: { value: '10' } })
   fireEvent.change(screen.getByLabelText('Décision'), { target: { value: 'demander_verification' } })
@@ -62,16 +74,35 @@ it('réserve la revue à l’approbateur et transmet le champ extrait avec sa va
       corrections: [{ document_id: 'x', field_path: 'lines.0.quantity', ancienne: '9', nouvelle: '10' }],
     })
   })
-  fireEvent.click(screen.getByText('Déconnexion'))
 })
 
-it.each(['analyste', 'approbateur', 'admin'])('ne propose aucun changement de rôle en HTTP pour %s', async role => {
-  vi.stubEnv('VITE_API_MODE', 'http')
-  await open(role)
-  expect(screen.getByText('Espace ' + role)).toBeTruthy()
-  expect(screen.queryByRole('button', {name: 'Passer en Approbateur (mode démo)'})).toBeNull()
-  expect(screen.queryByText('Mode démo')).toBeNull()
-  fireEvent.click(screen.getByText('Déconnexion'))
+it.each(['analyste', 'approbateur', 'admin'])('ne montre chaque page qu’une fois dans le menu de %s', async role => {
+  start(role, '/cockpit')
+  const menu = await screen.findByRole('navigation', { name: 'Menu principal' })
+  const links = [...menu.querySelectorAll('a')].map(a => a.getAttribute('href'))
+  expect(new Set(links).size).toBe(links.length)
+  expect(links).toContain('/cockpit')
+  expect(!!screen.queryByRole('link', { name: 'Nouveau dossier' })).toBe(role !== 'approbateur')
+})
+it('affiche les seuils communiqués par le service d’audit', async () => {
+  start('approbateur', '/regles')
+  expect(await screen.findByText('0,02')).toBeTruthy()
+  expect(screen.queryByText(/3,00/)).toBeNull()
+})
+it('prévient quand l’IA est simulée', async () => {
+  start('admin', '/sante', 'simulee')
+  expect(await screen.findByText(/réponses de l’IA sont simulées/)).toBeTruthy()
+  expect(screen.queryByText(/IA réelle/)).toBeNull()
+})
+it('n’annonce l’IA réelle que si tous les services le confirment', () => {
+  expect(aiMode(health('reelle')).label).toBe('IA réelle · qwen3:8b')
+  const mixed = health('reelle')
+  mixed.services[2].ia.mode = 'inconnue'
+  expect(aiMode(mixed).label).toBe('Mode IA inconnu')
+  mixed.services[1].ia.mode = 'simulee'
+  expect(aiMode(mixed).label).toBe('IA simulée')
+  mixed.services[0].disponible = false
+  expect(aiMode(mixed).label).toBe('Service arrêté')
 })
 
 it('affiche les euros sans remplacer les montants absents ou les autres devises', () => {
@@ -80,4 +111,28 @@ it('affiche les euros sans remplacer les montants absents ou les autres devises'
   expect(amount({ ...row, amount: 0 }, 'symbol')).toBe('0,00\u00a0€')
   expect(amount({ ...row, amount: null }, 'symbol')).toBe('Non disponible')
   expect(amount({ ...row, devise: 'MAD' }, 'symbol')).toBe('3\u202f562,20 MAD')
+})
+
+it('totalise chaque devise séparément', () => {
+  const rows = [{ amount: 10000, devise: 'EUR' }, { amount: 5000, devise: 'EUR' }, { amount: 20000, devise: 'MAD' }, { amount: null, devise: null }]
+  expect(totals(rows)).toBe('150,00\u00a0€\n200,00 MAD')
+  expect(totals([])).toBe('—')
+})
+
+it('explique les écarts en français et garde le texte du service sinon', () => {
+  const f = (type: string, deltas: Record<string, string>) => ({ type, deltas, line_reference: 'A-1', explanation: 'Service text.' }) as never
+  expect(explain(f('quantity_over_po', { invoiced_quantity: '110', admissible_quantity: '100', delta_quantity: '10' })))
+    .toBe('Article A-1 : 110 unités facturées pour 100 admissibles, soit 10 de trop.')
+  expect(explain(f('late_delivery', { delay_days: '5', expected_delivery_date: '2026-11-23', actual_delivery_date: '2026-11-28' })))
+    .toBe('Livraison reçue le 28/11/2026, prévue le 23/11/2026 : 5 jour(s) de retard.')
+  expect(explain(f('duplicate_invoice', {}))).toBe('Service text.')
+})
+
+it('n’attribue pas la synthèse simulée à une IA', () => {
+  const report = (model_info: string) => ({ executive_summary: 'Trois écarts.', metadata: { tolerance_config: { model_info } } }) as unknown as AuditReport
+  const { rerender, container } = render(<Synthesis report={report('fake-llm')}/>)
+  expect(container.textContent).toBe('')
+  rerender(<Synthesis report={report('ollama:qwen2.5:7b')}/>)
+  expect(screen.getByText('Trois écarts.')).toBeTruthy()
+  expect(screen.getByText(/Rédigée avec qwen2.5:7b/)).toBeTruthy()
 })

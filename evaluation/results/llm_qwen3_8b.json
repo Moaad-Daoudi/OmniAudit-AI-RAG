@@ -1,0 +1,518 @@
+{
+  "model": "qwen3:8b",
+  "scores": {
+    "questions": 47,
+    "answered_with_right_clause_pct": 97.5,
+    "wrongly_refused_pct": 0.0,
+    "correct_refusals_pct": 100.0,
+    "failed_generations": 1,
+    "median_seconds": 10.8,
+    "slowest_seconds": 122.3
+  },
+  "rows": [
+    {
+      "id": "Q-001",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.1"
+      ],
+      "right_clause": true,
+      "seconds": 25.5,
+      "answer": "Les factures sont payables à quarante-cinq (45) jours à compter de la date de facture."
+    },
+    {
+      "id": "Q-002",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3.1"
+      ],
+      "right_clause": true,
+      "seconds": 12.4,
+      "answer": "Une remise de 4 % est accordée sur le montant hors taxes de chaque commande dont la valeur dépasse 20 000 euros."
+    },
+    {
+      "id": "Q-003",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4.2"
+      ],
+      "right_clause": true,
+      "seconds": 10.43,
+      "answer": "Le plafond de la hausse annuelle de révision des prix est de 3 % du prix unitaire en vigueur."
+    },
+    {
+      "id": "Q-004",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.1"
+      ],
+      "right_clause": true,
+      "seconds": 12.5,
+      "answer": "Le taux des pénalités de retard est de 0,5 % par jour de retard."
+    },
+    {
+      "id": "Q-005",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.2"
+      ],
+      "right_clause": true,
+      "seconds": 10.64,
+      "answer": "Le plafond du montant total des pénalités de retard est de 10 % de la valeur hors taxes de la commande concernée."
+    },
+    {
+      "id": "Q-006",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "9"
+      ],
+      "right_clause": true,
+      "seconds": 11.38,
+      "answer": "La tolérance de quantité livrée par rapport à la quantité commandée est de ±5 %."
+    },
+    {
+      "id": "Q-007",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.1"
+      ],
+      "right_clause": true,
+      "seconds": 10.69,
+      "answer": "Les frais de transport forfaitaires de 150 euros sont facturés pour les commandes dont la valeur est inférieure à 5 000 euros hors taxes."
+    },
+    {
+      "id": "Q-008",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.2"
+      ],
+      "right_clause": true,
+      "seconds": 11.52,
+      "answer": "La clause 6.2 prévoit que les prix sont hors taxes et que la TVA est ajoutée au taux légal en vigueur à la date du fait générateur."
+    },
+    {
+      "id": "Q-009",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "10"
+      ],
+      "right_clause": true,
+      "seconds": 13.45,
+      "answer": "Le délai pour corriger un manquement grave avant résiliation est de trente (30) jours après mise en demeure."
+    },
+    {
+      "id": "Q-010",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "11"
+      ],
+      "right_clause": true,
+      "seconds": 10.15,
+      "answer": "La responsabilité du Fournisseur est limitée au montant des commandes concernées, sauf faute lourde ou intentionnelle."
+    },
+    {
+      "id": "Q-011",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "7"
+      ],
+      "right_clause": true,
+      "seconds": 11.19,
+      "answer": "Le délai de livraison est de vingt et un (21) jours calendaires"
+    },
+    {
+      "id": "Q-012",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3.2"
+      ],
+      "right_clause": true,
+      "seconds": 11.08,
+      "answer": "Une remise complémentaire de 2 % est accordée"
+    },
+    {
+      "id": "Q-013",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4.1"
+      ],
+      "right_clause": true,
+      "seconds": 10.93,
+      "answer": "l'indice sectoriel PRIX-IND publié par l'organisme statistique de référence"
+    },
+    {
+      "id": "Q-014",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "2.1"
+      ],
+      "right_clause": true,
+      "seconds": 8.96,
+      "answer": "Oui, les prix unitaires sont fermes pendant la première année du contrat."
+    },
+    {
+      "id": "Q-015",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.1"
+      ],
+      "right_clause": true,
+      "seconds": 9.69,
+      "answer": "Invoices are payable within sixty (60) days from the invoice date."
+    },
+    {
+      "id": "Q-016",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.1"
+      ],
+      "right_clause": true,
+      "seconds": 11.25,
+      "answer": "The late delivery penalty rate is 0.25 % per day of delay."
+    },
+    {
+      "id": "Q-017",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.2"
+      ],
+      "right_clause": true,
+      "seconds": 11.52,
+      "answer": "The cap on the total late delivery penalty is 8 % of the value excluding tax of the order concerned."
+    },
+    {
+      "id": "Q-018",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3.2"
+      ],
+      "right_clause": true,
+      "seconds": 11.59,
+      "answer": "A further discount of 1.5 % applies when the Buyer settles an order within ten (10) days."
+    },
+    {
+      "id": "Q-019",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4.2"
+      ],
+      "right_clause": true,
+      "seconds": 11.19,
+      "answer": "The cap on the annual price revision is 2.5 % of the unit price in force."
+    },
+    {
+      "id": "Q-020",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "9"
+      ],
+      "right_clause": true,
+      "seconds": 9.78,
+      "answer": "The quantity tolerance for delivered goods is plus or minus 8%."
+    },
+    {
+      "id": "Q-021",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.1"
+      ],
+      "right_clause": true,
+      "seconds": 10.48,
+      "answer": "The Supplier bears freight for orders above 8,000 euros."
+    },
+    {
+      "id": "Q-022",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.2"
+      ],
+      "right_clause": true,
+      "seconds": 9.34,
+      "answer": "Yes, the Buyer may withhold the disputed part of an invoice, provided that it notifies the Supplier of the dispute in writing."
+    },
+    {
+      "id": "Q-023",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "7"
+      ],
+      "right_clause": true,
+      "seconds": 9.36,
+      "answer": "fourteen (14) calendar days"
+    },
+    {
+      "id": "Q-024",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.2"
+      ],
+      "right_clause": true,
+      "seconds": 11.83,
+      "answer": "Clause 8.2 states that the total late delivery penalty is capped at 8 % of the value excluding tax of the order concerned."
+    },
+    {
+      "id": "Q-025",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "10"
+      ],
+      "right_clause": true,
+      "seconds": 12.1,
+      "answer": "Forty-five (45) days"
+    },
+    {
+      "id": "Q-026",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.2",
+        "2.1"
+      ],
+      "right_clause": true,
+      "seconds": 13.23,
+      "answer": "Yes, value added tax (VAT) is added to the prices."
+    },
+    {
+      "id": "Q-027",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "11"
+      ],
+      "right_clause": true,
+      "seconds": 10.81,
+      "answer": "The Supplier's liability is limited to the value of the orders concerned"
+    },
+    {
+      "id": "Q-028",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.1"
+      ],
+      "right_clause": true,
+      "seconds": 11.8,
+      "answer": "Le délai de paiement des factures est de quarante-cinq (45) jours à compter de la date de facture."
+    },
+    {
+      "id": "Q-029",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.1"
+      ],
+      "right_clause": true,
+      "seconds": 9.96,
+      "answer": "Une pénalité de 0,5 % par jour de retard est appliquée."
+    },
+    {
+      "id": "Q-030",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4.2"
+      ],
+      "right_clause": true,
+      "seconds": 14.65,
+      "answer": "Le plafond de la révision des prix est de 3 % du prix unitaire en vigueur."
+    },
+    {
+      "id": "Q-031",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "7.2"
+      ],
+      "right_clause": true,
+      "seconds": 13.49,
+      "answer": "Le préavis de résiliation est de 15 jours."
+    },
+    {
+      "id": "Q-032",
+      "answerable": true,
+      "found": null,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 122.32,
+      "answer": "ReadTimeout: timed out"
+    },
+    {
+      "id": "Q-033",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.2"
+      ],
+      "right_clause": true,
+      "seconds": 14.49,
+      "answer": "Aucune pénalité n'est due lorsque le retard résulte d'un cas de force majeure notifié par écrit."
+    },
+    {
+      "id": "Q-034",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.2"
+      ],
+      "right_clause": true,
+      "seconds": 12.83,
+      "answer": "Les parties peuvent convenir d'une échéance différente pour les commandes financées par lettre de crédit, selon les termes convenus entre elles."
+    },
+    {
+      "id": "Q-035",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3.1"
+      ],
+      "right_clause": true,
+      "seconds": 12.19,
+      "answer": "Invoices are payable within thirty (30) days from the invoice date."
+    },
+    {
+      "id": "Q-036",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4"
+      ],
+      "right_clause": true,
+      "seconds": 9.54,
+      "answer": "The warranty for the goods is twelve (12) months from delivery."
+    },
+    {
+      "id": "Q-037",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5"
+      ],
+      "right_clause": true,
+      "seconds": 10.44,
+      "answer": "ten (10) calendar days"
+    },
+    {
+      "id": "Q-038",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6"
+      ],
+      "right_clause": true,
+      "seconds": 9.02,
+      "answer": "Sixty (60) days written notice is required to terminate the agreement."
+    },
+    {
+      "id": "Q-039",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3"
+      ],
+      "right_clause": true,
+      "seconds": 10.38,
+      "answer": "Le délai de livraison est de quinze (15) jours calendaires à compter de la commande."
+    },
+    {
+      "id": "Q-040",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4"
+      ],
+      "right_clause": true,
+      "seconds": 9.04,
+      "answer": "Le préavis de résiliation est de soixante (60) jours."
+    },
+    {
+      "id": "Q-041",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 9.22,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-042",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 8.89,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-043",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 8.48,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-044",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 7.02,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-045",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 8.54,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-046",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 8.56,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-047",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 7.93,
+      "answer": "No supporting clause was found for this question."
+    }
+  ],
+  "date": "2026-12-22T21:33:48",
+  "embedding": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+}

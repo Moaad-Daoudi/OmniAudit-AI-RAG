@@ -35,6 +35,30 @@
 .connected dialog {width:94vw;margin:auto}
 .connected dialog::backdrop {background:#102038ad}
 .connected iframe {width:100%;height:72vh}
+.connected aside {gap:0}
+.connected .new-case {margin:26px 6px 4px;justify-content:center}
+.connected aside nav section>small {display:block;margin:20px 11px 6px}
+.connected aside nav a {margin:2px 0;padding:10px 11px}
+.connected aside .explore {margin:22px 0;padding:12px 11px 0}
+.connected .explore summary {font-size:13px;color:#aabdd6;cursor:pointer}
+.connected .explore[open] summary {margin-bottom:6px}
+.connected .ai-status {color:white;padding:16px 11px 4px}
+.connected .ai-status:hover {text-decoration:none;color:#91c9ff}
+.connected .ai-status small {display:block;margin:0;text-transform:none;letter-spacing:0;font-weight:400}
+.connected .ai-status[data-tone=amber] svg {color:#ffcb80}
+.connected .ai-status[data-tone=red] svg {color:#ff9f92}
+.connected .synthesis {background:var(--soft);border-radius:10px;padding:18px 20px;margin:18px 0}
+.connected .synthesis p {color:var(--text);max-width:75ch;line-height:1.65}
+.connected .role-switch {display:flex;align-items:center;gap:8px;color:#c5d7ea}
+.connected .indicators {margin-bottom:18px}
+.connected .stack>.primary {justify-self:start}
+.connected .services {display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.connected .services .sheet {margin:0}
+.connected .facts {display:grid;gap:8px;margin-top:16px}
+.connected .stack summary {cursor:pointer;color:var(--link)}
+.connected .stack details label {margin-top:12px}
+.connected .line {margin-bottom:12px}
+.connected .line h2 small {display:inline}
 @media(max-width:1100px) {
   .connected aside {display:flex;position:static;width:auto;padding:15px}
   .connected aside small {margin:8px 10px}

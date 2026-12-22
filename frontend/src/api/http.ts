@@ -12,6 +12,23 @@ export type Summary = Omit<Row, 'risk' | 'amount' | 'penalty'> & {
   version: number
   obsolete: boolean
 }
+export type ServiceHealth = {
+  service: 'documents' | 'rapprochement' | 'contrats'
+  disponible: boolean
+  delai_ms: number | null
+  ia: {
+    mode: 'reelle' | 'simulee' | 'inconnue' | 'aucune'
+    modele?: string | null
+    embeddings?: string | null
+    tolerances?: {
+      rounding_epsilon?: string
+      price_tolerance_percent?: string
+      qty_tolerance_percent?: string
+      delivery_grace_days?: number
+    }
+  }
+}
+export type Health = { services: ServiceHealth[] }
 export const pieces = {
   invoice: 'Facture', purchase_order: 'Bon de commande',
   goods_received_note: 'Bon de réception', contract: 'Contrat',
@@ -118,6 +135,10 @@ export class HttpApi {
       rows.push(...result.items)
       if (!result.items.length || rows.length >= result.total) return rows
     }
+  }
+
+  health() {
+    return this.read<Health>(root + '/sante')
   }
 
   journal(filters: Filters, page: number) {

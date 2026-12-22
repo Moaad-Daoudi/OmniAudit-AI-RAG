@@ -11,7 +11,7 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
-from . import views, workflow
+from . import health, views, workflow
 from .db import database, required
 from .models import AuditLog, Role, User
 from .security import (
@@ -142,6 +142,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     app.include_router(router)
     app.include_router(workflow.router)
     app.include_router(views.router)
+    app.include_router(health.router)
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):

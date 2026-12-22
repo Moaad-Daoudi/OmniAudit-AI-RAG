@@ -42,6 +42,27 @@ const labels: Record<string, string> = {
   delay_days: 'Retard (jours)',
 }
 
+const verdicts: Record<string, string> = {
+  supported_by_clause: 'Justifié par le contrat',
+  contradicted_by_clause: 'Non justifié par le contrat',
+  ambiguous: 'Clause ambiguë, à vérifier',
+  no_relevant_clause: 'Aucune clause applicable trouvée',
+}
+
+/** Phrase en français tirée des valeurs calculées ; à défaut, le texte du service. */
+export function explain(f: AuditReport['findings'][number]): string {
+  const d = f.deltas
+  const n = (value: string | null | undefined) => (value ?? '').replace('.', ',')
+  const day = (value: string) => value.split('-').reverse().join('/')
+  if (f.type === 'price_variance' && d.invoiced_unit_price && d.ordered_unit_price && d.delta_percent)
+    return `Article ${f.line_reference ?? missing} : prix unitaire facturé ${n(d.invoiced_unit_price)} au lieu de ${n(d.ordered_unit_price)} commandé, soit +${n(d.delta_percent)} %.`
+  if (f.type === 'quantity_over_po' && d.invoiced_quantity && d.admissible_quantity && d.delta_quantity)
+    return `Article ${f.line_reference ?? missing} : ${n(d.invoiced_quantity)} unités facturées pour ${n(d.admissible_quantity)} admissibles, soit ${n(d.delta_quantity)} de trop.`
+  if (f.type === 'late_delivery' && d.delay_days && d.expected_delivery_date && d.actual_delivery_date)
+    return `Livraison reçue le ${day(d.actual_delivery_date)}, prévue le ${day(d.expected_delivery_date)} : ${d.delay_days} jour(s) de retard.`
+  return f.explanation ?? missing
+}
+
 function findingChip(f: AuditReport['findings'][number]): string {
   const base = labels[f.type] ?? f.type
   if (f.deltas.delta_percent) return `${base} +${f.deltas.delta_percent.replace('.', ',')} %`
@@ -544,7 +565,7 @@ function ProofWorkbench({
             <h2 style={{ margin: 0 }}>Explication</h2>
             <small style={{ opacity: 0.65 }}>{finding.discrepancy_id}</small>
           </div>
-          <p style={{ marginBottom: 12 }}>{finding.explanation ?? missing}</p>
+          <p style={{ marginBottom: 12 }}>{explain(finding)}</p>
           <div style={{
             background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: 10,
             padding: '12px 14px', fontFamily: 'JetBrains Mono, monospace', fontSize: 12.5,
@@ -556,7 +577,7 @@ function ProofWorkbench({
             {exactFormula(finding, item.devise)}
           </div>
           <p style={{ fontSize: 12.5, margin: 0 }}>
-            <b>Statut contractuel :</b> {finding.contract_analysis?.status ?? 'Non évalué'}
+            <b>Statut contractuel :</b> {finding.contract_analysis ? verdicts[finding.contract_analysis.status] ?? finding.contract_analysis.status : 'Non évalué'}
           </p>
         </section>
 
@@ -614,6 +635,17 @@ function Viewer({ blob, title, page, close }: { blob: Blob; title: string; page?
   </dialog>
 }
 
+/** La synthèse n'est attribuée à un modèle que si le rapport en nomme un vrai. */
+export function Synthesis({ report }: { report: AuditReport }) {
+  const model = String(report.metadata?.tolerance_config?.model_info ?? '')
+  if (!report.executive_summary || !model.startsWith('ollama:')) return null
+  return <section className="synthesis" aria-label="Synthèse">
+    <h2>Synthèse</h2>
+    <p>{report.executive_summary}</p>
+    <small>Rédigée avec {model.slice(7)} à partir des écarts calculés par les règles. À relire avant toute décision.</small>
+  </section>
+}
+
 function Report({ api, item, report }: { api: HttpApi; item: Detail; report: AuditReport }) {
   const { run, notice, busy } = useAction()
   const contract = item.documents.find(d => d.type === 'contract')
@@ -634,9 +666,11 @@ function Report({ api, item, report }: { api: HttpApi; item: Detail; report: Aud
         <button disabled={busy} key={f} onClick={() => download(f)}>Exporter {f.toUpperCase()}</button>)}</div>
     </div>
     {notice}
+    <Synthesis report={report}/>
     {report.findings.map(f => <article key={f.discrepancy_id} data-finding={f.type}>
       <h2>{labels[f.type] ?? f.type} · {f.line_reference ?? missing}</h2>
-      <p>{f.explanation ?? missing}</p>
+      <p>{explain(f)}</p>
+      {f.contract_analysis && <p><b>{verdicts[f.contract_analysis.status] ?? f.contract_analysis.status}</b></p>}
       <dl className="flow">{Object.entries(f.deltas).map(([k, v]) =>
         <div key={k}><dt>{labels[k] ?? k}</dt><dd>{v != null && amounts.has(k) ? displayAmount(v, item.devise ?? null) : v ?? missing}</dd></div>)}</dl>
       <div className="flow">{f.document_evidence.map((ref, i) => {

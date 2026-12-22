@@ -1,0 +1,55 @@
+"""État mesuré des services et des modèles : ce que l'écran « État du système » affiche."""
+
+import os
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import httpx
+from fastapi import APIRouter
+
+from .security import Current
+
+router = APIRouter(prefix="/api/v1")
+
+# (clé, variable d'adresse, port, route d'état, route qui décrit les modèles)
+SERVICES = (
+    ("documents", "DOC_SERVICE_URL", 8001, "/health", None),
+    ("rapprochement", "RECONCILIATION_URL", 8002, "/health", "/ia"),
+    ("contrats", "RAG_SERVICE_URL", 8000, "/openapi.json", "/ia"),
+)
+
+# Un seul client : en créer un par appel fausserait le temps de réponse affiché.
+CLIENT = httpx.Client(timeout=3, trust_env=False)
+
+
+def read(url: str) -> dict | None:
+    """Réponse JSON d'une route, ou None si elle ne répond pas correctement."""
+    try:
+        response = CLIENT.get(url)
+        response.raise_for_status()
+        data = response.json()
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def probe(service: tuple) -> dict:
+    key, variable, port, alive, models = service
+    base = os.getenv(variable, f"http://127.0.0.1:{port}").rstrip("/")
+    start = time.perf_counter()
+    up = read(base + alive) is not None
+    delay = round((time.perf_counter() - start) * 1000)
+    details = read(base + models) if up and models else None
+    return {
+        "service": key,
+        "disponible": up,
+        "delai_ms": delay if up else None,
+        # Sans réponse de /ia, on ne sait pas si l'IA est réelle : on le dit.
+        "ia": details or {"mode": "aucune" if models is None else "inconnue"},
+    }
+
+
+@router.get("/sante")
+def health(user: Current) -> dict:
+    with ThreadPoolExecutor(len(SERVICES)) as pool:
+        return {"services": list(pool.map(probe, SERVICES))}
