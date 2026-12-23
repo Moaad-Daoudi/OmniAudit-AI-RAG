@@ -5,6 +5,7 @@ import hmac
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 import httpx
@@ -15,22 +16,34 @@ SAMPLES = Path(__file__).resolve().parents[1] / "rag_service/data/samples"
 TYPES = ("invoice", "purchase_order", "goods_received_note", "contract")
 
 
+RETRY_S = 0.5  # un service qui redémarre reprend la main en moins d'une seconde
+
+
 class Failure(Exception):
     """Message public sans données de requête."""
+
+
+def send(method, url, **kwargs):
+    """Un seul nouvel essai, et seulement si la connexion n'a pas pu s'ouvrir : rien n'est envoyé deux fois."""
+    try:
+        return httpx.request(method, url, trust_env=False, **kwargs)
+    except httpx.ConnectError:
+        time.sleep(RETRY_S)
+        return httpx.request(method, url, trust_env=False, **kwargs)
 
 
 def call(service, port, path, *, key=None, method="POST", **kwargs):
     base = os.getenv(service + "_URL", f"http://127.0.0.1:{port}").rstrip("/")
     headers = {"X-API-Key": os.environ[key]} if key and os.getenv(key) else {}
     try:
-        response = httpx.request(
-            method, base + path, headers=headers, timeout=150, trust_env=False, **kwargs
-        )
+        response = send(method, base + path, headers=headers, timeout=150, **kwargs)
         response.raise_for_status()
         data = response.json()
         if not isinstance(data, list if method == "GET" else dict):
             raise Failure(f"{service} : format de réponse invalide.")
         return data
+    except httpx.TimeoutException:
+        raise Failure(f"{service} : pas de réponse dans le temps prévu.") from None
     except (httpx.HTTPError, httpx.InvalidURL, ValueError) as exc:
         status = (
             f" (HTTP {exc.response.status_code})"
@@ -73,14 +86,13 @@ def page_image(pdf, number):
     base = os.getenv("DOC_SERVICE_URL", "http://127.0.0.1:8001").rstrip("/")
     key = os.getenv("DOC_SERVICE_API_KEY")
     try:
-        response = httpx.request(
+        response = send(
             "POST",
             base + "/documents/page-image",
             headers={"X-API-Key": key} if key else {},
             files={"file": ("piece.pdf", pdf, "application/pdf")},
             data={"page": str(number)},
             timeout=30,
-            trust_env=False,
         )
     except (httpx.HTTPError, httpx.InvalidURL):
         raise Failure("DOC_SERVICE : appel impossible.") from None
@@ -198,3 +210,26 @@ def ingest(contract, pdf, digest):
 
 def clauses(contract):
     return call("RAG_SERVICE", 8000, f"/contracts/{contract}/clauses", method="GET")
+
+
+def ask(contract, question):
+    data = call(
+        "RAG_SERVICE", 8000, f"/contracts/{contract}/ask", json={"question": question}
+    )
+    if not isinstance(data.get("citations"), list) or "evidence_found" not in data:
+        raise Failure("RAG_SERVICE : réponse invalide.")
+    return data
+
+
+def position(pdf, page, quote):
+    """Page exacte et zones de la citation ; à défaut, la page annoncée, sans zone."""
+    try:
+        return call(
+            "RAG_SERVICE",
+            8000,
+            "/position",
+            files={"file": ("contrat.pdf", pdf, "application/pdf")},
+            data={"page": str(page), "quote": quote},
+        )
+    except Failure:
+        return {"page": page, "zones": []}

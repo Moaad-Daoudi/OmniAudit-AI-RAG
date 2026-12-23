@@ -11,7 +11,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, Form, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from . import services as svc
@@ -40,6 +40,9 @@ class Creation(BaseModel):
 
 def access(db, user, uid, lock=False):
     q = select(Dossier).where(Dossier.id == uid, dossiers_visibles(user))
+    if lock and db.get_bind().dialect.name == "postgresql":
+        # Un audit peut durer deux minutes : un second clic reçoit une réponse claire au lieu d'attendre.
+        db.execute(text("SET LOCAL lock_timeout = '3s'"))
     d = db.scalar(q.with_for_update() if lock else q)
     if not d:
         raise refuse(404, "introuvable", "Dossier inaccessible.")
@@ -63,12 +66,35 @@ def latest(db, d, version=None):
 
 
 def documents(db, d):
+    return grouped(db, [d.id]).get(d.id, {})
+
+
+def grouped(db, ids):
+    """Pièces courantes de plusieurs dossiers en une seule requête : {dossier: {type: pièce}}."""
     q = (
         select(Document)
-        .where(Document.dossier_id == d.id)
+        .where(Document.dossier_id.in_(ids))
         .order_by(Document.created_at)
     )
-    return {doc.type_document: doc for doc in db.scalars(q)}
+    found = {}
+    for doc in db.scalars(q):
+        found.setdefault(doc.dossier_id, {})[doc.type_document] = doc
+    return found
+
+
+def last_reports(db, ids):
+    """Dernier rapport de chaque dossier, en une seule requête."""
+    last = (
+        select(Report.dossier_id, func.max(Report.version).label("version"))
+        .where(Report.dossier_id.in_(ids))
+        .group_by(Report.dossier_id)
+        .subquery()
+    )
+    q = select(Report).join(
+        last,
+        (Report.dossier_id == last.c.dossier_id) & (Report.version == last.c.version),
+    )
+    return {r.dossier_id: r for r in db.scalars(q)}
 
 
 def tick(d):

@@ -1,13 +1,16 @@
 """État mesuré des services et des modèles : ce que l'écran « État du système » affiche."""
 
 import os
+import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 from fastapi import APIRouter
+from sqlalchemy import select
 
-from .security import Current
+from .security import Current, Database
+from .workflow import storage
 
 router = APIRouter(prefix="/api/v1")
 
@@ -52,7 +55,27 @@ def probe(service: tuple) -> dict:
     }
 
 
+def store() -> dict:
+    """Le dossier des originaux est-il accessible en écriture, et reste-t-il de la place ?"""
+    folder = storage()
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        free = shutil.disk_usage(folder).free
+    except OSError:
+        return {"disponible": False, "libre_go": None}
+    writable = os.access(folder, os.W_OK)
+    return {"disponible": writable, "libre_go": round(free / 1024**3, 1)}
+
+
 @router.get("/sante")
-def health(user: Current) -> dict:
+def health(user: Current, db: Database) -> dict:
+    start = time.perf_counter()
+    db.execute(select(1))  # une panne de la base donne 503 avant d'arriver ici
+    delay = round((time.perf_counter() - start) * 1000)
     with ThreadPoolExecutor(len(SERVICES)) as pool:
-        return {"services": list(pool.map(probe, SERVICES))}
+        services = list(pool.map(probe, SERVICES))
+    return {
+        "services": services,
+        "base": {"disponible": True, "delai_ms": delay},
+        "stockage": store(),
+    }

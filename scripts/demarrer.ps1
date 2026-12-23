@@ -77,6 +77,15 @@ if (-not $Simule) {
     } else { Write-Host '  [OK]      Agent d''audit (LangGraph)' -ForegroundColor Green }
 }
 
+# Facultatif : sans ce modele, les questions au contrat gardent la premiere recherche.
+if (-not $Simule) {
+    if (Test-Path '.model-cache\models--onnx-community--bge-reranker-v2-m3-ONNX\snapshots\*\onnx\model_int8.onnx') {
+        Write-Host '  [OK]      Second modele de recherche (questions au contrat)' -ForegroundColor Green
+    } else {
+        Write-Host '  [INFO]    Second modele de recherche absent. Lance : .venv\Scripts\python.exe scripts\setup_reranker.py' -ForegroundColor Yellow
+    }
+}
+
 $free = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)
 if ($free -lt 4) {
     Write-Host "  [ALERTE]  Memoire libre : $free Go. Ferme des onglets : en dessous de 4 Go, tout sera lent." -ForegroundColor Yellow

@@ -17,6 +17,7 @@ from .models import Dossier, Role, User, utcnow
 
 HASHER = PasswordHasher()
 TTL = timedelta(minutes=15)
+LOCAL = {"127.0.0.1", "::1"}
 PERMISSIONS = {
     Role.ANALYSTE: ["dossiers:lecture", "dossiers:creation", "dossiers:traitement"],
     Role.APPROBATEUR: ["dossiers:lecture", "dossiers:decision"],
@@ -75,7 +76,9 @@ def authenticated(
 ) -> User:
     error = refuse(401, "authentification_requise", "Jeton absent, invalide ou expiré.")
     if credentials is None:
-        if os.getenv("PLATFORM_NO_AUTH") == "1":
+        # Sans mot de passe : jamais pour une requête venue d'une autre machine.
+        local = request.client is not None and request.client.host in LOCAL
+        if os.getenv("PLATFORM_NO_AUTH") == "1" and local:
             wanted = (request.headers.get("X-Demo-Role") or "analyste").strip().lower()
             if wanted not in {r.value for r in Role}:
                 wanted = "analyste"

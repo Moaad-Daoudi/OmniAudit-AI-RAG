@@ -81,6 +81,7 @@ def dossier(api):
 @pytest.fixture
 def upstream(monkeypatch):
     state = {"calls": []}
+    monkeypatch.setattr(services, "RETRY_S", 0)
 
     def request(method, url, **kw):
         if state.get("down") or url.endswith(state.get("broken", "/none")):
@@ -268,6 +269,9 @@ def test_service_indisponible(api, dossier, upstream, endpoint):
             upload(api, dossier, upstream, kind)
         api(dossier + "/rapprochements", {}, expected=502)
     status = api(dossier + "/statut")
+    if endpoint == "/clauses":  # consulter un contrat ne change pas le dossier
+        assert status["statut"] != Statut.ERREUR and not status["erreur"]
+        return
     assert status["statut"] == Statut.ERREUR
     assert status["erreur"] and "erreur interne" not in status["erreur"]
 

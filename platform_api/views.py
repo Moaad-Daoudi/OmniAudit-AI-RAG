@@ -13,7 +13,15 @@ from sqlalchemy import func, select
 from . import services as svc
 from .models import AuditLog, Decision, Dossier, Report, Role, Statut
 from .security import Current, Database, dossiers_visibles, refuse
-from .workflow import access, documents, failure, imported, latest, reason
+from .workflow import (
+    access,
+    documents,
+    grouped,
+    imported,
+    last_reports,
+    latest,
+    reason,
+)
 
 router = APIRouter(prefix="/api/v1")
 Page = Annotated[int, Query(ge=1)]
@@ -49,14 +57,12 @@ def fields(obj):
             yield from fields(v)
 
 
-def summary(db, d):
-    docs = documents(db, d)
+def summary(d, docs, report):
     inv = (
         (docs["invoice"].extraction.get("document") or {}) if "invoice" in docs else {}
     )
     amount = ((inv.get("totals") or {}).get("total_excl_tax") or {}).get("value")
     statuses = [s for x in docs.values() for s in fields(x.extraction)]
-    report = latest(db, d)
     stale = bool(
         report and any(x.created_at > report.created_at for x in docs.values())
     )
@@ -88,7 +94,15 @@ def summary(db, d):
         "contrat": d.contrat,
         "version": report.version if report else 0,
         "obsolete": stale,
+        "pieces": sorted(docs),
     }
+
+
+def summaries(db, dossiers):
+    """Trois requêtes en tout, quel que soit le nombre de dossiers."""
+    ids = [d.id for d in dossiers]
+    docs, reports = grouped(db, ids), last_reports(db, ids)
+    return [summary(d, docs.get(d.id, {}), reports.get(d.id)) for d in dossiers]
 
 
 @router.get("/dossiers")
@@ -114,7 +128,7 @@ def listing(
     rows = (
         []
         if origine == "sim"
-        else [summary(db, d) for d in db.scalars(q.order_by(Dossier.created_at.desc()))]
+        else summaries(db, db.scalars(q.order_by(Dossier.created_at.desc())).all())
     )
     return page_of(
         [r for r in rows if not risque or r["risk"] == risque], page, page_size
@@ -125,7 +139,7 @@ def listing(
 def detail(uid: str, user: Current, db: Database):
     d = access(db, user, uid)
     return {
-        **summary(db, d),
+        **summaries(db, [d])[0],
         "fournisseur": d.fournisseur,
         "statut": d.statut,
         "auteur_id": d.auteur_id,
@@ -276,7 +290,10 @@ def export(
                 ],
             )
         )
-    return Response(buf.getvalue(), media_type="text/csv", headers=headers)
+    # Sans cette marque, Excel en français affiche mal les accents.
+    return Response(
+        "\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8", headers=headers
+    )
 
 
 @router.get("/journal")
@@ -338,7 +355,8 @@ def contract_details(
     try:
         clauses = svc.clauses(contract)
     except svc.Failure as exc:
-        failure(db, user, d, str(exc))
+        # Consulter un contrat ne change jamais l'état du dossier.
+        raise refuse(502, "service_indisponible", str(exc)) from None
     r = latest(db, d)
     raw = (
         r.rapport

@@ -27,6 +27,10 @@ def database() -> Engine:
             url.set(drivername="postgresql+psycopg"),
             hide_parameters=True,
             pool_pre_ping=True,
+            # Un audit garde sa connexion pendant tout le calcul : la réserve évite de bloquer la lecture.
+            pool_size=10,
+            max_overflow=20,
+            pool_timeout=10,
         )
     except (ArgumentError, ValueError):
         raise RuntimeError(

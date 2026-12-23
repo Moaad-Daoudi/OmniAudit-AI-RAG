@@ -1,4 +1,4 @@
-# OmniAudit · API locale
+# Trivium AI · API locale
 
 L’API orchestre l’import des pièces, le rapprochement, la consultation des preuves et la revue humaine.
 Toutes les commandes PowerShell se lancent depuis la racine du dépôt. Les secrets locaux vivent dans le
@@ -108,6 +108,8 @@ L’API RAG n’expose pas de suivi individuel des tâches. Une réponse encore 
 | `POST /dossiers` | JSON avec `fournisseur`, `contrat` et éventuellement `affectation_id`. L’unique approbateur actif est choisi par défaut. Sinon préciser son identifiant. |
 | `GET /dossiers` | `page`, `page_size`, `debut`, `fin` inclusifs en UTC, `statut`, `fournisseur`, `risque`, `origine` (import ou sim). Les dossiers créés par l’API sont des imports. |
 | `GET /dossiers/{id}`, `GET /dossiers/{id}/statut` | Pièces courantes, version et indicateur `obsolete`, progression, avertissements bloquants et erreur. `lecture` donne par pièce les valeurs lues, celles à vérifier et la durée. |
+| `GET /contrats` | Contrats importés et indexés, que l'on peut interroger. |
+| `POST /contrats/{contrat}/questions` | Corps JSON avec `question` (3 à 500 caractères). Retourne la réponse, l'article, la citation, sa page et ses zones sur la page. `trouve` vaut `false` si le contrat ne répond pas. |
 | `GET /qualite` | Mesures enregistrées dans `evaluation/results`, sans recalcul. Une mesure absente vaut `null`. |
 | `POST /dossiers/{id}/documents` | Multipart `file` et `type_document` parmi `invoice`, `purchase_order`, `goods_received_note`, `contract`. Une pièce par appel, maximum 20 Mio. Le dernier import de chaque type devient actif. |
 | `GET /documents/{id}/extraction`, `GET /documents/{id}/pdf` | Extraction originale et PDF protégé contrôlé par SHA-256. Le frontend assure le rendu des pages. |
@@ -134,6 +136,20 @@ Exemple de revue à adapter aux valeurs extraites.
 
 Les autres choix sont `approuver` et `rejeter`. Les chemins partent de `document` et ciblent un champ avec une valeur, par exemple `lines.0.unit_price`.
 Les corrections restent dans la revue avec l’ancienne valeur vérifiée. Elles ne réécrivent aucune extraction et ne sont pas automatiquement réinjectées dans un calcul. Le statut métier reste distinct de la décision. Aucun paiement ni courrier n’est déclenché.
+
+### Erreurs, protection et suivi
+
+| Situation | Réponse |
+| --- | --- |
+| Saisie invalide | HTTP 422 `requete_invalide`, avec dans `champs` le nom des champs à corriger. La valeur reçue n’est jamais renvoyée. |
+| Deux actions en même temps sur un dossier | HTTP 409 `dossier_occupe` après 3 secondes d’attente, au lieu d’une page bloquée. |
+| Cinq mots de passe faux en cinq minutes pour un compte | HTTP 429 `trop_d_essais`, avec le délai dans `Retry-After`. |
+| Base injoignable | HTTP 503 `erreur_base`. |
+| Erreur imprévue | HTTP 500 `erreur_interne` avec une référence. La même référence se trouve dans le journal du serveur et dans l’en-tête `X-Request-ID`. |
+
+Chaque réponse porte `X-Request-ID` et `Server-Timing`. Le journal du serveur note la route, le code et la durée, jamais le contenu.
+`GET /sante` donne aussi l’état de la base et la place libre pour les fichiers. Le schéma de l’API est publié sur `/api/v1/openapi.json`.
+Le mode sans mot de passe n’accepte que les appels venant du poste lui-même.
 
 ### Compatibilité et limites
 

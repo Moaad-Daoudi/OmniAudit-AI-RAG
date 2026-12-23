@@ -13,7 +13,7 @@ L'échantillon est petit et la moitié des textes sont courts : il donne une ten
 | LLM / IA générative | 25 | Présent, modèles locaux |
 | Agents | 13 | Agent LangGraph qui choisit ses outils, mesuré contre les étapes fixes |
 | Python | 12 | Présent |
-| RAG | 9 | Présent, mesuré sur 47 questions |
+| RAG | 9 | Présent, mesuré sur 47 questions de l'équipe et 179 sur de vrais contrats |
 | Extraction de documents | 8 | OCR, règles et modèle LiLT entraîné, mesurés |
 | Évaluation des modèles | 4 | Lecture, recherche, agent et réponses mesurés, affichés dans « Qualité de l’IA » |
 
@@ -71,9 +71,10 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 | Pénalités calculées sans erreur | 5 sur 9 | **9 sur 9** |
 | Temps médian par écart | < 0,1 s | 3,9 s |
 
-### 4. Questions au contrat
+### 4. Questions au contrat — fait ([mesure et limites](recherche.md))
 - Un écran où l'on pose une question et où la réponse cite l'article et la page.
-- Reclassement des clauses avec `BAAI/bge-reranker-v2-m3` (Apache-2.0), gardé seulement s'il améliore la mesure.
+- Relecture des clauses avec `BAAI/bge-reranker-v2-m3` (Apache-2.0). Gardée, car elle améliore la mesure : sur 134 questions en anglais
+  posées à de vrais contrats, le bon passage arrive en premier dans 65,7 % des cas, contre 42,5 %.
 
 ### 5. Suivi de la qualité — page faite, avancée au 23 décembre
 - « Qualité de l’IA » : lecture, entraînement, recherche, agent et réponses, avec la date et la limite de chaque mesure.
@@ -86,7 +87,7 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 | Par les mots | **97,5 %** | 100 % | **93,6 %** |
 | Les deux ensemble (utilisée) | 95,0 % | 100 % | 85,1 % |
 
-  La recherche par les mots fait mieux ici, sur des questions proches du texte des contrats. À trancher avec les questions plus difficiles de l'étape 4.
+  La recherche par les mots fait mieux ici, sur des questions proches du texte des contrats. Sur de vrais contrats, garder les deux recherches fait mieux que les mots seuls : 42,5 % contre 35,8 % ([étape 4](recherche.md)).
 - Reste : lancer les tests à chaque envoi sur GitHub.
 
 Minimum pour le 29 décembre : étapes 1, 2 et 3. Les étapes 4 et 5 viennent si le temps le permet.

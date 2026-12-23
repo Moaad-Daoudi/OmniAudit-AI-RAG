@@ -1,17 +1,14 @@
 """Fabrique de l'API locale, lancée par Uvicorn avec --factory."""
 
+import math
 import secrets
 from typing import Annotated
 
 from fastapi import APIRouter, FastAPI, Query, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import Engine, func, select
-from sqlalchemy.exc import SQLAlchemyError
-from starlette.exceptions import HTTPException
 
-from . import health, quality, views, workflow
+from . import guard, health, quality, questions, views, workflow
 from .db import database, required
 from .models import AuditLog, Role, User
 from .security import (
@@ -54,7 +51,15 @@ router = APIRouter()
 @router.post("/auth/login")
 @router.post("/api/v1/auth/login")
 def login(body: Login, request: Request, db: Database) -> dict:
-    user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
+    email, attempts = body.email.strip().lower(), request.app.state.attempts
+    if seconds := attempts.wait(email):
+        minutes = -(-seconds // 60)
+        error = refuse(
+            429, "trop_d_essais", f"Trop d'essais. Réessayer dans {minutes} min."
+        )
+        error.headers = {"Retry-After": str(math.ceil(seconds))}
+        raise error
+    user = db.scalar(select(User).where(User.email == email))
     # Même coût Argon2 pour un compte absent.
     encoded = user.password_hash if user else request.app.state.dummy
     if (
@@ -62,7 +67,9 @@ def login(body: Login, request: Request, db: Database) -> dict:
         or not user
         or not user.active
     ):
+        attempts.failed(email)
         raise refuse(401, "identifiants_invalides", "Identifiants invalides.")
+    attempts.succeeded(email)
     return {
         "access_token": token(user, request.app.state.secret),
         "token_type": "bearer",
@@ -135,7 +142,16 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     secret = required("PLATFORM_JWT_SECRET")
     if len(secret.encode()) < 32:
         raise RuntimeError("PLATFORM_JWT_SECRET doit contenir au moins 32 octets")
-    app = FastAPI(title="OmniAudit", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(
+        title="Trivium AI",
+        description="Import des pièces, audit, preuves, questions au contrat et revue humaine.",
+        version="1.0.0",
+        # Le contrat de l'API est lisible ; la page Swagger, chargée depuis Internet, reste coupée.
+        openapi_url="/api/v1/openapi.json",
+        docs_url=None,
+        redoc_url=None,
+    )
+    app.state.attempts = guard.Attempts()
     app.state.secret = secret
     app.state.engine = engine if engine is not None else database()
     app.state.dummy = HASHER.hash(secrets.token_urlsafe())
@@ -144,27 +160,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     app.include_router(views.router)
     app.include_router(health.router)
     app.include_router(quality.router)
+    app.include_router(questions.router)
 
-    @app.exception_handler(HTTPException)
-    async def http_error(request: Request, exc: HTTPException):
-        detail = (
-            exc.detail
-            if isinstance(exc.detail, dict)
-            else {"code": "erreur_http", "message": "Route ou méthode indisponible."}
-        )
-        return JSONResponse(detail, status_code=exc.status_code, headers=exc.headers)
-
-    @app.exception_handler(RequestValidationError)
-    async def validation(request: Request, exc: RequestValidationError):
-        return JSONResponse(
-            {"code": "validation", "message": "Requête invalide."}, status_code=422
-        )
-
-    @app.exception_handler(SQLAlchemyError)
-    async def unavailable(request: Request, exc: SQLAlchemyError):
-        return JSONResponse(
-            {"code": "erreur_base", "message": "Opération en base impossible."},
-            status_code=503,
-        )
-
+    guard.install(app)
     return app

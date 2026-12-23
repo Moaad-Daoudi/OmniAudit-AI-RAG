@@ -17,6 +17,7 @@ FILES = {
     "lecture": "extraction_layout_fr.json",
     "entrainement": "training_lilt_fr.json",
     "recherche": "search_modes.json",
+    "recherche_reelle": "search_real_contracts.json",
 }
 
 
@@ -30,12 +31,16 @@ def read(path: Path) -> dict | None:
 
 @router.get("/qualite")
 def quality(user: Current) -> dict:
-    agent = read(RESULTS / "agent.json")
+    agent, study = read(RESULTS / "agent.json"), read(RESULTS / "agent_study.json")
+    if study:
+        for found in study["configurations"].values():
+            found.pop("details", None)
     answers = [read(p) for p in sorted(RESULTS.glob("llm_*.json"))]
     return {
         **{key: read(RESULTS / name) for key, name in FILES.items()},
         # Les réponses une par une restent dans les fichiers : l'écran n'a besoin que des scores.
         "agent": {k: v for k, v in agent.items() if k != "details"} if agent else None,
+        "etude_agent": study,
         "reponses": [
             {k: a[k] for k in ("model", "date", "scores")}
             for a in answers
