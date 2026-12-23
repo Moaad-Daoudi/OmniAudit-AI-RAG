@@ -110,6 +110,7 @@ summary {cursor:pointer;color:var(--link);font-weight:500;margin:10px 0}
 .ai-status[data-tone=red] svg {color:#ff7a68}
 .workspace {margin-left:236px}
 .workspace>main {max-width:1560px;margin:auto;padding:34px clamp(18px,3vw,52px) 80px;min-width:0}
+.recorded {margin:0;max-width:none;padding:9px clamp(18px,3vw,52px);background:var(--soft);border-bottom:1px solid var(--line);font-size:14px}
 .signin .sheet {width:min(400px,92vw)}
 .signin form>button {justify-self:start}
 .signin {display:grid;place-content:center;min-height:100dvh}

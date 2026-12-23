@@ -7,7 +7,11 @@ import '@fontsource/inter/latin-600.css'
 import './style.css'
 import { lazy, Suspense } from 'react'
 
-const Connected = lazy(() => import('./Connected'))
+// La démonstration en ligne rejoue des réponses enregistrées : voir recorded.ts.
+const Connected = lazy(async () => {
+  if (import.meta.env.MODE === 'demo') await (await import('./recorded')).install()
+  return import('./Connected')
+})
 
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter><Suspense fallback="Chargement…"><Connected/></Suspense></BrowserRouter>,

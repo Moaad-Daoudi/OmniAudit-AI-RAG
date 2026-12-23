@@ -200,6 +200,7 @@ export default function Connected() {
         </div>
       </aside>
       <div className="workspace">
+        {import.meta.env.MODE === 'demo' && <p className="recorded" role="note">Démonstration : vous parcourez les réponses enregistrées de la vraie plateforme, sur des documents fictifs.</p>}
         <main><Boundary key={pathname} page><Suspense fallback={<p role="status">Chargement…</p>}><Routes>
           <Route path="/cockpit" element={<Dashboard key={role} api={api} create={!!create} overview title="Tableau de bord"/>}/>
           <Route path="/dossiers" element={<Dashboard key={role + '-d'} api={api} create={!!create} overview={false} title="Dossiers"/>}/>

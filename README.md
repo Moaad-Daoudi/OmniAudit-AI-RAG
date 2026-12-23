@@ -134,12 +134,20 @@ The script starts the containers, applies the migrations, creates the contract s
 
 Open **http://localhost:5173**. The bottom-left corner always says whether the AI is real or simulated.
 
-### 3. Stop
+### 3. Show It Online for a While (Free)
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\en-ligne.ps1
+```
+The platform keeps running on this PC and gets a temporary public address through a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/), with no account. The script starts a second copy that always asks for the password, checks it, then opens the tunnel. `-Adresses "a@x.ma,b@y.ma"` lets only these people in; `-Local` tries everything without the tunnel. `Ctrl+C` closes it.
+
+For a permanent demo with no server, `npm --prefix frontend run build:demo` then `python scripts\enregistrer_demo.py` write `frontend\dist-demo`: the same interface replaying recorded answers of the real platform. Any free static host can serve it.
+
+### 4. Stop
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
 ```
 
-### 4. Load the Test Cases & Run Every Test
+### 5. Load the Test Cases & Run Every Test
 ```powershell
 # Create cases from the synthetic PDF bundles (invoice, order, receipt, contract)
 python scripts\seed_live_dossiers.py --limit 10
