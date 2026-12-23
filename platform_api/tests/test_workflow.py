@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import tempfile
+from copy import deepcopy
 from pathlib import Path
 
 import httpx
@@ -127,7 +128,16 @@ def upload(api, dossier, state, kind, result=None, pdf=b"%PDF-test", expected=20
 
 
 def test_parcours(api, dossier, upstream, real, seeded):
-    issue, unknown, demo = real
+    issue, unknown, demo = deepcopy(real)
+    issue["document"]["buyer"]["name"]["status"] = "uncertain"
+    issue["issues"].append(
+        {
+            "code": "no_lines",
+            "severity": "warning",
+            "field_path": None,
+            "message": "No lines.",
+        }
+    )
     assert (
         issue["issues"]
         and unknown["document_type"] == "unknown"
@@ -141,6 +151,8 @@ def test_parcours(api, dossier, upstream, real, seeded):
     upload(api, dossier, upstream, "contract", pdf=sample)
     assert api("contrats/CTR-FR-001")["clauses"]
     upload(api, dossier, upstream, "invoice", unknown)
+    # Une pièce non reconnue bloque : elle reste un avertissement, en clair.
+    assert len(api(dossier + "/statut")["avertissements"]) == 1
     run = dossier + "/rapprochements"
     assert api(run, {})["statut"] == Statut.VERIFIER and not upstream["calls"]
     doc = upload(api, dossier, upstream, "invoice", issue)["id"]
@@ -149,6 +161,14 @@ def test_parcours(api, dossier, upstream, real, seeded):
         f"{i['code']}: {i['message']}" for i in issue["issues"]
     ]
     assert api(f"documents/{doc}/extraction")["issues"] == issue["issues"]
+    status = api(dossier + "/statut")
+    # Les doutes de lecture sont comptés par pièce, pas recopiés un par un.
+    assert [a.split(" : ")[1][:12] for a in status["avertissements"]] == [
+        "aucune ligne"
+    ]
+    read = {r["id"]: r for r in status["lecture"]}
+    assert len(read) == 4 and read[doc]["lues"] and read[doc]["a_verifier"] == 1
+    assert all(r["duree_ms"] >= 0 for r in read.values())
     assert api(f"documents/{doc}/pdf") == b"%PDF-test"
     assert api("dossiers?risque=high&fournisseur=SUP")["total"] == 1
     assert api("fournisseurs")[0]["contrat"] == "CTR-FR-001"

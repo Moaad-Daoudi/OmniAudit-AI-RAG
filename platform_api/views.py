@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from . import services as svc
 from .models import AuditLog, Decision, Dossier, Report, Role, Statut
 from .security import Current, Database, dossiers_visibles, refuse
-from .workflow import access, documents, failure, latest, reason
+from .workflow import access, documents, failure, imported, latest, reason
 
 router = APIRouter(prefix="/api/v1")
 Page = Annotated[int, Query(ge=1)]
@@ -136,6 +136,26 @@ def detail(uid: str, user: Current, db: Database):
     }
 
 
+# Les alertes qui portent sur une valeur sont comptées et montrées à leur place dans la lecture.
+# Celles-ci portent sur la pièce entière : elles restent des avertissements.
+WHOLE_PIECE = {
+    "no_lines": "aucune ligne d’article n’a été lue. Vérifiez le PDF.",
+    "low_type_confidence": "le type de la pièce est peu sûr. Vérifiez que c’est le bon PDF.",
+}
+
+
+def reading(db, doc):
+    """Bilan de lecture d'une pièce : ce qui est lu, ce qui reste à vérifier, en combien de temps."""
+    statuses = list(fields(doc.extraction.get("document")))
+    log = imported(db, doc)
+    return {
+        "id": doc.id,
+        "lues": statuses.count("ok"),
+        "a_verifier": statuses.count("uncertain") + statuses.count("invalid"),
+        "duree_ms": log.details.get("duree_ms") if log else None,
+    }
+
+
 @router.get("/dossiers/{uid}/statut")
 def status(uid: str, user: Current, db: Database):
     d = access(db, user, uid)
@@ -148,9 +168,12 @@ def status(uid: str, user: Current, db: Database):
     )
     info = log.details if log else {}
     warnings = [msg for doc in docs.values() if (msg := reason(db, doc))]
-    warnings.extend(
-        i["message"] for doc in docs.values() for i in doc.extraction["issues"]
-    )
+    warnings += [
+        f"{doc.nom} : {WHOLE_PIECE[i['code']]}"
+        for doc in docs.values()
+        for i in doc.extraction["issues"]
+        if i["code"] in WHOLE_PIECE
+    ]
     return {
         "statut": d.statut,
         "avancement": {
@@ -158,6 +181,7 @@ def status(uid: str, user: Current, db: Database):
             "attendues": 4,
             "etape": log.action if log else None,
         },
+        "lecture": [reading(db, doc) for doc in docs.values()],
         "avertissements": list(
             dict.fromkeys(warnings + info.get("avertissements", []))
         ),

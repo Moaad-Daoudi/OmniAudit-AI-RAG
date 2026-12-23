@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Activity, BookOpen, CircleCheckBig, FolderOpen, FolderPlus, History,
+  Activity, BookOpen, ChartNoAxesColumn, CircleCheckBig, FolderOpen, FolderPlus, History,
   LayoutDashboard, Scale, ShieldCheck, Users,
 } from 'lucide-react'
 import { api as demoApi, type Portfolio, type Role, type Row } from './api'
@@ -21,6 +21,8 @@ import './connected.css'
 const Story = lazy(() => import('./Story'))
 const Vision = lazy(() => import('./Vision'))
 const Charts = lazy(() => import('./Charts'))
+const Parcours = lazy(() => import('./Parcours'))
+const Quality = lazy(() => import('./Quality'))
 
 const statuses = [
   'À traiter',
@@ -36,20 +38,21 @@ const audits: Entry = ['/cockpit', 'Tableau de bord', LayoutDashboard]
 const dossiers: Entry = ['/dossiers', 'Dossiers', FolderOpen]
 const contrats: Entry = ['/contrats', 'Fournisseurs et contrats', BookOpen]
 const regles: Entry = ['/regles', 'Règles et tolérances', Scale]
+const qualite: Entry = ['/qualite', 'Qualité de l’IA', ChartNoAxesColumn]
 const sante: Entry = ['/sante', 'État du système', Activity]
 
 /** Un groupe par question que se pose l'utilisateur ; chaque page n'apparaît qu'une fois. */
 const roleMenus: Record<Account['role'], readonly (readonly [string, readonly Entry[]])[]> = {
   analyste: [
     ['Audits', [audits, dossiers]],
-    ['Références', [contrats, regles]],
+    ['Références', [contrats, regles, qualite]],
   ],
   approbateur: [
     ['Décisions', [['/approbations', 'À approuver', CircleCheckBig], audits, dossiers]],
-    ['Contrôle', [regles, ['/journal', 'Journal', History]]],
+    ['Contrôle', [regles, qualite, ['/journal', 'Journal', History]]],
   ],
   admin: [
-    ['Système', [sante, ['/utilisateurs', 'Utilisateurs et rôles', Users], ['/journal', 'Journal', History]]],
+    ['Système', [sante, qualite, ['/utilisateurs', 'Utilisateurs et rôles', Users], ['/journal', 'Journal', History]]],
     ['Audits', [audits, dossiers]],
     ['Références', [contrats, regles]],
   ],
@@ -141,7 +144,7 @@ export default function Connected() {
       : pathname.startsWith('/vision/')
         ? 'Maquettes'
         : pathname.startsWith('/dossiers/') || pathname.startsWith('/atelier')
-          ? 'Atelier d’audit'
+          ? pathname.endsWith('/parcours') ? 'Parcours du dossier' : 'Dossier'
           : commands.find(([p]) => p === pathname)?.[1] ?? 'Tableau de bord'
 
   useEffect(() => {
@@ -217,6 +220,8 @@ export default function Connected() {
           <Route path="/utilisateurs" element={<UsersView api={api} currentId={account.id}/>}/>
           {create && <Route path="/nouveau" element={<NewCase api={api}/>}/>}
           <Route path="/dossiers/:id" element={<Case key={role} api={api} account={account}/>}/>
+          <Route path="/dossiers/:id/parcours" element={<Parcours api={api}/>}/>
+          <Route path="/qualite" element={<Quality api={api}/>}/>
           <Route path="/journal" element={<Journal key={role} api={api} title="Journal"/>}/>
           <Route path="/digitalisation" element={landingData ? <Story data={landingData}/> : <p role="status">Chargement…</p>}/>
           <Route path="/vision/:page" element={landingData ? <Vision data={landingData} role={displayRole} proposals={proposals} setProposals={setProposals} edits={edits} setEdits={setEdits}/> : <p role="status">Chargement…</p>}/>

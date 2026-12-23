@@ -4,7 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import Connected, { totals } from './Connected'
 import type { Health } from './api/http'
 import { aiMode } from './System'
-import { Synthesis, explain } from './Case'
+import { Synthesis } from './Case'
+import { explain } from './findings'
 import type { AuditReport } from './api/schemas'
 import { amount } from './remote'
 
@@ -53,15 +54,17 @@ async function open(role: string) {
 
 it.each(['analyste', 'admin'])('autorise le traitement sans décision pour %s', async role => {
   await open(role)
-  fireEvent.click(screen.getByText('Rapprochement'))
-  expect(screen.getByText(/Lancer l’audit/)).toBeTruthy()
-  fireEvent.click(screen.getByText('Décision'))
+  fireEvent.click(screen.getByRole('button', { name: 'Pièces' }))
+  expect(screen.getByText('Relancer le contrôle')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Décision' }))
   expect(screen.queryByLabelText('Motif obligatoire')).toBeNull()
+  // Dernière étape : rien ne ramène au début.
+  expect(screen.getAllByRole('button', { name: /^(Pièces|Preuves|Rapport|Décision)$/ })).toHaveLength(4)
 })
 it('réserve la revue à l’approbateur et transmet le champ extrait avec sa valeur initiale', async () => {
   const request = await open('approbateur')
-  expect(screen.queryByText(/Lancer l’audit/)).toBeNull()
-  fireEvent.click(screen.getByText('Décision'))
+  expect(screen.queryByText(/ancer le contrôle/)).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Décision' }))
   fireEvent.click(screen.getByText('Ajouter des corrections'))
   fireEvent.change(await screen.findByPlaceholderText('Nouvelle valeur'), { target: { value: '10' } })
   fireEvent.change(screen.getByLabelText('Décision'), { target: { value: 'demander_verification' } })
@@ -123,7 +126,7 @@ it('totalise chaque devise séparément', () => {
 it('explique les écarts en français et garde le texte du service sinon', () => {
   const f = (type: string, deltas: Record<string, string>) => ({ type, deltas, line_reference: 'A-1', explanation: 'Service text.' }) as never
   expect(explain(f('quantity_over_po', { invoiced_quantity: '110', admissible_quantity: '100', delta_quantity: '10' })))
-    .toBe('Article A-1 : 110 unités facturées pour 100 admissibles, soit 10 de trop.')
+    .toBe('Référence A-1 : 110 unités facturées pour 100 admissibles, soit 10 de trop.')
   expect(explain(f('late_delivery', { delay_days: '5', expected_delivery_date: '2026-11-23', actual_delivery_date: '2026-11-28' })))
     .toBe('Livraison reçue le 28/11/2026, prévue le 23/11/2026 : 5 jour(s) de retard.')
   expect(explain(f('duplicate_invoice', {}))).toBe('Service text.')

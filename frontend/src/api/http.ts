@@ -41,6 +41,7 @@ type Progress = {
   statut: Summary['status']
   avancement: { pieces: number; attendues: number; etape: string | null }
   avertissements: string[]
+  lecture?: { id: string; lues: number; a_verifier: number; duree_ms: number | null }[]
   erreur: string | null
 }
 export const choices = {
@@ -60,6 +61,24 @@ const json = (body: unknown) => ({
 })
 const unavailable = 'Plateforme locale indisponible. Vérifiez les services puis réessayez.'
 const expired = 'Session expirée ou invalide. Reconnectez-vous.'
+
+export type Interval = [low: number, high: number]
+export type Reading = {
+  accuracy_pct: number; precision_pct: number; recall_pct: number; f1_pct: number; f1_interval_pct: Interval
+  whole_invoice_pct: number; whole_invoice_interval_pct: Interval; wrong: number; flagged_wrong: number; invented: number
+  by_field_pct: Record<string, number>; by_image_pct: Record<string, number>; by_known_pct: Record<string, number>
+}
+type SearchMode = Record<'recall_at_1_pct' | 'recall_at_3_pct' | 'recall_at_5_pct' | 'mrr' | 'evidence_pct', number>
+export type Quality = {
+  lecture_depart: { accuracy_pct: number; by_field_pct: Record<string, number> } | null
+  lecture: { date: string; documents: number; recall_gain_pct: number; recall_gain_interval_pct: Interval; model_median_seconds: number
+    rules: Reading; both: Reading } | null
+  entrainement: { train_documents: number; validation_documents: number; layouts: string[]
+    history: { epoch: number; loss: number; exact_pct: number }[] } | null
+  recherche: { date: string; questions: number; answerable: number; modes: Record<'vector' | 'keyword' | 'hybrid', SearchMode> } | null
+  reponses: { model: string; date: string; scores: { questions: number; answered_with_right_clause_pct: number
+    correct_refusals_pct: number; failed_generations: number; median_seconds: number } }[]
+}
 
 export class HttpApi {
   private token = ''
@@ -140,6 +159,10 @@ export class HttpApi {
 
   health() {
     return this.read<Health>(root + '/sante')
+  }
+
+  quality() {
+    return this.read<Quality>(root + '/qualite')
   }
 
   journal(filters: Filters, page: number) {

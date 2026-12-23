@@ -1,0 +1,29 @@
+{
+ "questions": 47,
+ "answerable": 40,
+ "modes": {
+  "vector": {
+   "recall_at_1_pct": 87.5,
+   "recall_at_3_pct": 97.5,
+   "recall_at_5_pct": 100.0,
+   "mrr": 0.927,
+   "evidence_pct": 85.1
+  },
+  "keyword": {
+   "recall_at_1_pct": 97.5,
+   "recall_at_3_pct": 100.0,
+   "recall_at_5_pct": 100.0,
+   "mrr": 0.988,
+   "evidence_pct": 93.6
+  },
+  "hybrid": {
+   "recall_at_1_pct": 95.0,
+   "recall_at_3_pct": 100.0,
+   "recall_at_5_pct": 100.0,
+   "mrr": 0.975,
+   "evidence_pct": 85.1
+  }
+ },
+ "date": "2026-12-23",
+ "embedding": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+}

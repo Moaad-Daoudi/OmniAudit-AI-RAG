@@ -1,0 +1,23 @@
+import json
+
+from platform_api import quality
+
+
+def test_measures_are_read_as_written(monkeypatch, tmp_path):
+    monkeypatch.setattr(quality, "RESULTS", tmp_path)
+    (tmp_path / "extraction_layout_fr.json").write_text('{"documents": 160}')
+    (tmp_path / "search_modes.json").write_text("pas du JSON")
+    model = {"model": "m", "date": "2026-12-22", "scores": {"questions": 47}}
+    (tmp_path / "llm_m.json").write_text(json.dumps({**model, "rows": [{"id": "Q"}]}))
+    (tmp_path / "llm_cassé.json").write_text("{}")
+    result = quality.quality(user=None)
+    assert result["lecture"] == {"documents": 160}
+    assert result["recherche"] is None and result["entrainement"] is None
+    assert result["reponses"] == [model]
+
+
+def test_the_measures_of_the_repository_are_complete():
+    result = quality.quality(user=None)
+    assert all(result.values())
+    assert {"rules", "both", "recall_gain_pct"} <= result["lecture"].keys()
+    assert set(result["recherche"]["modes"]) == {"vector", "keyword", "hybrid"}

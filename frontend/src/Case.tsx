@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, ZoomIn } from 'lucide-react'
-import { pieces, type Account, type Detail, type HttpApi, type Kind, type Piece } from './api/http'
+import { ArrowLeft, ArrowRight, Copy, Route as RouteIcon, ZoomIn } from 'lucide-react'
+import { choices, pieces, type Account, type Detail, type HttpApi, type Kind, type Piece } from './api/http'
 import type { AuditReport, ExtractionResult, GoodsReceivedNote, Invoice, PurchaseOrder } from './api/schemas'
+import { names } from './fields'
+import {
+  contractCheck, disputed, exactFormula, explain, findingChip, labels, letter, overcharged, penalty, reserve, shown, summary, verdicts,
+} from './findings'
 import { date, risks } from './model'
 import { amount, missing, Remote, useAction } from './remote'
 import { displayAmount } from './amount'
@@ -13,95 +17,69 @@ type Props = { api: HttpApi; account: Account }
 type Data = Awaited<ReturnType<HttpApi['detail']>>
 type StepKey = 'rapprochement' | 'preuves' | 'rapport' | 'decision'
 
-const STEPS: readonly { key: StepKey; num: number; label: string }[] = [
-  { key: 'rapprochement', num: 1, label: 'Rapprochement' },
-  { key: 'preuves', num: 2, label: 'Preuves' },
-  { key: 'rapport', num: 3, label: 'Rapport' },
-  { key: 'decision', num: 4, label: 'Décision' },
+const STEPS: readonly { key: StepKey; label: string }[] = [
+  { key: 'rapprochement', label: 'Pièces' },
+  { key: 'preuves', label: 'Preuves' },
+  { key: 'rapport', label: 'Rapport' },
+  { key: 'decision', label: 'Décision' },
 ]
-
-const amounts = new Set(['invoiced_unit_price', 'ordered_unit_price', 'delta_unit_price', 'line_amount_impact'])
-const labels: Record<string, string> = {
-  price_variance: 'Prix',
-  quantity_over_po: 'Quantité',
-  late_delivery: 'Retard',
-  arithmetic_error: 'Arithmétique',
-  duplicate_invoice: 'Doublon',
-  missing_document: 'Pièce manquante',
-  invoiced_unit_price: 'Prix facturé',
-  ordered_unit_price: 'Prix commandé',
-  delta_unit_price: 'Écart unitaire',
-  delta_percent: 'Variation (%)',
-  line_amount_impact: 'Impact HT',
-  invoiced_quantity: 'Quantité facturée',
-  ordered_quantity: 'Commandée',
-  received_quantity: 'Reçue',
-  admissible_quantity: 'Admissible',
-  delta_quantity: 'Écart de quantité',
-  expected_delivery_date: 'Date prévue',
-  actual_delivery_date: 'Livraison',
-  delay_days: 'Retard (jours)',
-}
-
-const verdicts: Record<string, string> = {
-  supported_by_clause: 'Justifié par le contrat',
-  contradicted_by_clause: 'Non justifié par le contrat',
-  ambiguous: 'Clause ambiguë, à vérifier',
-  no_relevant_clause: 'Aucune clause applicable trouvée',
-}
-
-/** Phrase en français tirée des valeurs calculées ; à défaut, le texte du service. */
-export function explain(f: AuditReport['findings'][number]): string {
-  const d = f.deltas
-  const n = (value: string | null | undefined) => (value ?? '').replace('.', ',')
-  const day = (value: string) => value.split('-').reverse().join('/')
-  if (f.type === 'price_variance' && d.invoiced_unit_price && d.ordered_unit_price && d.delta_percent)
-    return `Article ${f.line_reference ?? missing} : prix unitaire facturé ${n(d.invoiced_unit_price)} au lieu de ${n(d.ordered_unit_price)} commandé, soit +${n(d.delta_percent)} %.`
-  if (f.type === 'quantity_over_po' && d.invoiced_quantity && d.admissible_quantity && d.delta_quantity)
-    return `Article ${f.line_reference ?? missing} : ${n(d.invoiced_quantity)} unités facturées pour ${n(d.admissible_quantity)} admissibles, soit ${n(d.delta_quantity)} de trop.`
-  if (f.type === 'late_delivery' && d.delay_days && d.expected_delivery_date && d.actual_delivery_date)
-    return `Livraison reçue le ${day(d.actual_delivery_date)}, prévue le ${day(d.expected_delivery_date)} : ${d.delay_days} jour(s) de retard.`
-  return f.explanation ?? missing
-}
-
-function findingChip(f: AuditReport['findings'][number]): string {
-  const base = labels[f.type] ?? f.type
-  if (f.deltas.delta_percent) return `${base} +${f.deltas.delta_percent.replace('.', ',')} %`
-  if (f.deltas.delay_days) return `${base} +${f.deltas.delay_days} jours`
-  if (f.deltas.delta_quantity) return `${base} +${f.deltas.delta_quantity}`
-  return base
-}
-
-function exactFormula(f: AuditReport['findings'][number], devise: string | null): string {
-  const d = f.deltas
-  if (f.type === 'price_variance' && d.invoiced_unit_price && d.ordered_unit_price) {
-    const pct = d.delta_percent ? d.delta_percent.replace('.', ',') : '?'
-    const impact = d.line_amount_impact ? displayAmount(d.line_amount_impact, devise) : ''
-    return `(${d.invoiced_unit_price.replace('.', ',')} − ${d.ordered_unit_price.replace('.', ',')}) ÷ ${d.ordered_unit_price.replace('.', ',')} × 100 = ${pct} %` +
-      (impact ? `\nImpact sur la ligne : ${impact} HT` : '')
-  }
-  if (f.type === 'quantity_over_po' && d.invoiced_quantity && d.admissible_quantity) {
-    const pct = d.delta_percent ? d.delta_percent.replace('.', ',') : '?'
-    const impact = d.line_amount_impact ? displayAmount(d.line_amount_impact, devise) : ''
-    return `(${d.invoiced_quantity} − ${d.admissible_quantity}) ÷ ${d.admissible_quantity} × 100 = ${pct} %` +
-      (impact ? `\nImpact sur la ligne : ${impact} HT` : '')
-  }
-  if (f.type === 'late_delivery' && d.delay_days) {
-    return `Retard constaté : +${d.delay_days} jour(s)\nPrévue : ${d.expected_delivery_date ?? missing} · Reçue : ${d.actual_delivery_date ?? missing}`
-  }
-  return Object.entries(d)
-    .map(([k, v]) => `${labels[k] ?? k} : ${v != null && amounts.has(k) ? displayAmount(v, devise) : v ?? missing}`)
-    .join('\n')
-}
 
 export default function Case(props: Props) {
   const id = useParams().id!
   return <Dossier key={id} id={id} {...props}/>
 }
 
+export const tones = (status: string) => status.startsWith('Conforme') ? 'green'
+  : status.includes('non justifié') || status.startsWith('Erreur') ? 'red'
+  : status === 'À vérifier' ? 'amber' : 'blue'
+
+const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 1 ? many : one}`
+
+/** Ce qu’il faut savoir et faire en ouvrant le dossier. */
+function outlook({ item, progress, history, report }: Data): { tone: string; title: string; text: string | string[]; step: StepKey; action: string } {
+  const absent = (Object.keys(pieces) as Kind[]).filter(kind => !item.documents.some(d => d.type === kind))
+  if (item.status === 'Erreur de traitement')
+    return { tone: 'red', title: 'Le traitement n’a pas abouti', text: progress.erreur ?? 'Relancez le contrôle.', step: 'rapprochement', action: 'Voir les pièces' }
+  if (absent.length)
+    return { tone: 'blue', title: absent.length === 4 ? 'Ajoutez les quatre pièces' : `Il manque ${plural(absent.length, 'pièce')}`,
+      text: 'À importer : ' + absent.map(kind => pieces[kind].toLowerCase()).join(', ') + '.', step: 'rapprochement', action: 'Ajouter les pièces' }
+  if (!report)
+    return { tone: 'blue', title: item.obsolete ? 'Une pièce a changé : le contrôle est à refaire' : 'Les quatre pièces sont là',
+      text: 'Le contrôle compare les pièces, cherche les clauses du contrat et rédige la synthèse.', step: 'rapprochement', action: 'Aller au contrôle' }
+  const doubtful = progress.lecture?.reduce((sum, l) => sum + l.a_verifier, 0) ?? 0
+  const decided = history.decisions.filter(d => d.report_version === item.version).at(-1)
+  if (decided)
+    return { tone: 'green', title: 'Décision enregistrée : ' + choices[decided.decision].toLowerCase(), text: decided.motif, step: 'decision', action: 'Voir la décision' }
+  const found = disputed(report)
+  if (found.length)
+    return { tone: 'red', title: plural(found.length, 'écart') + ' à régler avant de payer', text: found.map(explain), step: 'preuves', action: 'Vérifier les preuves' }
+  if (report.findings.length)
+    return { tone: 'amber', title: plural(report.findings.length, 'écart justifié', 'écarts justifiés') + ' par le contrat',
+      text: report.findings.map(explain), step: 'preuves', action: 'Vérifier les preuves' }
+  if (item.status === 'À vérifier')
+    return { tone: 'amber', title: 'Une vérification est nécessaire', text: 'Aucun écart relevé, mais une information n’est pas assez sûre.', step: 'rapport', action: 'Lire les réserves' }
+  return { tone: 'green', title: 'Commande, réception et facture concordent', text: 'Aucun écart relevé. Il reste à décider.' + (doubtful ? ` ${plural(doubtful, 'valeur lue reste', 'valeurs lues restent')} à vérifier dans les pièces.` : ''), step: 'decision', action: 'Passer à la décision' }
+}
+
+function Outlook({ data, go }: { data: Data; go: (step: StepKey) => void }) {
+  const { item, report } = data
+  const view = outlook(data)
+  const extra = report ? overcharged(report) : 0
+  const rate = report && penalty(report)
+  return <section className="sheet outlook" data-tone={view.tone} aria-label="Résumé du dossier">
+    <div><h2>{view.title}</h2>{typeof view.text === 'string' ? <p>{view.text}</p> : <ul>{view.text.map(t => <li key={t}>{t}</li>)}</ul>}</div>
+    {report && <dl>
+      {extra > 0 && <div><dt>Facturé en trop, HT</dt><dd>{amount({ amount: extra, devise: item.devise }, 'symbol')}</dd></div>}
+      {rate && <div><dt>Pénalité de retard</dt><dd>{rate} %</dd></div>}
+      <div><dt>Montant de la facture, HT</dt><dd>{amount(item, 'symbol')}</dd></div>
+    </dl>}
+    <button type="button" className="primary" onClick={() => go(view.step)}>{view.action}<ArrowRight size={15}/></button>
+  </section>
+}
+
 function Dossier({ id, api, account }: Props & { id: string }) {
   const [revision, refresh] = useState(0)
-  const [step, setStep] = useState<StepKey>('preuves')
+  const [chosen, setStep] = useState<StepKey>()
   const [findingIdx, setFindingIdx] = useState(0)
   const [reading, setReading] = useState<Piece>()
   const load = useCallback(() => api.detail(id), [api, id, revision])
@@ -115,114 +93,58 @@ function Dossier({ id, api, account }: Props & { id: string }) {
     })
   }
 
-  const curIdx = STEPS.findIndex(s => s.key === step)
-  const nextStep = STEPS[(curIdx + 1) % STEPS.length]
-
   return <>
-    <div className="heading" style={{ marginBottom: 8 }}>
-      <Link to="/dossiers" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-        <ArrowLeft size={16}/> Retour aux dossiers
-      </Link>
-      <Link to={'/journal?dossier_id=' + id}>Journal du dossier</Link>
+    <div className="heading case-links">
+      <Link to="/dossiers"><ArrowLeft size={16}/> Retour aux dossiers</Link>
+      <div>
+        <Link to={'/dossiers/' + id + '/parcours'}><RouteIcon size={16}/> Voir le parcours</Link>
+        <Link to={'/journal?dossier_id=' + id}>Journal du dossier</Link>
+      </div>
     </div>
     {notice}
     {reading && <Reading api={api} piece={reading} close={() => setReading(undefined)}/>}
-    <Remote load={load}>{({ item, progress, history, report }: Data) => {
-      const tone = item.status.startsWith('Conforme')
-        ? 'green'
-        : item.status.includes('non justifié') || item.status.startsWith('Erreur')
-          ? 'red'
-          : item.status === 'À vérifier'
-            ? 'amber'
-            : 'blue'
-      const activeStep: StepKey = !report && step === 'preuves' ? 'rapprochement' : step
-
+    <Remote load={load}>{data => {
+      const { item, progress, history, report } = data
+      const step = report ? chosen ?? (report.findings.length ? 'preuves' : 'rapprochement') : 'rapprochement'
+      const next = STEPS[STEPS.findIndex(s => s.key === step) + 1]
       return <>
         <div className="heading">
           <div>
             <h1>{item.supplier}</h1>
-            <p>
-              Contrat <code>{item.contrat ?? missing}</code> · {date(item.date)} ·
-              Risque {item.risk ? risks[item.risk] : missing} · {amount(item, 'symbol')}
-            </p>
+            <p>Contrat <code>{item.contrat ?? missing}</code> · Créé le {date(item.date)}
+              {item.risk && <> · Risque <span className={item.risk}>{risks[item.risk].toLowerCase()}</span></>}</p>
           </div>
-          <span className={'badge ' + tone}>{item.status}</span>
+          <span className={'badge ' + tones(item.status)}>{item.status}</span>
         </div>
+        <Outlook data={data} go={setStep}/>
 
-        {/* 4-step Atelier d'audit Stepper (matching Figma) */}
-        <nav className="panel" aria-label="Étapes de l’atelier" style={{
-          display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
-          gap: 12, padding: '12px 18px', borderRadius: 14, marginBottom: 16,
-        }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14 }}>
-            {STEPS.map((s, i) => {
-              const active = activeStep === s.key
-              return <div key={s.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                <button
-                  type="button"
-                  onClick={() => setStep(s.key)}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 8,
-                    padding: '6px 14px', borderRadius: 999, cursor: 'pointer',
-                    background: active ? '#EFF6FF' : 'transparent',
-                    color: active ? '#1D4ED8' : 'inherit',
-                    border: active ? '1px solid #BFDBFE' : '1px solid transparent',
-                    fontWeight: active ? 600 : 400,
-                  }}
-                >
-                  <span style={{
-                    width: 22, height: 22, borderRadius: '50%', display: 'inline-flex',
-                    alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700,
-                    background: active ? '#2563EB' : 'transparent',
-                    color: active ? '#FFFFFF' : 'inherit',
-                    border: active ? 'none' : '1px solid currentColor',
-                  }}>{s.num}</span>
-                  {s.label}
-                </button>
-                {i < STEPS.length - 1 && <span aria-hidden style={{ opacity: 0.45 }}>→</span>}
-              </div>
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={() => setStep(nextStep.key)}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '8px 16px', borderRadius: 10, border: 'none', cursor: 'pointer',
-              background: '#F59E42', color: '#0F172A', fontWeight: 600,
-            }}
-          >
-            Étape suivante <ArrowRight size={15}/>
-          </button>
+        <nav className="panel steps" aria-label="Étapes du dossier">
+          <ol>{STEPS.map(s => <li key={s.key}>
+            <button type="button" aria-current={step === s.key ? 'step' : undefined}
+              disabled={!report && s.key !== 'rapprochement'}
+              title={!report && s.key !== 'rapprochement' ? 'Disponible après le contrôle' : undefined}
+              onClick={() => setStep(s.key)}>{s.label}</button>
+          </li>)}</ol>
+          {report && next && <button type="button" onClick={() => setStep(next.key)}>{next.label}<ArrowRight size={15}/></button>}
         </nav>
 
-        {/* STEP 1: Rapprochement (3-Way Comparison Table + Documents + Live Upload + Launch Audit) */}
-        {activeStep === 'rapprochement' && <>
-          {report && (
-            <ThreeWayTable
-              api={api}
-              item={item}
-              report={report}
-              onInspect={(idx) => { setFindingIdx(idx); setStep('preuves') }}
-              onGoProofs={() => setStep('preuves')}
-            />
-          )}
+        {step === 'rapprochement' && <>
+          {report && <ThreeWayTable api={api} item={item} report={report}
+            onInspect={index => { setFindingIdx(index); setStep('preuves') }}/>}
           <div className="sheet">
-            <div className="flow">
-              <h2>Pièces justificatives &amp; Rapprochement</h2>
-              <progress value={progress.avancement.pieces} max={progress.avancement.attendues}/>
-              <span>{progress.avancement.pieces} / {progress.avancement.attendues} PDF</span>
+            <div className="heading">
+              <h2>Pièces du dossier <small>({progress.avancement.pieces} sur {progress.avancement.attendues})</small></h2>
               <button disabled={busy} onClick={() => refresh(n => n + 1)}>Actualiser</button>
             </div>
-            {item.obsolete && <p role="alert">Pièce remplacée. Un nouvel audit est nécessaire avant la décision.</p>}
-            {item.status === 'Erreur de traitement' && <p role="alert">{progress.erreur}</p>}
-            {item.status === 'À vérifier' && <p role="alert">Contrôlez les originaux et remplacez toute pièce incorrecte ou manquante.</p>}
-            {progress.avertissements.map(w => <p key={w}>{w}</p>)}
+            {progress.avertissements.map(w => <p key={w} role="alert">{w}</p>)}
             <div className="tiles">
               {(Object.keys(pieces) as Kind[]).map(kind => {
                 const doc = item.documents.find(d => d.type === kind)
+                const read = doc && progress.lecture?.find(l => l.id === doc.id)
                 return <div key={kind} className="piece">
                   <b>{pieces[kind]}</b><p>{doc?.nom ?? 'En attente'}</p>
+                  {read && read.lues + read.a_verifier > 0 && <p className={read.a_verifier ? 'amber' : 'green'}>
+                    {plural(read.lues, 'valeur lue', 'valeurs lues')}{read.a_verifier > 0 && ` · ${read.a_verifier} à vérifier`}</p>}
                   {doc && <div className="flow">
                     {kind !== 'contract' && <button type="button" onClick={() => setReading(doc)}>Voir la lecture</button>}
                     <PdfModalButton api={api} id={doc.id} title={doc.nom}/>
@@ -231,61 +153,33 @@ function Dossier({ id, api, account }: Props & { id: string }) {
                     <input type="file" name={kind} accept="application/pdf,.pdf" disabled={busy} onChange={e => {
                       const file = e.target.files?.[0]
                       e.target.value = ''
-                      if (file) change('Import en cours · ' + pieces[kind], () => api.upload(id, kind, file))
+                      if (file) change('Lecture en cours · ' + pieces[kind], () => api.upload(id, kind, file))
                     }}/>
                   </label>}
                 </div>
               })}
             </div>
-            {writer && (
-              <button
-                className="primary"
-                disabled={busy || progress.avancement.pieces !== progress.avancement.attendues}
-                onClick={() => change('Audit en cours', () => api.audit(id))}
-              >
-                Lancer l’audit (A1 → A4)
-              </button>
-            )}
+            {writer && <button className="primary"
+              disabled={busy || progress.avancement.pieces !== progress.avancement.attendues}
+              onClick={() => change('Contrôle en cours', async () => { await api.audit(id); setStep(undefined) })}>
+              {report ? 'Relancer le contrôle' : 'Lancer le contrôle'}
+            </button>}
           </div>
         </>}
 
-        {/* STEP 2: Preuves (Side-by-side PDF + Explication + Contrat quote card — matching Figma!) */}
-        {activeStep === 'preuves' && report && (
-          <ProofWorkbench
-            api={api}
-            item={item}
-            report={report}
-            index={Math.min(findingIdx, Math.max(0, report.findings.length - 1))}
-            onSelect={setFindingIdx}
-          />
-        )}
+        {step === 'preuves' && report && <ProofWorkbench api={api} item={item} report={report}
+          index={Math.min(findingIdx, Math.max(0, report.findings.length - 1))} onSelect={setFindingIdx}/>}
 
-        {/* STEP 3: Rapport & Exports */}
-        {activeStep === 'rapport' && (
-          report ? <Report api={api} item={item} report={report}/> : (
-            <div className="sheet">
-              <h2>Rapport non encore généré</h2>
-              <p>Importez les 4 pièces et lancez l’audit dans l’étape 1 (Rapprochement).</p>
-            </div>
-          )
-        )}
+        {step === 'rapport' && report && <Report api={api} item={item} report={report}/>}
 
-        {/* STEP 4: Décision (Human-in-the-loop ReviewPanel) */}
-        {activeStep === 'decision' && <>
-          {!account.permissions.includes('dossiers:decision') && (
-            <div className="sheet" role="status" style={{ marginBottom: 14, borderLeft: '4px solid #2563EB' }}>
-              <b>Séparation des tâches (RBAC) :</b> seul le rôle <b>Approbateur</b> peut approuver ou rejeter un dossier.
-              Changez le sélecteur <b>Rôle</b> en haut à droite sur <b>Approbateur</b> pour afficher le formulaire de décision.
-            </div>
-          )}
-          <ReviewPanel
-            api={api}
-            item={item}
-            history={history}
-            refresh={() => refresh(n => n + 1)}
+        {step === 'decision' && <>
+          {!account.permissions.includes('dossiers:decision') && <div className="sheet" role="status">
+            La personne qui prépare un dossier ne peut pas l’approuver. Choisissez le rôle <b>Approbateur</b> en
+            haut à droite pour enregistrer une décision.
+          </div>}
+          <ReviewPanel api={api} item={item} history={history} refresh={() => refresh(n => n + 1)}
             allowed={!!report && !busy && item.status !== 'Erreur de traitement' &&
-              account.permissions.includes('dossiers:decision') && item.affectation_id === account.id}
-          />
+              account.permissions.includes('dossiers:decision') && item.affectation_id === account.id}/>
         </>}
       </>
     }}</Remote>
@@ -293,13 +187,12 @@ function Dossier({ id, api, account }: Props & { id: string }) {
 }
 
 function ThreeWayTable({
-  api, item, report, onInspect, onGoProofs,
+  api, item, report, onInspect,
 }: {
   api: HttpApi
   item: Detail
   report: AuditReport
   onInspect: (findingIdx: number) => void
-  onGoProofs: () => void
 }) {
   const [docs, setDocs] = useState<{
     po?: PurchaseOrder | null
@@ -348,23 +241,17 @@ function ThreeWayTable({
   const actualDate = docs.grn?.receipt_date?.value
   const ttc = docs.inv?.totals?.total_incl_tax?.value
 
-  return <section className="sheet scroll" style={{ marginBottom: 18 }}>
-    <div className="heading" style={{ marginBottom: 4 }}>
-      <div>
-        <h2 style={{ margin: 0 }}>Rapprochement à trois voies</h2>
-        <p style={{ margin: '4px 0 0', fontSize: 12.5, opacity: 0.72 }}>Quantités et prix unitaires hors taxes</p>
-      </div>
-      <code style={{ fontWeight: 600 }}>{item.contrat ?? missing}</code>
-    </div>
-
+  return <section className="sheet scroll three-way">
+    <h2>Comparaison des trois pièces</h2>
+    <p>Quantités et prix unitaires hors taxes.</p>
     <table>
       <thead>
         <tr>
           <th>Référence</th>
-          <th>Commande<br/><small style={{ fontWeight: 400 }}>{docs.po?.po_number?.value ?? '—'}</small></th>
-          <th>Réception<br/><small style={{ fontWeight: 400 }}>{docs.grn?.grn_number?.value ?? '—'}</small></th>
-          <th>Facture<br/><small style={{ fontWeight: 400 }}>{docs.inv?.invoice_number?.value ?? '—'}</small></th>
-          <th>Règle et écart</th>
+          <th>Commande<br/><small>{docs.po?.po_number?.value ?? '—'}</small></th>
+          <th>Réception<br/><small>{docs.grn?.grn_number?.value ?? '—'}</small></th>
+          <th>Facture<br/><small>{docs.inv?.invoice_number?.value ?? '—'}</small></th>
+          <th>Écart</th>
         </tr>
       </thead>
       <tbody>
@@ -373,29 +260,15 @@ function ThreeWayTable({
           const grnL = grnLines.find(l => l.reference?.value === ref)
           const invL = invLines.find(l => l.reference?.value === ref)
           const desc = poL?.description?.value ?? invL?.description?.value ?? grnL?.description?.value ?? ''
-          const fIdx = report.findings.findIndex(f => f.line_reference === ref)
-          const finding = fIdx >= 0 ? report.findings[fIdx] : null
+          const found = report.findings.flatMap((f, i) => f.line_reference === ref ? [i] : [])
           return <tr key={ref}>
             <td><b>{ref}</b>{desc && <><br/><small>{desc}</small></>}</td>
             <td>{fmtQtyPrice(poL?.quantity?.value, poL?.unit_price?.value)}</td>
             <td>{grnL?.quantity_received?.value ?? '—'}</td>
             <td>{fmtQtyPrice(invL?.quantity?.value, invL?.unit_price?.value)}</td>
             <td>
-              {finding ? (
-                <button
-                  type="button"
-                  onClick={() => onInspect(fIdx)}
-                  style={{
-                    background: 'transparent', border: 'none', padding: 0, cursor: 'pointer',
-                    color: finding.contract_analysis?.status === 'supported_by_clause' ? '#1D4ED8' : '#991B1B',
-                    fontWeight: 600, fontSize: 13,
-                  }}
-                >
-                  {findingChip(finding)} →
-                </button>
-              ) : (
-                <span className="badge green">Conforme</span>
-              )}
+              {found.length ? found.map(i => <button key={i} type="button" className="to-proof" onClick={() => onInspect(i)}>
+                {findingChip(report.findings[i])}<ArrowRight size={14}/></button>) : <span className="badge green">Conforme</span>}
             </td>
           </tr>
         })}
@@ -406,32 +279,15 @@ function ThreeWayTable({
             <td>{actualDate ? date(actualDate) : '—'}</td>
             <td>—</td>
             <td>
-              {lateIdx >= 0 ? (
-                <button
-                  type="button"
-                  onClick={() => onInspect(lateIdx)}
-                  style={{
-                    background: 'transparent', border: 'none', padding: 0, cursor: 'pointer',
-                    color: '#991B1B', fontWeight: 600, fontSize: 13,
-                  }}
-                >
-                  {findingChip(report.findings[lateIdx])} →
-                </button>
-              ) : (
-                <span className="badge green">Conforme</span>
-              )}
+              {lateIdx >= 0 ? <button type="button" className="to-proof" onClick={() => onInspect(lateIdx)}>
+                {findingChip(report.findings[lateIdx])}<ArrowRight size={14}/></button> : <span className="badge green">Conforme</span>}
             </td>
           </tr>
         )}
       </tbody>
     </table>
 
-    <div className="heading" style={{ marginTop: 16, marginBottom: 0 }}>
-      <b>{ttc ? `Facture TTC · ${displayAmount(ttc, devise)}` : `Facture HT · ${amount(item, 'symbol')}`}</b>
-      <button type="button" className="primary" onClick={onGoProofs} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-        Vérifier les preuves <ArrowRight size={15}/>
-      </button>
-    </div>
+    {ttc && <p><b>Total de la facture, TTC : {displayAmount(ttc, devise)}</b></p>}
   </section>
 }
 
@@ -478,137 +334,51 @@ function ProofWorkbench({
     }
   }, [api, activeTab?.doc.id, activeTab?.page])
 
-  if (!report.findings.length) {
-    return <div className="sheet">
-      <h2>Aucun écart détecté — Dossier conforme</h2>
-      <p>Les 3 pièces (Facture, Bon de commande, Bon de réception) concordent exactement.</p>
-    </div>
-  }
+  if (!report.findings.length) return <div className="sheet">
+    <h2>Aucun écart relevé</h2>
+    <p>Prix, quantités et dates concordent entre la commande, la réception et la facture.</p>
+  </div>
 
   const contractDoc = item.documents.find(d => d.type === 'contract')
+  const [main, ...others] = finding.contract_analysis?.citations ?? []
+  const clause = (c: NonNullable<typeof main>) => <div className="clause" key={c.clause_number + c.page + c.quote}>
+    <b>Article {c.clause_number ?? missing} · page {c.page ?? missing}</b>
+    <blockquote>« {c.quote ?? missing} »</blockquote>
+    {contractDoc && <PdfModalButton api={api} id={contractDoc.id} title="Ouvrir le contrat" page={c.page}/>}
+  </div>
 
   return <>
-    {/* Discrepancy selector chips (Prix +5,04 % | Quantité +10,00 % | Retard +5 jours) */}
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
-      {report.findings.map((f, i) => {
-        const active = i === index
-        return <button
-          key={f.discrepancy_id}
-          type="button"
-          onClick={() => { onSelect(i); setSelectedDocId('') }}
-          style={{
-            padding: '7px 14px', borderRadius: 10, cursor: 'pointer', fontWeight: 600, fontSize: 13,
-            background: active ? '#EFF6FF' : '#FFFFFF',
-            color: active ? '#1D4ED8' : '#0F172A',
-            border: active ? '1.5px solid #2563EB' : '1px solid #E2E8F0',
-          }}
-        >
-          {findingChip(f)}
-        </button>
-      })}
-    </div>
-
-    {/* 2-column Proof Grid (Left: Pièce justificative PDF | Right: Explication + Contrat) */}
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(320px, 1fr)', gap: 20, alignItems: 'start' }}>
-      {/* Left: Pièce justificative */}
-      <section className="sheet" style={{ margin: 0 }}>
-        <div className="heading" style={{ marginBottom: 10 }}>
-          <h2 style={{ margin: 0 }}>Pièce justificative</h2>
-          {activeTab && (
-            <button type="button" onClick={() => setZoomOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <ZoomIn size={15}/> Agrandir
-            </button>
-          )}
+    <div className="choices" role="group" aria-label="Écarts relevés">{report.findings.map((f, i) =>
+      <button key={f.discrepancy_id} type="button" aria-pressed={i === index}
+        onClick={() => { onSelect(i); setSelectedDocId('') }}>{findingChip(f)}</button>)}</div>
+    <div className="proof-grid">
+      <section className="sheet">
+        <div className="heading">
+          <h2>Pièce justificative</h2>
+          {activeTab && <button type="button" onClick={() => setZoomOpen(true)}><ZoomIn size={15}/> Agrandir</button>}
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-          {docTabs.map(t => {
-            const isAct = activeTab?.doc.id === t.doc.id
-            return <button
-              key={t.doc.id + '-' + t.page}
-              type="button"
-              onClick={() => setSelectedDocId(t.doc.id)}
-              style={{
-                padding: '6px 12px', borderRadius: 8, cursor: 'pointer', fontSize: 12.5,
-                background: isAct ? '#EFF6FF' : '#FFFFFF',
-                color: isAct ? '#1D4ED8' : '#475569',
-                border: isAct ? '1px solid #2563EB' : '1px solid #CBD5E1',
-                fontWeight: isAct ? 600 : 500,
-              }}
-            >
-              {pieces[t.doc.type]}
-            </button>
-          })}
-        </div>
-        {activeTab && (
-          <p style={{ fontSize: 12, marginBottom: 10 }}>
-            <b>{activeTab.doc.nom}</b> — Page {activeTab.page}
-          </p>
-        )}
-        {pdfUrl ? (
-          <iframe
-            title={activeTab?.doc.nom ?? 'PDF'}
-            src={pdfUrl}
-            style={{ width: '100%', height: 520, border: '1px solid #E2E8F0', borderRadius: 10, background: '#FFFFFF' }}
-          />
-        ) : (
-          <p role="status">Chargement de la pièce PDF…</p>
-        )}
-        {zoomOpen && pdfUrl && (
-          <dialog ref={el => { if (el && !el.open) el.showModal() }} onCancel={() => setZoomOpen(false)}>
-            <div className="heading">
-              <b>{activeTab?.doc.nom} · Page {activeTab?.page}</b>
-              <button onClick={() => setZoomOpen(false)}>Fermer</button>
-            </div>
-            <iframe title="Agrandir" src={pdfUrl} style={{ width: '80vw', height: '80vh', border: 0 }}/>
-          </dialog>
-        )}
+        <div className="choices">{docTabs.map(t => <button key={t.doc.id + '-' + t.page} type="button"
+          aria-pressed={activeTab?.doc.id === t.doc.id} onClick={() => setSelectedDocId(t.doc.id)}>{pieces[t.doc.type]}</button>)}</div>
+        {pdfUrl ? <iframe title={activeTab?.doc.nom ?? 'PDF'} src={pdfUrl}/> : <p role="status">Chargement de la pièce…</p>}
+        {zoomOpen && pdfUrl && <dialog ref={el => { if (el && !el.open) el.showModal() }} onCancel={() => setZoomOpen(false)}>
+          <div className="heading"><b>{activeTab?.doc.nom} · Page {activeTab?.page}</b>
+            <button onClick={() => setZoomOpen(false)}>Fermer</button></div>
+          <iframe title="Pièce agrandie" src={pdfUrl}/>
+        </dialog>}
       </section>
-
-      {/* Right column: Explication + Contrat */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <section className="sheet" style={{ margin: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 8 }}>
-            <h2 style={{ margin: 0 }}>Explication</h2>
-            <small style={{ opacity: 0.65 }}>{finding.discrepancy_id}</small>
-          </div>
-          <p style={{ marginBottom: 12 }}>{explain(finding)}</p>
-          <div style={{
-            background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: 10,
-            padding: '12px 14px', fontFamily: 'JetBrains Mono, monospace', fontSize: 12.5,
-            whiteSpace: 'pre-wrap', lineHeight: 1.55, marginBottom: 12,
-          }}>
-            <div style={{ fontFamily: 'Inter, sans-serif', fontSize: 11, fontWeight: 600, color: '#64748B', marginBottom: 6 }}>
-              Calcul exact (Python Decimal, sans arrondi)
-            </div>
-            {exactFormula(finding, item.devise)}
-          </div>
-          <p style={{ fontSize: 12.5, margin: 0 }}>
-            <b>Statut contractuel :</b> {finding.contract_analysis ? verdicts[finding.contract_analysis.status] ?? finding.contract_analysis.status : 'Non évalué'}
-          </p>
+      <div>
+        <section className="sheet">
+          <h2>Ce qui ne va pas</h2>
+          <p>{explain(finding)}</p>
+          <pre>{exactFormula(finding, item.devise)}</pre>
+          <small>Calcul exact fait par les règles, sans IA.</small>
         </section>
-
-        <section className="sheet" style={{ margin: 0 }}>
-          <h2 style={{ marginTop: 0 }}>Contrat {item.contrat ?? missing}</h2>
-          {finding.contract_analysis?.citations.length ? finding.contract_analysis.citations.map((c, i) => (
-            <div key={i} style={{ marginBottom: 12 }}>
-              <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
-                {labels[finding.type] ?? finding.type} · Article {c.clause_number ?? missing} · page {c.page ?? missing}
-              </div>
-              <blockquote style={{
-                margin: 0, padding: '8px 14px', borderLeft: '3px solid #D97706',
-                background: '#FFFBEB', borderRadius: '0 8px 8px 0', fontSize: 13, lineHeight: 1.5,
-              }}>
-                « {c.quote ?? missing} »
-              </blockquote>
-              {contractDoc && (
-                <div style={{ marginTop: 8 }}>
-                  <PdfModalButton api={api} id={contractDoc.id} title="Ouvrir le contrat" page={c.page}/>
-                </div>
-              )}
-            </div>
-          )) : (
-            <p style={{ margin: 0 }}>Aucune clause applicable retrouvée pour cet écart.</p>
-          )}
+        <section className="sheet">
+          <h2>Ce que dit le contrat</h2>
+          <p><b>{finding.contract_analysis ? verdicts[finding.contract_analysis.status] ?? finding.contract_analysis.status : 'Contrat non consulté pour cet écart'}</b></p>
+          {contractCheck(report.contract_penalties?.[finding.discrepancy_id]) && <p>{contractCheck(report.contract_penalties[finding.discrepancy_id])}</p>}
+          {main ? clause(main) : <p>Aucune clause applicable retrouvée pour cet écart.</p>}
+          {!!others.length && <details><summary>{plural(others.length, 'autre clause retrouvée', 'autres clauses retrouvées')}</summary>{others.map(clause)}</details>}
         </section>
       </div>
     </div>
@@ -647,9 +417,37 @@ export function Synthesis({ report }: { report: AuditReport }) {
   if (!report.executive_summary || !model.startsWith('ollama:')) return null
   return <section className="synthesis" aria-label="Synthèse">
     <h2>Synthèse</h2>
-    <p>{report.executive_summary}</p>
+    <p>{summary(report)}</p>
     <small>Rédigée avec {model.slice(7)} à partir des écarts calculés par les règles. À relire avant toute décision.</small>
   </section>
+}
+
+/** Brouillon à relire : la plateforme n’envoie jamais de courrier. */
+function Letter({ api, item, report }: { api: HttpApi; item: Detail; report: AuditReport }) {
+  const [copied, setCopied] = useState(false)
+  const load = useCallback(async () => {
+    const read = async (kind: Kind) => {
+      const doc = item.documents.find(d => d.type === kind)
+      return doc ? (await api.extraction(doc.id).catch(() => null))?.document : null
+    }
+    const [invoice, order] = await Promise.all([read('invoice'), read('purchase_order')])
+    return {
+      invoice: (invoice as Invoice | null)?.invoice_number?.value,
+      order: (order as PurchaseOrder | null)?.po_number?.value,
+    }
+  }, [api, item])
+  if (!disputed(report).length) return null
+  return <Remote load={load}>{numbers => {
+    const text = letter(report, numbers, item.devise)
+    return text && <section className="sheet letter">
+      <div className="heading"><h2>Courrier proposé au fournisseur</h2>
+        <button type="button" onClick={() => navigator.clipboard.writeText(text.subject + '\n\n' + text.body).then(() => setCopied(true), () => {})}>
+          <Copy size={15}/>{copied ? 'Copié' : 'Copier'}</button></div>
+      <p><b>Objet : {text.subject}</b></p>
+      <div className="letter-body">{text.body}</div>
+      <small>Brouillon écrit à partir des écarts calculés et des clauses citées. À relire : rien n’est envoyé.</small>
+    </section>
+  }}</Remote>
 }
 
 function Report({ api, item, report }: { api: HttpApi; item: Detail; report: AuditReport }) {
@@ -665,31 +463,33 @@ function Report({ api, item, report }: { api: HttpApi; item: Detail; report: Aud
       window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
     })
   }
-  return <section className="sheet" id="rapport">
+  return <><section className="sheet" id="rapport">
     <div className="heading">
-      <h2>Rapport v{item.version} · {report.findings.length} écart(s) · HT {amount(item, 'symbol')}</h2>
+      <h2>Rapport <small>version {item.version}</small></h2>
       <div className="flow">{(['json', 'csv'] as const).map(f =>
         <button disabled={busy} key={f} onClick={() => download(f)}>Exporter {f.toUpperCase()}</button>)}</div>
     </div>
     {notice}
     <Synthesis report={report}/>
     {report.findings.map(f => <article key={f.discrepancy_id} data-finding={f.type}>
-      <h2>{labels[f.type] ?? f.type} · {f.line_reference ?? missing}</h2>
+      <h2>{labels[f.type] ?? f.type}{f.line_reference && ' · ' + f.line_reference}</h2>
       <p>{explain(f)}</p>
       {f.contract_analysis && <p><b>{verdicts[f.contract_analysis.status] ?? f.contract_analysis.status}</b></p>}
       <dl className="flow">{Object.entries(f.deltas).map(([k, v]) =>
-        <div key={k}><dt>{labels[k] ?? k}</dt><dd>{v != null && amounts.has(k) ? displayAmount(v, item.devise ?? null) : v ?? missing}</dd></div>)}</dl>
+        <div key={k}><dt>{labels[k] ?? k}</dt><dd>{shown(k, v, item.devise)}</dd></div>)}</dl>
       <div className="flow">{f.document_evidence.map((ref, i) => {
         const doc = item.documents.find(d => d.id === ref.document_id)
         return doc ? <PdfModalButton key={i} api={api} id={doc.id} title={pieces[doc.type]} page={ref.page}/> :
           <p key={i}>Pièce {missing} · p. {ref.page ?? missing}</p>
       })}</div>
       {f.contract_analysis?.citations.length ? f.contract_analysis.citations.map((c, i) =>
-        <blockquote key={i}><b>Clause {c.clause_number ?? missing} · page {c.page ?? missing}</b>
+        <blockquote key={i}><b>Article {c.clause_number ?? missing} · page {c.page ?? missing}</b>
           <p>{c.quote ?? missing}</p>
           {contract && report.contract_id === item.contrat && <PdfModalButton api={api} id={contract.id} title="Contrat" page={c.page}/>}
-        </blockquote>) : <p>Clause · {missing}</p>}
+        </blockquote>) : <p>Aucune clause applicable retrouvée.</p>}
     </article>)}
-    {report.limitations.map((l, i) => <p key={i}>{l}</p>)}
+    {!!report.limitations.length && <div className="reserves"><h2>À vérifier</h2><ul>{[...new Set(report.limitations.map(l =>
+      reserve(l, item.documents, report.findings, pieces, names)))].map(l => <li key={l}>{l}</li>)}</ul></div>}
   </section>
+  <Letter api={api} item={item} report={report}/></>
 }

@@ -11,7 +11,7 @@ export type ReadField = {
   box: { left: number; top: number; width: number; height: number } | null
 }
 
-const names: Record<string, string> = {
+export const names: Record<string, string> = {
   invoice_number: 'N° de facture', invoice_date: 'Date de facture', due_date: 'Échéance',
   po_reference: 'Bon de commande', po_number: 'N° de commande', po_date: 'Date de commande',
   expected_delivery_date: 'Livraison prévue', grn_number: 'N° de réception', receipt_date: 'Date de réception',

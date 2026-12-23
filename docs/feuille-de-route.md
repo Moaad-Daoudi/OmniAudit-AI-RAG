@@ -15,7 +15,7 @@ L'échantillon est petit et la moitié des textes sont courts : il donne une ten
 | Python | 12 | Présent |
 | RAG | 9 | Présent, mesuré sur 47 questions |
 | Extraction de documents | 8 | OCR, règles et modèle LiLT entraîné, mesurés |
-| Évaluation des modèles | 4 | Commencée |
+| Évaluation des modèles | 4 | Lecture, recherche et réponses mesurées, affichées dans « Qualité de l’IA » |
 
 ## Étapes
 
@@ -66,8 +66,19 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 - Un écran où l'on pose une question et où la réponse cite l'article et la page.
 - Reclassement des clauses avec `BAAI/bge-reranker-v2-m3` (Apache-2.0), gardé seulement s'il améliore la mesure.
 
-### 5. Suivi de la qualité
-- Une page avec les mesures des modèles et leur date, et les tests lancés à chaque envoi sur GitHub.
+### 5. Suivi de la qualité — page faite, avancée au 23 décembre
+- « Qualité de l’IA » : lecture, entraînement, recherche et réponses, avec la date et la limite de chaque mesure.
+- « Parcours du dossier » : ce que chaque étape a produit sur un dossier, avec sa durée.
+- Recherche mesurée avec le vrai modèle (`python -m evaluation.compare_search`), 47 questions dont 40 avec réponse, le 23 décembre 2026 :
+
+| Recherche | Bonne clause en premier | Dans les 3 premières | Sait si le contrat répond |
+| :--- | :---: | :---: | :---: |
+| Par le sens | 87,5 % | 97,5 % | 85,1 % |
+| Par les mots | **97,5 %** | 100 % | **93,6 %** |
+| Les deux ensemble (utilisée) | 95,0 % | 100 % | 85,1 % |
+
+  La recherche par les mots fait mieux ici, sur des questions proches du texte des contrats. À trancher avec les questions plus difficiles de l'étape 4.
+- Reste : lancer les tests à chaque envoi sur GitHub.
 
 Minimum pour le 29 décembre : étapes 1, 2 et 3. Les étapes 4 et 5 viennent si le temps le permet.
 

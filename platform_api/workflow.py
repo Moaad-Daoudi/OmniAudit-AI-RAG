@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import time
 from datetime import UTC, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
@@ -131,10 +132,14 @@ def storage():
     ).resolve()
 
 
-def reason(db, doc):
-    log = db.scalar(
+def imported(db, doc):
+    return db.scalar(
         select(AuditLog).where(AuditLog.cible == doc.id, AuditLog.action == "import")
     )
+
+
+def reason(db, doc):
+    log = imported(db, doc)
     return log.details.get("message") if log else "Import non confirmé."
 
 
@@ -180,7 +185,9 @@ def upload(
     path = storage() / (ident + ".pdf")
     message = source = None
     try:
+        started = time.perf_counter()
         extraction = svc.extract(data, ident)
+        duration = round((time.perf_counter() - started) * 1000)
         if type_document == "contract":
             if d.contrat:
                 check_contract(db, d.contrat, sha)
@@ -220,7 +227,12 @@ def upload(
         d,
         "import",
         ident,
-        {"type": type_document, "source": source, "message": message},
+        {
+            "type": type_document,
+            "source": source,
+            "message": message,
+            "duree_ms": duration,
+        },
     )
     try:
         d.statut = (

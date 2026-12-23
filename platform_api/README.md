@@ -107,7 +107,8 @@ L’API RAG n’expose pas de suivi individuel des tâches. Une réponse encore 
 | --- | --- |
 | `POST /dossiers` | JSON avec `fournisseur`, `contrat` et éventuellement `affectation_id`. L’unique approbateur actif est choisi par défaut. Sinon préciser son identifiant. |
 | `GET /dossiers` | `page`, `page_size`, `debut`, `fin` inclusifs en UTC, `statut`, `fournisseur`, `risque`, `origine` (import ou sim). Les dossiers créés par l’API sont des imports. |
-| `GET /dossiers/{id}`, `GET /dossiers/{id}/statut` | Pièces courantes, version et indicateur `obsolete`, progression, avertissements et erreur. |
+| `GET /dossiers/{id}`, `GET /dossiers/{id}/statut` | Pièces courantes, version et indicateur `obsolete`, progression, avertissements bloquants et erreur. `lecture` donne par pièce les valeurs lues, celles à vérifier et la durée. |
+| `GET /qualite` | Mesures enregistrées dans `evaluation/results`, sans recalcul. Une mesure absente vaut `null`. |
 | `POST /dossiers/{id}/documents` | Multipart `file` et `type_document` parmi `invoice`, `purchase_order`, `goods_received_note`, `contract`. Une pièce par appel, maximum 20 Mio. Le dernier import de chaque type devient actif. |
 | `GET /documents/{id}/extraction`, `GET /documents/{id}/pdf` | Extraction originale et PDF protégé contrôlé par SHA-256. Le frontend assure le rendu des pages. |
 | `POST /dossiers/{id}/rapprochements` | Sans corps. Retour de l’identifiant, du statut et de la version. Si une pièce manque ou est incompatible, retour sans rapport avec avertissements. |
