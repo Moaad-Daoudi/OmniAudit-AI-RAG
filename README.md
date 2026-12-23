@@ -12,7 +12,7 @@
 
 ## Executive Summary & Business Impact
 
-Enterprise finance teams routinely lose 1–3% of procurement spend to undetected unit-price overbilling, quantity discrepancies against warehouse receipts, duplicate invoices, and unapplied late-delivery penalties. Cloud-only AI tools are frequently blocked by corporate data-sovereignty, GDPR, and banking compliance policies, while naive LLM pipelines hallucinate numbers and contract clauses.
+Finance teams can miss unit-price overbilling, quantity discrepancies against warehouse receipts, duplicate invoices, and unapplied late-delivery penalties. Invoices and contracts are often too sensitive to be sent to a cloud service, and a language model used alone can invent numbers and clauses.
 
 **Trivium AI solves this through strict separation of concerns:**
 - **Deterministic `Decimal` Engine** handles 100% of financial arithmetic, tax verification, tolerance caps, and duplicate detection.
@@ -25,6 +25,7 @@ Enterprise finance teams routinely lose 1–3% of procurement spend to undetecte
 
 - **Edge & Sovereign Hardware Optimization:** Runs the full stack — CPU OCR (`RapidOCR` ONNX), CPU multilingual embeddings (`FastEmbed`), PostgreSQL + `pgvector`, Redis/Celery, MinIO, and quantized local LLM inference via Ollama (`qwen2.5:7b`, about 5 GB of VRAM). `phi3.5:3.8b` fits a 4 GB GPU, without the audit agent.
 - **Bounded Audit Agent (`LangGraph`):** For each discrepancy, a local model chooses its tools: search a clause, re-read a page, recompute, compare past invoices. The code does every calculation, refuses a value that is not written in the contract, and sends the case to a person when evidence is missing ([design and measure](./docs/agent.md)).
+- **Ask the Contract:** A question in plain language gets an answer with its article, the exact quote and its place highlighted on the PDF page. When no article answers, the screen says so instead of writing one ([method and measure](./docs/recherche.md)).
 - **Deterministic Multi-Agent State Machine (`A1 → A2 → [A3] → A4`):** Keeps the audit predictable by combining deterministic routing, conditional RAG invocation, per-step latency telemetry (`duration_ms`), fault isolation, and optional **Semantic Kernel** plugin integration.
 - **Adversarial AI Security & Fail-Closed Guardrails:** Tested against embedded PDF prompt injection (`CTR-INJ-001`), missing-clause abstention (`CTR-NOANS-001`), and deterministic `Decimal` overrides that prevent the LLM from excusing over-cap price hikes or unapplied late-delivery penalties.
 - **End-to-End Traceability:** Every extracted value carries its source document, page number, and bounding-box coordinates (`bbox`), allowing finance reviewers to visually inspect highlighted evidence alongside draft supplier dispute letters.
@@ -84,7 +85,7 @@ flowchart TB
 
 ## Measured Benchmarks & Quality Assurance
 
-All core components are evaluated independently on real and public datasets rather than end-to-end approximations:
+Each part is measured on its own, on documents whose right answer is known. Most are synthetic; the source and the limits of every dataset are in the linked pages.
 
 | Component | Automated Suite | Measured Production Metrics |
 | :--- | :---: | :--- |
