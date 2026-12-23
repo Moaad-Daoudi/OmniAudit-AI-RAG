@@ -22,10 +22,10 @@ const health = (mode: string) => ({ services: [
   { service: 'contrats', disponible: true, delai_ms: 5, ia: { mode, modele: mode === 'reelle' ? 'qwen3:8b' : null } },
 ] }) as Health
 
-function start(role: string, path: string, mode = 'reelle') {
+function start(role: string, path: string, mode = 'reelle', change = {}) {
   const permissions = role === 'approbateur' ? ['dossiers:decision'] : ['dossiers:creation', 'dossiers:traitement']
   const item = { id: 'abc', supplier: 'Test', date: '2026-12-20', status: 'À traiter', version: 1,
-    risk: null, amount: null, penalty: null, affectation_id: 'user', documents: [{ id: 'x', type: 'invoice', nom: 'test.pdf' }] }
+    risk: null, amount: null, penalty: null, types: [0, 0, 0], fields: 0, uncertain: 0, affectation_id: 'user', documents: [{ id: 'x', type: 'invoice', nom: 'test.pdf' }], ...change }
   const responses: Record<string, unknown> = {
     '/api/v1/sante': health(mode),
     '/api/v1/utilisateurs/me': { id: 'user', email: 'test@local', role, permissions },
@@ -87,6 +87,13 @@ it.each(['analyste', 'approbateur', 'admin'])('ne montre chaque page qu’une fo
   expect(links).toContain('/cockpit')
   // Le bouton attend les droits du compte, qui arrivent après le menu.
   await waitFor(() => expect(!!screen.queryByRole('link', { name: 'Nouveau dossier' })).toBe(role !== 'approbateur'))
+})
+it('garde le menu quand une page ne peut pas s’afficher', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  start('analyste', '/cockpit', 'reelle', { types: undefined })
+  expect((await screen.findByRole('alert')).textContent).toContain('Vos dossiers sont intacts')
+  expect(screen.getByRole('link', { name: 'Nouveau dossier' })).toBeTruthy()
+  vi.restoreAllMocks()
 })
 it('affiche les seuils communiqués par le service d’audit', async () => {
   start('approbateur', '/regles')

@@ -48,7 +48,7 @@ const sante: Entry = ['/sante', 'État du système', Activity]
 /** Un groupe par question que se pose l'utilisateur ; chaque page n'apparaît qu'une fois. */
 /** Maquettes devenues de vrais écrans. */
 const built: Record<string, [string, string]> = {
-  import: ['/nouveau', 'Nouveau dossier'], contrat: ['/questions', 'Questions au contrat'],
+  import: ['/nouveau', 'Nouveau dossier'],
 }
 const roleMenus: Record<Account['role'], readonly (readonly [string, readonly Entry[]])[]> = {
   analyste: [
@@ -86,10 +86,16 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={'badge ' + tone}>{status}</span>
 }
 
-class Boundary extends Component<{ children: ReactNode }> {
+/** Avec `page`, seul le contenu est remplacé : le menu reste utilisable. */
+class Boundary extends Component<{ children: ReactNode; page?: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
   render() {
+    if (this.state.failed && this.props.page) return <div className="sheet stack empty" role="alert">
+      <h1>Cette page n’a pas pu s’afficher</h1>
+      <p>Vos dossiers sont intacts. Rechargez la page, ou ouvrez-en une autre dans le menu.</p>
+      <button className="primary" onClick={() => location.reload()}>Recharger la page</button>
+    </div>
     return this.state.failed
       ? <main><h1>Affichage impossible</h1><a href="/cockpit">Revenir au tableau de bord</a></main>
       : this.props.children
@@ -214,7 +220,7 @@ export default function Connected() {
             </select>
           </label>
         </header>
-        <main><Suspense fallback={<p role="status">Chargement…</p>}><Routes>
+        <main><Boundary key={pathname} page><Suspense fallback={<p role="status">Chargement…</p>}><Routes>
           <Route path="/cockpit" element={<Dashboard key={role} api={api} create={!!create} overview title="Tableau de bord"/>}/>
           <Route path="/dossiers" element={<Dashboard key={role + '-d'} api={api} create={!!create} overview={false} title="Dossiers"/>}/>
           <Route path="/atelier" element={<AtelierRedirect key={role} api={api}/>}/>
@@ -235,7 +241,7 @@ export default function Connected() {
           <Route path="/vision/contrat" element={<Navigate to="/questions" replace/>}/>
           <Route path="/vision/:page" element={landingData ? <Vision built={built} data={landingData} role={displayRole} proposals={proposals} setProposals={setProposals} edits={edits} setEdits={setEdits}/> : <p role="status">Chargement…</p>}/>
           <Route path="*" element={<Navigate to="/cockpit" replace/>}/>
-        </Routes></Suspense></main>
+        </Routes></Suspense></Boundary></main>
       </div>
     </>}
   </div></Boundary>
