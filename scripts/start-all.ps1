@@ -23,7 +23,7 @@ Write-Host "Starting OmniAudit AI stack from $RepoRoot ..." -ForegroundColor Cya
 if (Test-PortOpen 8000) {
     Write-Host "[SKIP] rag_service (:8000) already running" -ForegroundColor Yellow
 } else {
-    Start-ServiceWindow "OmniAudit - rag_service :8000" "uvicorn rag_service.app.main:app --host 127.0.0.1 --port 8000"
+    Start-ServiceWindow "OmniAudit - rag_service :8000" "`$env:CELERY_TASK_ALWAYS_EAGER = 'true'; uvicorn rag_service.app.main:app --host 127.0.0.1 --port 8000"
 }
 
 # 2. rag_service Celery worker
@@ -45,7 +45,7 @@ if (Test-PortOpen 8001) {
 if (Test-PortOpen 8002) {
     Write-Host "[SKIP] reconciliation_service (:8002) already running" -ForegroundColor Yellow
 } else {
-    Start-ServiceWindow "OmniAudit - reconciliation :8002" "reconciliation_service\.venv\Scripts\python.exe -m uvicorn reconciliation_service.app.main:app --host 127.0.0.1 --port 8002"
+    Start-ServiceWindow "OmniAudit - reconciliation :8002" "python -m uvicorn reconciliation_service.app.main:app --host 127.0.0.1 --port 8002"
 }
 
 # 5. platform_api (:8003)
