@@ -36,6 +36,14 @@ for(const [key,title] of visions)it('identifie la maquette '+key,async()=>{
   expect(view.getByRole('heading',{level:1}).textContent).toBe(title)
   expect(view.getByText('VISION — non implémenté')).toBeTruthy()
 })
+it('renvoie vers l’écran réel quand la maquette a été construite',async()=>{
+  const data=await new MockApi().portfolio()
+  const view=render(<MemoryRouter initialEntries={['/vision/contrat']}><Routes><Route path="/vision/:page"
+    element={<Vision data={data} role="Analyste" proposals={[]} edits={{}} setEdits={vi.fn()} setProposals={vi.fn()}
+      built={{contrat:['/questions','Questions au contrat']}}/>}/></Routes></MemoryRouter>)
+  expect(view.getByRole('link',{name:'Questions au contrat'}).getAttribute('href')).toBe('/questions')
+  expect(view.queryByText('VISION — non implémenté')).toBeNull()
+})
 it('limite les pièces aux PDF sans doublons',async()=>{
   const page=await renderPage('import')
   const drop=page.container.querySelector('.dropzone')!

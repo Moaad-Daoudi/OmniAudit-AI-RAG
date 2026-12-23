@@ -135,13 +135,15 @@ Le simulateur valorise le temps annuel libéré au coût horaire indiqué. Il ut
 
 ## Architecture
 
-`Landing.tsx` affiche le schéma SVG en attendant le chargement de `Scene.tsx`, ou si WebGL 2 manque. Les plaques, le sceau et les faisceaux sont des géométries locales. Les libellés utilisent Html et les polices embarquées. `twin.ts` relie chaque pièce et chaque écart au rapport via les données transmises par la couche API.
+**Une couleur par pièce.** Comme les feuillets d’une liasse autocopiante, le bon de commande est jaune, le bon de réception vert, la facture rose et le contrat violet, sur l’accueil comme dans les dossiers. La couleur ne porte jamais seule l’information : chaque pièce garde son nom. Les couleurs vivent dans `src/style.css` (variables claires et sombres) et `src/liasse.ts` pour la 3D.
 
-Sur ordinateur avec WebGL 2, un pointeur précis et une fenêtre d’au moins 881 × 620 px, l’accueil occupe trois hauteurs d’écran, dont deux à parcourir. « Passer » rejoint directement le jumeau. Le bouton du cockpit reste accessible dès l’ouverture. La pause commande le mouvement ambiant. Le défilement reste piloté par l’utilisateur.
+- `liasse.ts` prépare ce qui est montré : place de chaque valeur lue sur la page, et fils qui relient une même valeur d’une pièce à l’autre. Un fil est rouge quand les valeurs lues diffèrent. Aucun nombre n’est écrit à la main.
+- `drawing.ts` dessine les feuillets à partir des images des pages. `LiasseScene.tsx` les place en 3D avec React Three Fiber et ne redessine que si quelque chose bouge.
+- `Landing.tsx` raconte un dossier en cinq étapes, au rythme du défilement : réunir, lire, comparer, chercher, décider.
+- `LiasseViewer.tsx` montre les vraies pièces d’un dossier dans « Parcours du dossier ». On les tourne, on les écarte et on en choisit une.
+- `Pieces.tsx` affiche dans les listes les pièces présentes et absentes.
 
-`PaperFlow.tsx` synchronise ScrollTrigger, la caméra et les libellés. `Paper.tsx` utilise les images locales des trois pièces. Le cadrage de présentation conserve les 51 % supérieurs de la page et projette la zone de preuve dans ce repère. La pièce complète reste consultable par clic ou au clavier. Sur petit écran, avec un pointeur tactile principal, en mouvement réduit ou sans WebGL, les documents sont présentés sans voyage de caméra ni épinglage.
-
-Le rendu à la demande limite le ratio de pixels à 1,5. La minuterie du mouvement ambiant s’arrête après huit secondes, sur pause ou hors écran. En mouvement réduit, le jumeau reste fixe et les transitions du récit sont désactivées. Vite signale la taille du module 3D différé. Débit réel en images par seconde — NON MESURÉ.
+Sans WebGL 2, les pièces sont montrées à plat et l’écart est écrit en toutes lettres. Avec le réglage système « réduire les animations », les vues changent sans mouvement. La 3D est chargée à part, après le texte : environ 240 Ko compressés.
 
 `src/App.tsx` porte le routage et les menus. `Dashboard.tsx` partage les filtres avec `model.ts` et charge `Charts.tsx` à la demande. `Audit.tsx` présente les pièces, le rapport et la revue humaine. Les polices Inter, Bricolage Grotesque et JetBrains Mono sont embarquées via Fontsource.
 

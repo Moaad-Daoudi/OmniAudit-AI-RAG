@@ -1,8 +1,8 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Activity, BookOpen, ChartNoAxesColumn, CircleCheckBig, FolderOpen, FolderPlus, History,
-  LayoutDashboard, Scale, ShieldCheck, Users,
+  Activity, ArrowRight, BookOpen, ChartNoAxesColumn, CircleCheckBig, FolderOpen, FolderPlus, History,
+  LayoutDashboard, MessageCircleQuestionMark, Scale, Users,
 } from 'lucide-react'
 import { api as demoApi, type Portfolio, type Role, type Row } from './api'
 import { HttpApi, type Account, type Summary } from './api/http'
@@ -10,9 +10,11 @@ import { date, metrics, risks } from './model'
 import { amount, missing, Remote, timestamp, useAction } from './remote'
 import { visions, type Command } from './commands'
 import Tools from './Tools'
+import { Brand } from './Brand'
 import Landing from './Landing'
 import { AiStatus, HealthView, RulesView } from './System'
 import Case from './Case'
+import { Pieces } from './Pieces'
 import type { Proposal } from './Vision'
 import './experience.css'
 import './controls.css'
@@ -23,6 +25,7 @@ const Vision = lazy(() => import('./Vision'))
 const Charts = lazy(() => import('./Charts'))
 const Parcours = lazy(() => import('./Parcours'))
 const Quality = lazy(() => import('./Quality'))
+const Questions = lazy(() => import('./Questions'))
 
 const statuses = [
   'À traiter',
@@ -37,24 +40,29 @@ type Entry = readonly [path: string, label: string, icon: typeof LayoutDashboard
 const audits: Entry = ['/cockpit', 'Tableau de bord', LayoutDashboard]
 const dossiers: Entry = ['/dossiers', 'Dossiers', FolderOpen]
 const contrats: Entry = ['/contrats', 'Fournisseurs et contrats', BookOpen]
+const questions: Entry = ['/questions', 'Questions au contrat', MessageCircleQuestionMark]
 const regles: Entry = ['/regles', 'Règles et tolérances', Scale]
 const qualite: Entry = ['/qualite', 'Qualité de l’IA', ChartNoAxesColumn]
 const sante: Entry = ['/sante', 'État du système', Activity]
 
 /** Un groupe par question que se pose l'utilisateur ; chaque page n'apparaît qu'une fois. */
+/** Maquettes devenues de vrais écrans. */
+const built: Record<string, [string, string]> = {
+  import: ['/nouveau', 'Nouveau dossier'], contrat: ['/questions', 'Questions au contrat'],
+}
 const roleMenus: Record<Account['role'], readonly (readonly [string, readonly Entry[]])[]> = {
   analyste: [
     ['Audits', [audits, dossiers]],
-    ['Références', [contrats, regles, qualite]],
+    ['Références', [questions, contrats, regles, qualite]],
   ],
   approbateur: [
     ['Décisions', [['/approbations', 'À approuver', CircleCheckBig], audits, dossiers]],
-    ['Contrôle', [regles, qualite, ['/journal', 'Journal', History]]],
+    ['Contrôle', [questions, regles, qualite, ['/journal', 'Journal', History]]],
   ],
   admin: [
     ['Système', [sante, qualite, ['/utilisateurs', 'Utilisateurs et rôles', Users], ['/journal', 'Journal', History]]],
     ['Audits', [audits, dossiers]],
-    ['Références', [contrats, regles]],
+    ['Références', [questions, contrats, regles]],
   ],
 }
 
@@ -134,7 +142,8 @@ export default function Connected() {
     ...(role === 'admin' ? [] : [['/sante', 'État du système'] as const]),
     ['/', 'Accueil · jumeau numérique'],
     ['/digitalisation', 'Présentation · avant / après'],
-    ...visions.map(([key, name]) => ['/vision/' + key, 'Maquette · ' + name] as const),
+    // « Demander au contrat » n’est plus une maquette : l’écran existe.
+    ...visions.filter(([key]) => key !== 'contrat').map(([key, name]) => ['/vision/' + key, 'Maquette · ' + name] as const),
   ], [items, role])
 
   const pageTitle = pathname === '/'
@@ -156,8 +165,6 @@ export default function Connected() {
       <Landing
         data={landingData}
         home="/cockpit"
-        role={displayRole}
-        analyst={() => { sessionStorage.setItem('connected_role', 'analyste'); setRole('analyste') }}
         tools={<Tools list={commands} landing />}
       />
     ) : <main role="status">Chargement…</main>
@@ -168,7 +175,7 @@ export default function Connected() {
   return <Boundary><div className="connected">
     {!account ? (
       <main className="signin"><div className="sheet stack">
-        <div className="brand"><ShieldCheck/>Trivium <span>AI</span></div>
+        <Brand/>
         {error ? <>
           <p role="alert">{error}</p>
           <button className="primary" onClick={() => setAttempt(a => a + 1)}>Réessayer</button>
@@ -176,13 +183,13 @@ export default function Connected() {
       </div></main>
     ) : <>
       <aside>
-        <Link to="/" className="brand" style={{ textDecoration: 'none', color: 'inherit' }}><ShieldCheck/>Trivium <span>AI</span></Link>
+        <Brand/>
         {create && <Link to="/nouveau" className="primary new-case"><FolderPlus size={17}/>Nouveau dossier</Link>}
         <nav aria-label="Menu principal">
           {roleMenus[role].map(([group, entries]) => <section key={group}>
             <small>{group}</small>
             {entries.map(([path, label, Icon]) => (
-              <NavLink key={path} to={path}><Icon size={18}/>{label}</NavLink>
+              <NavLink key={path} to={path} viewTransition><Icon size={18}/>{label}</NavLink>
             ))}
           </section>)}
         </nav>
@@ -222,9 +229,11 @@ export default function Connected() {
           <Route path="/dossiers/:id" element={<Case key={role} api={api} account={account}/>}/>
           <Route path="/dossiers/:id/parcours" element={<Parcours api={api}/>}/>
           <Route path="/qualite" element={<Quality api={api}/>}/>
+          <Route path="/questions" element={<Questions key={role} api={api}/>}/>
           <Route path="/journal" element={<Journal key={role} api={api} title="Journal"/>}/>
           <Route path="/digitalisation" element={landingData ? <Story data={landingData}/> : <p role="status">Chargement…</p>}/>
-          <Route path="/vision/:page" element={landingData ? <Vision data={landingData} role={displayRole} proposals={proposals} setProposals={setProposals} edits={edits} setEdits={setEdits}/> : <p role="status">Chargement…</p>}/>
+          <Route path="/vision/contrat" element={<Navigate to="/questions" replace/>}/>
+          <Route path="/vision/:page" element={landingData ? <Vision built={built} data={landingData} role={displayRole} proposals={proposals} setProposals={setProposals} edits={edits} setEdits={setEdits}/> : <p role="status">Chargement…</p>}/>
           <Route path="*" element={<Navigate to="/cockpit" replace/>}/>
         </Routes></Suspense></main>
       </div>
@@ -285,10 +294,11 @@ const needsAttention = (r: Summary) => isRisky(r)
 
 function DossierTable({ rows }: { rows: Summary[] }) {
   if (!rows.length) return <p>Aucun dossier pour ces critères.</p>
-  return <table><thead><tr>{['Fournisseur et dossier', 'Contrat', 'Création', 'Statut', 'Risque', 'Montant HT', 'Pénalité max.'].map(t =>
+  return <table><thead><tr>{['Fournisseur et dossier', 'Pièces', 'Contrat', 'Création', 'Statut', 'Risque', 'Montant HT', 'Pénalité'].map(t =>
     <th key={t}>{t}</th>)}</tr></thead><tbody>
     {rows.map(row => <tr key={row.id}>
       <td><Link to={'/dossiers/' + row.id}><b>{row.supplier}</b><br/><small title={row.id}>N° {row.id.slice(0, 8)}</small></Link></td>
+      <td>{row.pieces && <Pieces types={row.pieces}/>}</td>
       <td><code>{row.contrat ?? missing}</code></td>
       <td>{date(row.date)}</td>
       <td><StatusBadge status={row.status}/></td>
@@ -329,17 +339,22 @@ function Dashboard({ api, create, overview, title }: { api: HttpApi; create: boo
         <p>Un dossier réunit quatre PDF : la facture, le bon de commande, le bon de réception et le contrat.</p>
         {create && <Link className="primary" to="/nouveau">Créer le premier dossier</Link>}
       </div>
-      const urgent = rows.filter(needsAttention)
+      const urgent = rows.filter(needsAttention).sort((a, b) => Number(isRisky(b)) - Number(isRisky(a)))
       return <>
-        {overview && (
-          <section className="panel stats indicators" aria-label="Indicateurs clés">
-            <div><span>Dossiers</span><strong style={{ whiteSpace: 'nowrap', fontSize: 'clamp(1.25rem, 1.7vw, 1.75rem)' }}>{rows.length}</strong><small>Enregistrés sur la plateforme</small></div>
-            <div><span>Montant cumulé HT</span><strong style={{ whiteSpace: 'pre', fontSize: 'clamp(1.25rem, 1.7vw, 1.75rem)' }}>{totals(visible)}</strong><small>{period ? 'Mois choisi' : 'Tous les dossiers'}</small></div>
-            <div><span>Montant à risque</span><strong className="danger" style={{ whiteSpace: 'pre', fontSize: 'clamp(1.25rem, 1.7vw, 1.75rem)', color: '#991B1B' }}>{totals(visible.filter(isRisky))}</strong><small>Risque élevé ou critique</small></div>
-            <div><span>Pénalité maximale</span><strong style={{ whiteSpace: 'nowrap', fontSize: 'clamp(1.25rem, 1.7vw, 1.75rem)' }}>{(k.penalty / 100).toLocaleString('fr-FR')} %</strong><small>Taux par dossier</small></div>
-            <div><span>Champs incertains</span><strong style={{ whiteSpace: 'nowrap', fontSize: 'clamp(1.25rem, 1.7vw, 1.75rem)' }}>{k.uncertain}</strong><small>Sur {k.fields} champs OCR</small></div>
-          </section>
-        )}
+        {overview && <section className="lead" aria-label="Indicateurs clés">
+          <div>
+            <h2>{urgent.length ? `${urgent.length} dossier${urgent.length > 1 ? 's' : ''} à regarder en premier` : 'Rien ne vous attend'}</h2>
+            <p>{urgent.length ? `Sur ${rows.length} dossier${rows.length > 1 ? 's' : ''}. Un écart, un doute de lecture ou un risque élevé demande une personne.`
+              : `${rows.length} dossier${rows.length > 1 ? 's' : ''} sans écart à régler.`}</p>
+            <Link className="primary" to={urgent.length ? '/dossiers/' + urgent[0].id : '/dossiers'}>{urgent.length ? 'Ouvrir ' + urgent[0].supplier : 'Voir les dossiers'}<ArrowRight size={16}/></Link>
+          </div>
+          <dl>
+            <div><dt>Montant à risque, HT</dt><dd>{totals(visible.filter(isRisky))}</dd></div>
+            <div><dt>Montant cumulé, HT{period && ', mois choisi'}</dt><dd>{totals(visible)}</dd></div>
+            <div><dt>Pénalité maximale par dossier</dt><dd>{(k.penalty / 100).toLocaleString('fr-FR')} %</dd></div>
+            <div><dt>Valeurs lues à vérifier</dt><dd>{k.uncertain} <small>sur {k.fields}</small></dd></div>
+          </dl>
+        </section>}
         {overview && <div className="sheet scroll">
           <div className="line"><h2>À traiter en priorité <small>({urgent.length})</small></h2><Link to="/dossiers">Voir tous les dossiers</Link></div>
           {urgent.length ? <DossierTable rows={urgent.slice(0, 5)}/> : <p>Rien d’urgent : aucun écart ni pièce à vérifier.</p>}
@@ -411,7 +426,7 @@ function ContractsView({ api, title }: { api: HttpApi; title: string }) {
               <td><code>{item.contrat}</code></td>
               <td>{item.count}</td>
               <td><StatusBadge status={item.status}/></td>
-              <td><Link to={'/dossiers/' + item.latest}>Ouvrir le dossier</Link></td>
+              <td><Link to={'/dossiers/' + item.latest}>Ouvrir le dossier</Link>{item.contrat !== missing && <> · <Link to={'/questions?contrat=' + item.contrat}>Poser une question</Link></>}</td>
             </tr>)}
           </tbody></table>
         )}

@@ -10,7 +10,9 @@ import { Ask, Privacy, Capture, ExportPreview, Roi } from './Scenarios'
 export type Proposal={label:string,target:string,status:'À examiner'|'Accepté'|'Refusé'}
 type Changes=Record<string,string>
 type Props={data:Portfolio,role:Role,proposals:Proposal[],setProposals:Dispatch<SetStateAction<Proposal[]>>,
-  edits:Changes,setEdits:Dispatch<SetStateAction<Changes>>}
+  edits:Changes,setEdits:Dispatch<SetStateAction<Changes>>,
+  /** Écran réel qui a remplacé la maquette, dans la plateforme connectée. */
+  built?:Record<string,[path:string,label:string]>}
 const documents=['Facture','Bon de commande','Bon de réception','Contrat']
 function Import(){
   const [names,setNames]=useState<string[]>([])
@@ -159,7 +161,9 @@ export default function Vision(props:Props){
   const screens=[<Import/>,<Review {...props}/>,<Ask data={props.data}/>,<Privacy/>,<Learning {...props}/>,
     <Capture data={props.data}/>,<ExportPreview data={props.data}/>,<Roi/>]
   return <div className="vision">
-    <div className="ribbon"><Files size={18}/>VISION — non implémenté</div>
+    <div className="ribbon"><Files size={18}/>{props.built?.[page!]
+      ?<>Ancienne maquette. Cet écran existe maintenant : <Link to={props.built[page!][0]}>{props.built[page!][1]}</Link></>
+      :'VISION — non implémenté'}</div>
     <div className="vision-tabs" role="navigation" aria-label="Écrans Vision">{visions.map(([key,title,label])=>
       <NavLink key={key} to={'/vision/'+key} title={title}>{label}</NavLink>)}</div>
     <div className="line"><h1>{visions[i][1]}</h1>

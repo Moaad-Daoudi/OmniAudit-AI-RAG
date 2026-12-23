@@ -103,12 +103,12 @@
     [
       "Analyste",
       "/",
-      "Aucune\nalerte\nsans preuve."
+      "Trois pièces, un contrat, une décision"
     ],
     [
       "Analyste",
       "/",
-      "Aucune\nalerte\nsans preuve."
+      "Trois pièces, un contrat, une décision"
     ],
     [
       "Analyste",
@@ -323,7 +323,7 @@
     [
       "Analyste",
       "/",
-      "Aucune alerte\nsans preuve."
+      "Trois pièces, un contrat, une décision"
     ],
     [
       "Analyste",
@@ -348,14 +348,13 @@
     [
       "Analyste",
       "/",
-      "Aucune alerte\nsans preuve."
+      "Trois pièces, un contrat, une décision"
     ]
   ],
   "checks": [
     "Huit maquettes, dépôt, revue vers Admin, clauses, estimation, clavier, thème persistant",
-    "Scène WebGL et pause",
-    "Reprise puis arrêt hors écran",
-    "Clic sur la facture 3D",
+    "Scène 3D, cinq étapes au défilement et quantités lues",
+    "Facture choisie au clavier ou au clic",
     "Progression ScrollTrigger",
     "Graphiques sans les modules de la scène et du récit",
     "Sélection du mois et comparaison",
@@ -369,514 +368,513 @@
     "Zone visible 2 / 1",
     "Motif obligatoire et journal après rechargement",
     "Focus du menu et fermeture au clavier",
-    "Mode réduit et accès à la commande sans WebGL"
+    "Pièces à plat sans WebGL"
   ],
   "contrast": [
     {
       "path": "/vision/import",
       "theme": "light",
-      "count": 35,
-      "min": 5.764883397414113,
+      "count": 43,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/revue",
       "theme": "light",
-      "count": 37,
-      "min": 5.716920603105677,
+      "count": 45,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/contrat",
       "theme": "light",
-      "count": 23,
-      "min": 5.764883397414113,
+      "count": 31,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/confidentialite",
       "theme": "light",
-      "count": 41,
-      "min": 5.764883397414113,
+      "count": 49,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/apprentissage",
       "theme": "light",
-      "count": 26,
-      "min": 5.764883397414113,
+      "count": 34,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/mobile",
       "theme": "light",
-      "count": 22,
-      "min": 5.764883397414113,
+      "count": 30,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/erp",
       "theme": "light",
-      "count": 36,
-      "min": 5.764883397414113,
+      "count": 44,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/roi",
       "theme": "light",
-      "count": 29,
-      "min": 5.764883397414113,
+      "count": 37,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/ensemble",
       "theme": "dark",
-      "count": 148,
-      "min": 6.885879385714538,
+      "count": 155,
+      "min": 7.313999875567308,
       "failures": []
     },
     {
       "path": "/vision/import",
       "theme": "dark",
-      "count": 35,
-      "min": 6.885879385714538,
+      "count": 43,
+      "min": 8.20380325451526,
       "failures": []
     },
     {
       "path": "/vision/revue",
       "theme": "dark",
-      "count": 37,
-      "min": 6.044719298988934,
+      "count": 45,
+      "min": 8.20380325451526,
       "failures": []
     },
     {
       "path": "/vision/contrat",
       "theme": "dark",
-      "count": 23,
-      "min": 6.885879385714538,
+      "count": 31,
+      "min": 8.20380325451526,
       "failures": []
     },
     {
       "path": "/vision/confidentialite",
       "theme": "dark",
-      "count": 41,
-      "min": 8.542839996237532,
+      "count": 49,
+      "min": 8.20380325451526,
       "failures": []
     },
     {
       "path": "/vision/apprentissage",
       "theme": "dark",
-      "count": 26,
-      "min": 6.885879385714538,
+      "count": 34,
+      "min": 8.20380325451526,
       "failures": []
     },
     {
       "path": "/vision/mobile",
       "theme": "dark",
-      "count": 22,
-      "min": 6.885879385714538,
+      "count": 30,
+      "min": 8.20380325451526,
       "failures": []
     },
     {
       "path": "/vision/erp",
       "theme": "dark",
-      "count": 36,
-      "min": 6.885879385714538,
+      "count": 44,
+      "min": 8.20380325451526,
       "failures": []
     },
     {
       "path": "/vision/roi",
       "theme": "dark",
-      "count": 29,
-      "min": 8.542839996237532,
+      "count": 37,
+      "min": 8.20380325451526,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081/preuve/1",
       "theme": "dark",
-      "count": 39,
-      "min": 6.044719298988934,
+      "count": 46,
+      "min": 8.20380325451526,
       "failures": []
     },
     {
       "path": "/sante",
       "theme": "dark",
-      "count": 33,
-      "min": 8.546822471599146,
-      "failures": []
-    },
-    {
-      "path": "/digitalisation",
-      "theme": "dark",
-      "count": 37,
-      "min": 8.546822471599146,
-      "failures": []
-    },
-    {
-      "path": "/",
-      "theme": "light",
       "count": 40,
-      "min": 5.860529266549323,
+      "min": 8.20380325451526,
+      "failures": []
+    },
+    {
+      "path": "/digitalisation",
+      "theme": "dark",
+      "count": 45,
+      "min": 8.20380325451526,
+      "failures": []
+    },
+    {
+      "path": "/",
+      "theme": "light",
+      "count": 38,
+      "min": 5.362492992737353,
       "failures": []
     },
     {
       "path": "/",
       "theme": "dark",
-      "count": 25,
-      "min": 10.26508068198764,
+      "count": 35,
+      "min": 8.788816866440708,
       "failures": []
     },
     {
       "path": "/digitalisation",
       "theme": "light",
-      "count": 37,
-      "min": 5.764883397414113,
+      "count": 45,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/ensemble",
       "theme": "light",
-      "count": 148,
-      "min": 5.729892173654663,
+      "count": 155,
+      "min": 5.762067525583395,
       "failures": []
     },
     {
       "path": "/dossiers",
       "theme": "light",
-      "count": 101,
-      "min": 5.729892173654663,
+      "count": 108,
+      "min": 5.762067525583395,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081",
       "theme": "light",
-      "count": 54,
-      "min": 5.716920603105677,
+      "count": 61,
+      "min": 5.762067525583395,
       "failures": []
     },
     {
       "path": "/contrats",
       "theme": "light",
-      "count": 21,
-      "min": 6.670214744739382,
+      "count": 28,
+      "min": 7.978686001306311,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081",
       "theme": "light",
-      "count": 54,
-      "min": 5.716920603105677,
+      "count": 61,
+      "min": 5.762067525583395,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081/preuve",
       "theme": "light",
-      "count": 38,
-      "min": 5.716920603105677,
+      "count": 45,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081/preuve/0",
       "theme": "light",
-      "count": 38,
-      "min": 5.716920603105677,
+      "count": 45,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081/preuve/1",
       "theme": "light",
-      "count": 39,
-      "min": 5.716920603105677,
+      "count": 46,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081/preuve/2",
       "theme": "light",
-      "count": 40,
-      "min": 5.716920603105677,
+      "count": 47,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081/rapport",
       "theme": "light",
-      "count": 43,
-      "min": 5.716920603105677,
+      "count": 50,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081/decision",
       "theme": "light",
-      "count": 22,
-      "min": 5.716920603105677,
+      "count": 29,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0080",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0079",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0078",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0077",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0076",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0075",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0074",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0073",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0072",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0071",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0070",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/atelier/SIM-0069",
       "theme": "light",
-      "count": 17,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/finance",
       "theme": "light",
-      "count": 125,
-      "min": 5.729892173654663,
+      "count": 133,
+      "min": 5.762067525583395,
       "failures": []
     },
     {
       "path": "/approbations",
       "theme": "light",
-      "count": 29,
-      "min": 5.729892173654663,
+      "count": 37,
+      "min": 5.762067525583395,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081",
       "theme": "light",
-      "count": 54,
-      "min": 5.716920603105677,
+      "count": 62,
+      "min": 5.762067525583395,
       "failures": []
     },
     {
       "path": "/regles",
       "theme": "light",
-      "count": 21,
-      "min": 6.670214744739382,
+      "count": 29,
+      "min": 7.978686001306311,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081/decision",
       "theme": "light",
-      "count": 28,
-      "min": 5.716920603105677,
+      "count": 36,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/journal",
       "theme": "light",
-      "count": 12,
-      "min": 6.453675806607119,
+      "count": 20,
+      "min": 6.50660715285208,
       "failures": []
     },
     {
       "path": "/sante",
       "theme": "light",
-      "count": 33,
-      "min": 6.453675806607119,
+      "count": 40,
+      "min": 6.50660715285208,
       "failures": []
     },
     {
       "path": "/utilisateurs",
       "theme": "light",
-      "count": 16,
-      "min": 6.453675806607119,
+      "count": 23,
+      "min": 6.50660715285208,
       "failures": []
     },
     {
       "path": "/fournisseurs",
       "theme": "light",
-      "count": 18,
-      "min": 6.453675806607119,
+      "count": 25,
+      "min": 6.50660715285208,
       "failures": []
     },
     {
       "path": "/securite",
       "theme": "light",
-      "count": 10,
-      "min": 6.453675806607119,
+      "count": 17,
+      "min": 6.50660715285208,
       "failures": []
     },
     {
       "path": "/vision/import",
       "theme": "light",
-      "count": 31,
-      "min": 5.764883397414113,
+      "count": 30,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/revue",
       "theme": "light",
-      "count": 33,
-      "min": 5.716920603105677,
+      "count": 32,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/contrat",
       "theme": "light",
-      "count": 19,
-      "min": 5.764883397414113,
+      "count": 18,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/confidentialite",
       "theme": "light",
-      "count": 37,
-      "min": 5.764883397414113,
+      "count": 36,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/apprentissage",
       "theme": "light",
-      "count": 22,
-      "min": 5.764883397414113,
+      "count": 21,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/mobile",
       "theme": "light",
-      "count": 18,
-      "min": 5.764883397414113,
+      "count": 17,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/erp",
       "theme": "light",
-      "count": 32,
-      "min": 5.764883397414113,
+      "count": 31,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/vision/roi",
       "theme": "light",
-      "count": 25,
-      "min": 5.764883397414113,
+      "count": 24,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/",
       "theme": "dark",
-      "count": 31,
-      "min": 8.615606378238503,
+      "count": 37,
+      "min": 5.756340386332912,
       "failures": []
     },
     {
       "path": "/digitalisation",
       "theme": "light",
-      "count": 33,
-      "min": 5.764883397414113,
+      "count": 32,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/sante",
       "theme": "light",
-      "count": 28,
-      "min": 6.453675806607119,
+      "count": 27,
+      "min": 6.50660715285208,
       "failures": []
     },
     {
       "path": "/ensemble",
       "theme": "light",
-      "count": 144,
-      "min": 5.729892173654663,
+      "count": 143,
+      "min": 5.762067525583395,
       "failures": []
     },
     {
       "path": "/atelier/PO-2026-0081/preuve/1",
       "theme": "light",
-      "count": 34,
-      "min": 5.716920603105677,
+      "count": 33,
+      "min": 5.987495192271412,
       "failures": []
     },
     {
       "path": "/",
       "theme": "dark",
-      "count": 30,
-      "min": 8.615606378238503,
+      "count": 40,
+      "min": 8.788816866440708,
       "failures": []
     }
   ],
   "resources": [
-    "/assets/index-D5r1uqUE.js",
-    "/assets/index-CF1-KWtX.css",
+    "/assets/index-CwPn8lm6.js",
     "/assets/rolldown-runtime-BLXQ4ufn.js",
+    "/assets/index-Bp_rHiBL.css",
     "/assets/inter-latin-600-normal-LgqL8muc.woff2",
     "/assets/bricolage-grotesque-latin-700-normal-gtcctNPv.woff2",
-    "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
-    "/assets/inter-latin-500-normal-Cerq10X2.woff2",
     "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+    "/assets/inter-latin-500-normal-Cerq10X2.woff2",
     "/assets/demo-9MogwpIv.js",
-    "/assets/Charts-BUqI7xLy.js",
-    "/assets/with-selector-CAjmmTJ_.js"
+    "/assets/Charts-BZC1eeE3.js",
+    "/assets/with-selector-DbJlJgpG.js"
   ],
-  "requests": 864,
+  "requests": 747,
   "errors": [],
   "external": []
 }

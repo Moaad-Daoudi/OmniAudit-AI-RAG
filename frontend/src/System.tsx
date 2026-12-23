@@ -61,7 +61,14 @@ export function HealthView({ api }: { api: HttpApi }) {
         Les réponses de l’IA sont simulées. Pour utiliser les vrais modèles, arrêtez la plateforme
         puis lancez <code>scripts\demarrer.ps1</code>.
       </p>}
-      <div className="services">{health.services.map(s => {
+      <div className="services">
+        {health.base && health.stockage && <section className="sheet"><h2>Base et fichiers</h2><p>Garde les dossiers, le journal et les PDF d’origine</p>
+          <div className="flow"><span className="badge green">Base en marche</span>
+            <span className={'badge ' + (health.stockage.disponible ? 'green' : 'red')}>{health.stockage.disponible ? 'Fichiers accessibles' : 'Fichiers inaccessibles'}</span></div>
+          <dl className="facts"><div><dt>Temps de réponse</dt><dd>{health.base.delai_ms < 1 ? 'moins de 1 ms' : health.base.delai_ms + ' ms'}</dd></div>
+            <div><dt>Place libre</dt><dd>{health.stockage.libre_go == null ? missing : health.stockage.libre_go.toLocaleString('fr-FR') + ' Go'}</dd></div></dl>
+        </section>}
+        {health.services.map(s => {
         const text = services[s.service], mode = modes[s.ia.mode]
         return <section key={s.service} className="sheet">
           <h2>{text.name}</h2><p>{text.role}</p>

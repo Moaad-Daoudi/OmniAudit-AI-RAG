@@ -3,7 +3,7 @@ import type { ChartProps } from './Dashboard'
 import { kinds, metrics, month } from './model'
 
 export default function Charts({rows,period,choose}:ChartProps) {
-  const types = metrics(rows).types.map((value,i)=>({name:kinds[i],value,fill:['#2f6fb0','#c8741e','#208077'][i]}))
+  const types = metrics(rows).types.map((value,i)=>({name:kinds[i],value,fill:`var(--chart${['','-2','-3'][i]})`}))
   const sum = (values:number[])=>values.reduce((a,b)=>a+b,0)
   const total = sum(types.map(t=>t.value))
   const suppliers = [...new Set(rows.map(r=>r.supplier))].map(s=>({

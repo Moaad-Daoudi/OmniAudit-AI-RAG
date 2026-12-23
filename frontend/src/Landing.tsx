@@ -1,284 +1,112 @@
-import {
-  Component,
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play, ShieldCheck } from 'lucide-react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowDown, ArrowRight } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
-import type { Portfolio, Role } from './api'
-import { twin, type TwinProps } from './twin'
-import { useSmoothScroll } from './smooth'
-import { evidence, type Journey } from './journey'
-import Preloader from './Preloader'
+import type { Portfolio } from './api'
+import { Brand } from './Brand'
+import { demoLiasse, tints, type Leaf, type LeafKey } from './liasse'
+import { twin } from './twin'
 
-const Scene = lazy(() => import('./Scene'))
-const PaperFlow = lazy(() => import('./PaperFlow'))
+const Scene = lazy(() => import('./LiasseScene'))
+const steps = ['Réunir', 'Lire', 'Comparer', 'Chercher', 'Décider']
 
-class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode; failed: () => void }> {
+export class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
   state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  componentDidCatch() { this.props.failed() }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children
-  }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? this.props.fallback : this.props.children }
 }
 
-function Diagram({ model, inspect }: Pick<TwinProps, 'model' | 'inspect'>) {
-  return (
-    <svg className="diagram" viewBox="0 0 720 480" aria-label="Schéma statique des pièces et des écarts">
-      <defs>
-        <linearGradient id="om-line" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#5bb8ff" stopOpacity="0.9" />
-          <stop offset="50%" stopColor="#ff9e44" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#5bb8ff" stopOpacity="0.9" />
-        </linearGradient>
-      </defs>
-      <circle cx="360" cy="240" r="210" fill="none" stroke="#5bb8ff" strokeOpacity="0.14" strokeDasharray="3 8" />
-      <circle cx="360" cy="240" r="140" fill="none" stroke="#5bb8ff" strokeOpacity="0.18" />
-      <path d="M114 225L360 120 606 225 360 387Z" fill="none" stroke="url(#om-line)" strokeWidth="2.5" strokeDasharray="8 6" />
-      {model.pages.map((p, i) => (
-        <g
-          key={p.id}
-          transform={`translate(${18 + i * 246},${i === 1 ? 22 : 105})`}
-          onClick={() => inspect(p.url)}
-          style={{ cursor: 'pointer' }}
-        >
-          <rect width="192" height="218" rx="12" fill="#0d2645" stroke="#5bb8ff" strokeOpacity="0.45" strokeWidth="1.5" />
-          <rect x="6" y="6" width="180" height="206" rx="8" fill="#eef5ff" />
-          <rect x="6" y="6" width="180" height="44" rx="8" fill="#13335a" />
-          <text x="96" y="34" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="600">
-            {p.label}
-          </text>
-          <text x="96" y="70" textAnchor="middle" fill="#214975" fontSize="11.5" fontFamily="JetBrains Mono, monospace">
-            {p.id}
-          </text>
-          {[0, 1, 2].map((j) => (
-            <rect
-              key={j}
-              x="22"
-              y={94 + j * 34}
-              width="148"
-              height="16"
-              rx="4"
-              fill={i === j ? '#ff9e44' : '#a9c2dc'}
-            />
-          ))}
-        </g>
-      ))}
-      <g onClick={() => inspect('contract')} style={{ cursor: 'pointer' }}>
-        <circle cx="360" cy="383" r="56" fill="none" stroke="#5bb8ff" strokeOpacity="0.35" strokeDasharray="4 6" />
-        <circle cx="360" cy="383" r="46" fill="#10385e" stroke="#5bb8ff" strokeWidth="3" />
-        <path d="M339 381l15 15 28-30" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <text x="360" y="460" textAnchor="middle" fill="white" fontSize="17" fontWeight="600">
-          Contrat {model.contract}
-        </text>
-      </g>
-    </svg>
-  )
+/** La même liasse sans WebGL : trois vraies pages teintées par le navigateur. */
+export const FlatLiasse = ({ leaves }: { leaves: Leaf[] }) => <div className="flat-liasse">
+  {leaves.map(l => <figure key={l.key} data-piece={l.key}><figcaption>{l.title}<span>{l.number}</span></figcaption>
+    <div style={{ aspectRatio: l.aspect / l.crop, background: tints[l.key].paper }}><img src={l.src} alt=""/></div></figure>)}
+</div>
+
+export const hasWebgl = () => {
+  const gl = document.createElement('canvas').getContext('webgl2')
+  gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  return !!gl
 }
 
-export function Brand({ close }: { close?: () => void }) {
-  return (
-    <Link className="brand" to="/" onClick={close}>
-      <svg width="34" height="38" viewBox="0 0 36 40" aria-hidden="true">
-        <path fill="#5bb8ff" d="M18 0 35 10v19L18 39 1 29V10zm0 6L6 13v13l12 7 12-7V13z" fillRule="evenodd" />
-        <path fill="#ff9e44" d="m9 19 3-3 5 5L30 8l3 3-16 16z" />
-      </svg>
-      Trivium <span>AI</span>
-    </Link>
-  )
-}
-
-export default function Landing({
-  data,
-  home,
-  role,
-  analyst,
-  tools,
-}: {
-  data: Portfolio
-  home: string
-  role: Role
-  analyst: () => void
-  tools: ReactNode
-}) {
-
-  const model = useMemo(() => twin(data), [data])
-  const navigate = useNavigate()
+export default function Landing({ data, home, tools }: { data: Portfolio; home: string; tools: ReactNode }) {
   const reduced = useReducedMotion()
   const [webgl, setWebgl] = useState(false)
-  const [visible, setVisible] = useState(false)
-  const [playing, play] = useState(true)
-  const stage = useRef<HTMLDivElement>(null)
-
+  const [step, setStep] = useState(0)
+  const [focus, setFocus] = useState<LeafKey | null>(null)
   const track = useRef<HTMLElement>(null)
-  const journey = useRef<Journey>({ progress: 1 })
-  const sheets = useMemo(() => evidence(data), [data])
-  const [wide, setWide] = useState(false)
-  const travel = webgl && wide && !reduced
-  const [phase, setPhase] = useState(0)
-  const jump = useSmoothScroll(travel)
+  const progress = useRef(0)
+  const demo = useMemo(() => demoLiasse(data), [data])
+  const findings = useMemo(() => twin(data).findings, [data])
+  const quantity = demo.threads.find(t => t.off && t.stops.length === 3)!
+  const active = demo.clauses.findIndex(c => c.article === data.report.findings[1].contract_analysis!.citations[0].clause_number)
+  const contract = useMemo(() => ({ name: demo.contract, clauses: demo.clauses, active }), [demo, active])
+  const failed = useCallback(() => setWebgl(false), [])
 
+  useEffect(() => setWebgl(hasWebgl()), [])
   useEffect(() => {
-    const media = matchMedia('(min-width: 881px) and (min-height: 620px) and (pointer: fine)')
-    const resize = () => setWide(media.matches)
-    resize()
-    media.addEventListener('change', resize)
-    return () => media.removeEventListener('change', resize)
-  }, [])
-
-  useEffect(() => {
-    const gl = document.createElement('canvas').getContext('webgl2')
-    setWebgl(Boolean(gl))
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-    let inside = false
-    const refresh = () => setVisible(inside && !document.hidden)
-    const observer = new IntersectionObserver(([entry]) => {
-      inside = entry.isIntersecting
-      refresh()
-    })
-    observer.observe(stage.current!)
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', refresh)
+    const read = () => {
+      const tops = [...track.current!.querySelectorAll<HTMLElement>('.chapter-stop')].map(s => s.offsetTop)
+      const i = tops.filter(top => top <= scrollY).length - 1
+      const next = i < 0 ? 0 : i >= tops.length - 1 ? tops.length - 1 : i + (scrollY - tops[i]) / (tops[i + 1] - tops[i])
+      const closest = Math.round(next)
+      progress.current = reduced ? closest : next
+      setStep(closest)
     }
+    read()
+    addEventListener('scroll', read, { passive: true })
+    addEventListener('resize', read)
+    return () => { removeEventListener('scroll', read); removeEventListener('resize', read) }
+  }, [reduced])
+  useEffect(() => setFocus(null), [step])
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') setFocus(null) }
+    addEventListener('keydown', close)
+    return () => removeEventListener('keydown', close)
   }, [])
 
-  const inspect = (path: string) => {
-    if (path === 'contract')
-      return navigate(role === 'Admin' ? '/fournisseurs' : role === 'Approbateur' ? '/regles' : '/contrats')
-    if (role === 'Admin') analyst()
-    navigate(path)
-  }
+  const flat = <FlatLiasse leaves={demo.leaves}/>
+  const chapter = (i: number, children: ReactNode) => <section className="chapter-stop" id={'etape-' + i} aria-label={steps[i]}><div>{children}</div></section>
 
-  const fallback = <Diagram model={model} inspect={inspect} />
+  return <main ref={track} className="landing" tabIndex={-1}>
+    <header className="mast"><Brand/>{tools}<Link className="enter" to={home}>Ouvrir la plateforme</Link></header>
+    <div className="stage">
+      {webgl ? <SceneBoundary fallback={flat}><Suspense fallback={null}>
+        <Scene leaves={demo.leaves} threads={demo.threads} contract={contract} report={findings} progress={progress}
+          focus={focus} choose={key => setFocus(key as LeafKey | null)} still={!!reduced} failed={failed}/>
+      </Suspense></SceneBoundary> : flat}
+    </div>
 
-  return (
-    <>
-      <Preloader />
-      <main ref={track} className={travel ? 'landing voyage' : 'landing'} data-phase={phase} tabIndex={-1}>
-        <div className="landing-bg" aria-hidden="true" />
-        {travel && <div id="papier-donnees" className="waypoint" />}
-        <div className="landing-hero-screen">
-          <div className="mast">
-            <div className="mast-left">
-              <Brand />
-              <span className="module-sig">Innovation &amp; Digitalisation</span>
-            </div>
-            {tools}
-            <div className="mast-links">
-              <Link to="/vision/import">Vision</Link>
-              <Link to="/digitalisation">
-                Avant / après <ArrowUpRight size={16} />
-              </Link>
-            </div>
-          </div>
+    {chapter(0, <>
+      <h1>Trois pièces, un contrat, une décision</h1>
+      <p>Trivium AI lit la commande, la réception et la facture, les compare ligne par ligne, puis cherche dans le contrat si l’écart est permis.</p>
+      <div className="calls"><Link className="primary" to={home}>Ouvrir la plateforme <ArrowRight size={18}/></Link>
+        <a href="#etape-1">Suivre un dossier <ArrowDown size={16}/></a></div>
+      <div className="legend-pieces">{demo.leaves.map(l =>
+        <button type="button" key={l.key} data-piece={l.key} aria-pressed={focus === l.key} onClick={() => setFocus(focus === l.key ? null : l.key)}>{l.title}</button>)}</div>
+    </>)}
+    {chapter(1, <>
+      <h2>Chaque valeur garde sa place sur la page</h2>
+      <p>Un modèle entraîné et des règles lisent les pièces, même scannées. Chaque montant, date ou quantité reste relié à l’endroit où il est imprimé. En cas de doute, la plateforme le signale au lieu de deviner.</p>
+    </>)}
+    {chapter(2, <>
+      <h2><span>{quantity.stops[0].value} commandés,</span> <span>{quantity.stops[1].value} reçus,</span> <span>{quantity.stops[2].value} facturés</span></h2>
+      <p>Les feuillets se superposent et chaque valeur cherche la sienne sur les autres pièces. Quand un fil devient rouge, les chiffres ne concordent pas. Le calcul est exact et ne passe jamais par l’IA.</p>
+      <ul className="gaps">{findings.map(f => <li key={f.url}><span>{f.label}<small>{f.detail}</small></span><strong>{f.value}</strong></li>)}</ul>
+    </>)}
+    {chapter(3, <>
+      <h2>Le contrat <span>permet-il</span> cet écart ?</h2>
+      <p>Un agent cherche la clause, relit la pièce et vérifie sa conclusion. Sans citation retrouvée mot pour mot dans le contrat, il n’a pas le droit de conclure.</p>
+      <blockquote>« {demo.clauses[active].quote} »<cite>Article {demo.clauses[active].article}, page {demo.clauses[active].page}</cite></blockquote>
+    </>)}
+    {chapter(4, <>
+      <h2>La plateforme prépare, une personne décide</h2>
+      <p>Le rapport réunit les écarts, les calculs et les preuves. Aucun paiement et aucun courrier ne partent seuls.</p>
+      <div className="calls"><Link className="primary" to={home}>Ouvrir la plateforme <ArrowRight size={18}/></Link>
+        <Link to="/digitalisation">Avant et après, en détail</Link></div>
+      <small>Dossier de démonstration {data.report.dossier_id}, documents fictifs.</small>
+    </>)}
 
-          <div className="hero">
-            <div className="pitch" inert={phase !== 0}>
-              <h1>
-                Aucune <span>alerte</span>
-                <br />
-                sans <em>preuve.</em>
-              </h1>
-              <p>
-                De la facture à la clause du contrat, retrouvez l’origine de chaque écart et gardez la main sur la décision.
-              </p>
-              <div className="pitch-actions">
-                <Link className="primary" to={home}>
-                  Entrer dans le cockpit <ArrowRight size={18} />
-                </Link>
-                <a className="ghost-scroll" href="#papier-donnees">
-                  Innovation &amp; Digitalisation <ArrowDown size={15} />
-                </a>
-              </div>
-              <div className="assurance">
-                <ShieldCheck size={17} /> Mode démo · Traitement local
-              </div>
-            </div>
-
-            <section className="twin">
-              <div className="line">
-                <h2>Jumeau numérique du dossier</h2>
-                {webgl && !reduced && (
-                  <button type="button" onClick={() => play(!playing)}>
-                    {playing ? <Pause size={14} /> : <Play size={14} />}
-                    {playing ? 'Pause' : 'Animer'}
-                  </button>
-                )}
-                {travel && phase < 4 && (
-                  <button type="button" className="skip" onClick={() => {
-                    jump(track.current!.offsetHeight - innerHeight)
-                    stage.current?.focus({ preventScroll: true })
-                  }}>Passer <ArrowDown size={14} /></button>
-                )}
-              </div>
-              <div className="stage" ref={stage} tabIndex={-1}>
-                {webgl ? (
-                  <SceneBoundary fallback={fallback} failed={() => setWebgl(false)}>
-                    <Suspense fallback={fallback}>
-                      <Scene
-                        journey={journey.current}
-                        sheets={sheets}
-                        model={model}
-                        inspect={inspect}
-                        active={playing && visible && !reduced}
-                        failed={() => setWebgl(false)}
-                      />
-                    </Suspense>
-                  </SceneBoundary>
-                ) : (
-                  fallback
-                )}
-              </div>
-              <div className="pieces">
-                {model.pages.map((p) => (
-                  <button type="button" key={p.id} onClick={() => inspect(p.url)}>
-                    {p.label}
-                  </button>
-                ))}
-                <button type="button" onClick={() => inspect('contract')}>
-                  Contrat {model.contract}
-                </button>
-              </div>
-            </section>
-          </div>
-
-          <section className="findings" inert={phase !== 0}>
-            <div>
-              <h2>{data.report.supplier_name}</h2>
-              <p>
-                <code>{data.report.dossier_id}</code> · {role === 'Admin' ? 'Preuves en mode Analyste' : 'Dossier de démo'}
-              </p>
-            </div>
-            {model.findings.map((f) => (
-              <button type="button" key={f.url} onClick={() => inspect(f.url)}>
-                <span>
-                  {f.label}
-                  <small>{f.detail}</small>
-                </span>
-                <strong>{f.value}</strong>
-                <ArrowUpRight size={17} />
-              </button>
-            ))}
-          </section>
-          <div id={travel ? undefined : 'papier-donnees'}>
-            <Suspense fallback={null}>
-              <PaperFlow data={data} inspect={inspect} phase={phase} travel={travel}
-                track={track} journey={journey.current} setPhase={setPhase} />
-            </Suspense>
-          </div>
-        </div>
-      </main>
-    </>
-  )
+    <nav className="route" aria-label="Étapes du contrôle"><ol>{steps.map((name, i) =>
+      <li key={name}><a href={'#etape-' + i} aria-current={step === i ? 'step' : undefined}>{name}</a></li>)}</ol></nav>
+  </main>
 }

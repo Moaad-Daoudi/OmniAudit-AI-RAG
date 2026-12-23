@@ -9,6 +9,7 @@ import {
 } from './findings'
 import { date, risks } from './model'
 import { amount, missing, Remote, useAction } from './remote'
+import { pieceOrder } from './Pieces'
 import { displayAmount } from './amount'
 import Reading from './Reading'
 import ReviewPanel from './ReviewPanel'
@@ -97,7 +98,7 @@ function Dossier({ id, api, account }: Props & { id: string }) {
     <div className="heading case-links">
       <Link to="/dossiers"><ArrowLeft size={16}/> Retour aux dossiers</Link>
       <div>
-        <Link to={'/dossiers/' + id + '/parcours'}><RouteIcon size={16}/> Voir le parcours</Link>
+        <Link to={'/dossiers/' + id + '/parcours'}><RouteIcon size={16}/> Voir le parcours en 3D</Link>
         <Link to={'/journal?dossier_id=' + id}>Journal du dossier</Link>
       </div>
     </div>
@@ -111,7 +112,8 @@ function Dossier({ id, api, account }: Props & { id: string }) {
         <div className="heading">
           <div>
             <h1>{item.supplier}</h1>
-            <p>Contrat <code>{item.contrat ?? missing}</code> · Créé le {date(item.date)}
+            <p>Contrat <code>{item.contrat ?? missing}</code>{item.contrat && item.documents.some(d => d.type === 'contract') &&
+                <> · <Link to={'/questions?contrat=' + item.contrat}>Poser une question au contrat</Link></>} · Créé le {date(item.date)}
               {item.risk && <> · Risque <span className={item.risk}>{risks[item.risk].toLowerCase()}</span></>}</p>
           </div>
           <span className={'badge ' + tones(item.status)}>{item.status}</span>
@@ -138,10 +140,10 @@ function Dossier({ id, api, account }: Props & { id: string }) {
             </div>
             {progress.avertissements.map(w => <p key={w} role="alert">{w}</p>)}
             <div className="tiles">
-              {(Object.keys(pieces) as Kind[]).map(kind => {
+              {pieceOrder.map(kind => {
                 const doc = item.documents.find(d => d.type === kind)
                 const read = doc && progress.lecture?.find(l => l.id === doc.id)
-                return <div key={kind} className="piece">
+                return <div key={kind} className="piece" data-piece={kind} data-absent={!doc || undefined}>
                   <b>{pieces[kind]}</b><p>{doc?.nom ?? 'En attente'}</p>
                   {read && read.lues + read.a_verifier > 0 && <p className={read.a_verifier ? 'amber' : 'green'}>
                     {plural(read.lues, 'valeur lue', 'valeurs lues')}{read.a_verifier > 0 && ` · ${read.a_verifier} à vérifier`}</p>}

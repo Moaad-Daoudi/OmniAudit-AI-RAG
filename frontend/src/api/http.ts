@@ -11,6 +11,7 @@ export type Summary = Omit<Row, 'risk' | 'amount' | 'penalty'> & {
   affectation_id: string
   version: number
   obsolete: boolean
+  pieces?: Kind[]
 }
 export type ServiceHealth = {
   service: 'documents' | 'rapprochement' | 'contrats'
@@ -30,7 +31,11 @@ export type ServiceHealth = {
     }
   }
 }
-export type Health = { services: ServiceHealth[] }
+export type Health = {
+  services: ServiceHealth[]
+  base?: { disponible: boolean; delai_ms: number }
+  stockage?: { disponible: boolean; libre_go: number | null }
+}
 export const pieces = {
   invoice: 'Facture', purchase_order: 'Bon de commande',
   goods_received_note: 'Bon de réception', contract: 'Contrat',
@@ -72,6 +77,14 @@ export type Reading = {
 type SearchMode = Record<'recall_at_1_pct' | 'recall_at_3_pct' | 'recall_at_5_pct' | 'mrr' | 'evidence_pct', number>
 type Count = { justes: number; total: number }
 export type AgentScore = { verdict: Count; justifie_a_tort: number; article: Count; penalite: Count; duree_mediane_s: number; familles: Record<string, Count> }
+export type RealMode = Record<'top_1_pct' | 'top_3_pct' | 'top_4_pct' | 'median_seconds', number>
+export type RealAnswers = Record<'right_passage_cited_pct' | 'other_passage_cited_pct' | 'wrongly_refused_pct' | 'rightly_refused_pct' | 'failed' | 'median_seconds', number>
+export type RealSearch = { date: string; model: string; groups: Record<'vrais_contrats_en' | 'vrais_contrats_fr' | 'equipe_fr', {
+  questions: number; answered: number; contracts: number | null; reranking_fixes: number; reranking_breaks: number
+  modes: Record<'vector' | 'keyword' | 'hybrid' | 'reranked', RealMode>; answers: RealAnswers | null }> }
+export type AgentVariant = { modele: string; raisonnement: boolean; avec_controle: AgentScore; sans_controle: AgentScore
+  effet_du_controle: { repares: number; abimes: number } }
+export type AgentStudy = { date: string; dossiers: number; ecarts: number; configurations: Record<string, AgentVariant> }
 export type Quality = {
   lecture_depart: { accuracy_pct: number; by_field_pct: Record<string, number> } | null
   lecture: { date: string; documents: number; recall_gain_pct: number; recall_gain_interval_pct: Interval; model_median_seconds: number
@@ -79,10 +92,20 @@ export type Quality = {
   entrainement: { train_documents: number; validation_documents: number; layouts: string[]
     history: { epoch: number; loss: number; exact_pct: number }[] } | null
   recherche: { date: string; questions: number; answerable: number; modes: Record<'vector' | 'keyword' | 'hybrid', SearchMode> } | null
+  recherche_reelle: RealSearch | null
   agent: { date: string; modele: string; contrats: number; dossiers: number; ecarts: number; scores: Record<'etapes_fixes' | 'agent', AgentScore>
     passages_agent: { verdict: Count; justifie_a_tort: number }[] } | null
+  etude_agent: AgentStudy | null
   reponses: { model: string; date: string; scores: { questions: number; answered_with_right_clause_pct: number
     correct_refusals_pct: number; failed_generations: number; median_seconds: number } }[]
+}
+
+export type Contract = { id: string; fournisseur: string; document_id: string; nom: string }
+export type Zone = { left: number; top: number; width: number; height: number }
+export type Citation = { article: string; extrait: string; page: number; zones: Zone[] }
+export type Answer = {
+  question: string; contrat: string; document_id: string; trouve: boolean; reponse: string | null
+  citations: Citation[]; modele: string; duree_ms: number
 }
 
 export class HttpApi {
@@ -168,6 +191,14 @@ export class HttpApi {
 
   quality() {
     return this.read<Quality>(root + '/qualite')
+  }
+
+  contracts() {
+    return this.read<Contract[]>(root + '/contrats')
+  }
+
+  ask(contract: string, question: string) {
+    return this.read<Answer>(root + '/contrats/' + encodeURIComponent(contract) + '/questions', json({ question }))
   }
 
   journal(filters: Filters, page: number) {

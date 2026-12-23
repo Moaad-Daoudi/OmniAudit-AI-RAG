@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { choices, pieces, type HttpApi, type Kind, type Piece } from './api/http'
@@ -7,6 +7,8 @@ import { readFields, states, type ReadField } from './fields'
 import { contractCheck, exactFormula, explain, findingChip, sentence, summary, verdicts } from './findings'
 import { missing, Remote, timestamp } from './remote'
 import Reading from './Reading'
+
+const LiasseViewer = lazy(() => import('./LiasseViewer'))
 
 const seconds = (ms?: number | null) => ms == null ? null : ms < 1000 ? '< 1 s' : (ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' s'
 const decimal = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -49,6 +51,7 @@ export default function Parcours({ api }: { api: HttpApi }) {
           </Stage>
 
           <Stage title="Comparer commande, réception et facture" how="Calcul exact par des règles, sans IA" entry={trace('A2')} done={!!report}>
+            {report && <Suspense fallback={null}><LiasseViewer api={api} read={read}/></Suspense>}
             {!report ? <Waiting/> : !report.findings.length ? <p>Prix, quantités et dates concordent.</p> :
               <ul className="found">{report.findings.map(f => <li key={f.discrepancy_id}>
                 <b>{findingChip(f)}</b><p>{explain(f)}</p><code>{exactFormula(f, item.devise)}</code></li>)}</ul>}
@@ -121,7 +124,7 @@ function Shot({ api, piece, result, open }: { api: HttpApi; piece: Piece; result
   const count = (status: ReadField['status']) => fields.filter(f => f.status === status).length
   const doubtful = count('uncertain') + count('invalid')
   const conflicts = result.issues.filter(i => i.code === 'readings_disagree').length
-  return <button type="button" className="shot" onClick={open} aria-label={'Voir la lecture : ' + pieces[piece.type]}>
+  return <button type="button" className="shot" data-piece={piece.type} onClick={open} aria-label={'Voir la lecture : ' + pieces[piece.type]}>
     <span className="page">{image && <img src={image} alt=""/>}
       {image && fields.filter(f => f.box && f.page === 1).map(f => <i key={f.path} data-tone={states[f.status].tone}
         style={{ left: f.box!.left + '%', top: f.box!.top + '%', width: f.box!.width + '%', height: f.box!.height + '%' }}/>)}</span>

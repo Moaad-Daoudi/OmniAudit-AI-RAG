@@ -6,7 +6,7 @@ export const missing = 'Non disponible'
 export const timestamp = (iso: string) => new Date(iso).toLocaleString('fr-FR')
 export const amount = (row: Pick<Summary, 'amount' | 'devise'>, format: 'code' | 'symbol' = 'code') => row.amount == null ? missing :
   format === 'symbol' && row.devise === 'EUR' ? money(row.amount) :
-  (row.amount / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' ' + (row.devise ?? missing)
+  (row.amount / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + (row.devise ? ' ' + row.devise : ' (devise non lue)')
 
 export function useAction() {
   const [error, setError] = useState('')

@@ -1,10 +1,11 @@
 import { useCallback, type ReactNode } from 'react'
-import type { AgentScore, HttpApi, Interval, Quality as Measures } from './api/http'
+import type { AgentScore, HttpApi, Interval, Quality as Measures, RealAnswers, RealMode } from './api/http'
 import { names } from './fields'
 import { date } from './model'
 import { Remote } from './remote'
 
 const pct = (v: number) => v.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '\u00a0%'
+const secs = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + '\u00a0s'
 const range = ([low, high]: Interval) => `entre ${pct(low).slice(0, -2)} et ${pct(high)}`
 const states: [string, string][] = [['clean', 'Image propre'], ['scan', 'Scan'], ['photo', 'Photo'], ['fax', 'Fax (7 factures)']]
 const searches = [['vector', 'Par le sens'], ['keyword', 'Par les mots'], ['hybrid', 'Les deux ensemble (utilisée)']] as const
@@ -16,7 +17,7 @@ export default function Quality({ api }: { api: HttpApi }) {
     <div className="heading"><div><h1>Qualité de l’IA</h1>
       <p>Ce que chaque partie réussit et rate, mesuré sur des documents dont on connaît la bonne réponse.</p></div></div>
     <Remote load={load}>{data => <div className="quality">
-      <Extraction data={data}/><Training data={data.entrainement}/><Search data={data.recherche}/><Agent data={data.agent}/><Answers data={data.reponses}/>
+      <Extraction data={data}/><Training data={data.entrainement}/><Search data={data.recherche} real={data.recherche_reelle}/><RealSearch data={data.recherche_reelle}/><Agent data={data.agent}/><Study data={data.etude_agent}/><Answers data={data.reponses}/>
     </div>}</Remote>
   </>
 }
@@ -92,7 +93,7 @@ function Training({ data }: { data: Measures['entrainement'] }) {
   </Block>
 }
 
-function Search({ data }: { data: Measures['recherche'] }) {
+function Search({ data, real }: { data: Measures['recherche']; real: Measures['recherche_reelle'] }) {
   if (!data) return <Block title="Recherche dans les contrats" note="RAG"><Absent/></Block>
   const { modes } = data
   return <Block title="Recherche dans les contrats" note={`${data.questions} questions, dont ${data.answerable} ont une réponse dans le contrat. Mesure du ${date(data.date)}.`}>
@@ -100,7 +101,48 @@ function Search({ data }: { data: Measures['recherche'] }) {
       <tbody>{searches.map(([key, label]) => <tr key={key}><td><b>{label}</b></td><td>{pct(modes[key].recall_at_1_pct)}</td>
         <td>{pct(modes[key].recall_at_3_pct)}</td><td>{pct(modes[key].evidence_pct)}</td></tr>)}</tbody></table></div>
     {modes.keyword.recall_at_1_pct > modes.hybrid.recall_at_1_pct && <p className="limit"><b>Constat.</b> Sur ces questions, la recherche
-      par les mots fait un peu mieux que celle utilisée. Les questions reprennent souvent les mots du contrat : il en faut de plus difficiles avant de changer.</p>}
+      par les mots fait un peu mieux que celle utilisée. Elles reprennent souvent les mots du contrat.{real && real.groups.vrais_contrats_fr.modes.hybrid.top_1_pct > real.groups.vrais_contrats_fr.modes.keyword.top_1_pct
+        && ' Sur de vrais contrats, plus bas, garder les deux recherches fait mieux que les mots seuls.'}</p>}
+  </Block>
+}
+
+const measures: [string, (m: RealMode) => string][] = [
+  ['Bon passage en premier', m => pct(m.top_1_pct)],
+  ['Parmi les 4 passages donnés au modèle', m => pct(m.top_4_pct)],
+  ['Temps médian de recherche', m => m.median_seconds < 0.1 ? '< 0,1 s' : secs(m.median_seconds)],
+]
+const outcomes: [string, (a: RealAnswers) => string][] = [
+  ['Cite le bon passage', a => pct(a.right_passage_cited_pct)],
+  ['Refuse alors que le contrat répond', a => pct(a.wrongly_refused_pct)],
+  ['Refuse quand le contrat ne répond pas', a => pct(a.rightly_refused_pct)],
+  ['Temps médian, recherche comprise', a => secs(a.median_seconds)],
+]
+
+function RealSearch({ data }: { data: Measures['recherche_reelle'] }) {
+  if (!data) return <Block title="Questions sur de vrais contrats" note="CUAD"><Absent/></Block>
+  const { vrais_contrats_en: english, vrais_contrats_fr: french, equipe_fr: team } = data.groups
+  return <Block title="Questions sur de vrais contrats" note={`${french.questions} questions sur ${french.contracts} contrats commerciaux réels en anglais, annotés par des juristes (CUAD). Chaque question est posée en anglais, puis en français. Mesure du ${date(data.date)}.`}>
+    <div className="pair">
+      <figure><figcaption><b>Bon passage trouvé en premier</b>
+        <span className="legend"><span><i className="before"/>Première recherche</span><span><i className="after"/>Avec relecture</span></span></figcaption>
+        {([['Vrais contrats, question en anglais', english], ['Vrais contrats, question en français', french], ['Nos contrats d’essai', team]] as const).map(([label, group]) => {
+          const before = group.modes.hybrid.top_1_pct, after = group.modes.reranked.top_1_pct
+          return <div className="bar-row" key={label} title={`${label} : ${pct(before)} avant, ${pct(after)} avec relecture`}>
+            <span>{label}</span><div><i className="before" style={{ width: before + '%' }}/><i className="after" style={{ width: after + '%' }}/></div>
+            <b>{pct(after)}</b></div> })}
+        <p>Un second modèle relit les passages trouvés, compare chacun à la question et les remet dans l’ordre.</p>
+      </figure>
+      <div className="scroll"><table><thead><tr><th>Question en français</th><th>Première recherche</th><th>Avec relecture</th></tr></thead>
+        <tbody>{measures.map(([label, value]) => <tr key={label}><td>{label}</td><td>{value(french.modes.hybrid)}</td><td><b>{value(french.modes.reranked)}</b></td></tr>)}</tbody></table></div>
+    </div>
+    {french.answers && team.answers && <><h3>Réponses rédigées ({data.model})</h3><div className="scroll"><table>
+      <thead><tr><th>Question en français</th><th>Vrais contrats</th><th>Nos contrats d’essai</th></tr></thead>
+      <tbody>{outcomes.map(([label, value]) => <tr key={label}><td>{label}</td><td><b>{value(french.answers!)}</b></td><td>{value(team.answers!)}</td></tr>)}</tbody></table></div></>}
+    {french.answers && french.answers.wrongly_refused_pct > 50 && <p className="limit"><b>Constat.</b> Sur un contrat en anglais interrogé en français,
+      l’IA se tait trop souvent : elle ne répond pas dans {pct(french.answers.wrongly_refused_pct)} des cas où le contrat répond. Elle cite un mauvais passage
+      dans {pct(french.answers.other_passage_cited_pct)} des cas. Pour un tel contrat, relire le document reste nécessaire.</p>}
+    <p className="limit"><b>Limite.</b> Une réponse est notée sur le passage qu’elle cite, pas sur sa rédaction. Les vrais contrats sont
+      en anglais ; nos contrats en français sont écrits par l’équipe.</p>
   </Block>
 }
 
@@ -135,6 +177,35 @@ function Agent({ data }: { data: Measures['agent'] }) {
       {list(data.passages_agent.map(p => p.verdict.justes))}. Écarts justifiés à tort : {list(data.passages_agent.map(p => p.justifie_a_tort))}.</p>}
     <p className="limit"><b>Limite.</b> Contrats et réponses attendues écrits par l’équipe, avant la première exécution. Le jeu est petit :
       il compare deux méthodes, il ne prouve pas la qualité sur de vrais contrats.</p>
+  </Block>
+}
+
+const variants: Record<string, string> = {
+  plateforme: 'Agent de la plateforme', consigne_courte: 'Consigne courte', consigne_avec_exemples: 'Consigne avec exemples',
+  autre_modele: 'Autre modèle', modele_qui_raisonne: 'Même autre modèle, qui raisonne avant d’agir',
+}
+
+/** Une seule chose change à la fois : la consigne ou le modèle, avec et sans les contrôles du code. */
+function Study({ data }: { data: Measures['etude_agent'] }) {
+  if (!data) return <Block title="Étude de l’agent" note="Contrôles, consigne et modèle"><Absent/></Block>
+  const rows = Object.entries(data.configurations)
+  const width = (s: AgentScore) => 100 * s.verdict.justes / s.verdict.total + '%'
+  return <Block title="Étude de l’agent" note={`Cinq versions de l’agent sur les mêmes ${data.ecarts} écarts, avec et sans les contrôles du code. Mesure du ${date(data.date)}.`}>
+    <div className="pair">
+      <figure><figcaption><b>Verdicts justes sur {data.ecarts}</b>
+        <span className="legend"><span><i className="before"/>Sans contrôle</span><span><i className="after"/>Avec contrôle</span></span></figcaption>
+        {rows.map(([key, v]) => <div className="bar-row" key={key} title={`${variants[key]} : ${v.sans_controle.verdict.justes} sans contrôle, ${v.avec_controle.verdict.justes} avec`}>
+          <span>{variants[key]}<small>{v.modele}</small></span>
+          <div><i className="before" style={{ width: width(v.sans_controle) }}/><i className="after" style={{ width: width(v.avec_controle) }}/></div>
+          <b>{v.avec_controle.verdict.justes}/{data.ecarts}</b></div>)}
+      </figure>
+      <div className="scroll"><table><thead><tr><th>Version</th><th>Justifiés à tort, sans contrôle</th><th>Avec contrôle</th><th>Temps médian par écart</th></tr></thead>
+        <tbody>{rows.map(([key, v]) => <tr key={key}><td>{variants[key]}</td><td>{v.sans_controle.justifie_a_tort}</td>
+          <td><b>{v.avec_controle.justifie_a_tort}</b></td><td>{secs(v.avec_controle.duree_mediane_s)}</td></tr>)}</tbody></table></div>
+    </div>
+    <p>Sans contrôle, le code ne vérifie plus que chaque valeur vient du contrat, ni que la conclusion a une preuve.</p>
+    <p className="limit"><b>Limite.</b> Une seule mesure par version, sur {data.ecarts} écarts écrits par l’équipe : un ou deux verdicts
+      d’écart entre deux versions ne prouvent rien.</p>
   </Block>
 }
 

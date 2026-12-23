@@ -4,7 +4,8 @@ import { Activity, BookOpen, Building2, ChevronDown, CircleCheckBig, FileSearch,
 import { api, type Decision, type Portfolio, type Role } from './api'
 import Dashboard from './Dashboard'
 import Audit, { Clauses, Journal } from './Audit'
-import Landing, { Brand } from './Landing'
+import { Brand } from './Brand'
+import Landing from './Landing'
 import Pipeline from './Pipeline'
 import './experience.css'
 import './controls.css'
@@ -91,9 +92,7 @@ export default function App() {
       ...data.rows.map(r=>['/atelier/'+r.id,r.supplier+' · '+r.id+(r.simulated?' · Données simulées':'')] as const))
   }
   const tools=<Tools list={commands} landing={pathname==='/'}/>
-  if(pathname==='/') return data ? <Landing data={data} home={home} role={role}
-    tools={tools}
-    analyst={()=>{sessionStorage.setItem('role','Analyste');setRole('Analyste')}}/> :
+  if(pathname==='/') return data ? <Landing data={data} home={home} tools={tools}/> :
     <main role="status">{error || 'Chargement du dossier…'}</main>
   return <div className={open?'shell open':'shell'} onKeyDown={e=>{
     if(open && e.key==='Escape'){
