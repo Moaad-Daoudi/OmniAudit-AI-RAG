@@ -1,4 +1,4 @@
-"""Unified OmniAudit AI System Test & E2E Report Generator.
+"""Unified VeriDoc AI System Test & E2E Report Generator.
 
 Separates:
 1. Automated Unit/Service Suites (pytest across doc_service, rag_service, reconciliation_service)
@@ -234,7 +234,7 @@ def main() -> int:
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
     md = [
-        "# OmniAudit AI - Unified System Test Report",
+        "# VeriDoc AI - Unified System Test Report",
         "",
         f"- **Updated:** `{ts}` *(overwritten automatically on every run)*",
         f"- **Overall Status:** **{overall_txt}**",

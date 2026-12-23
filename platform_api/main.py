@@ -135,7 +135,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     secret = required("PLATFORM_JWT_SECRET")
     if len(secret.encode()) < 32:
         raise RuntimeError("PLATFORM_JWT_SECRET doit contenir au moins 32 octets")
-    app = FastAPI(title="OmniAudit", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="VeriDoc AI", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.secret = secret
     app.state.engine = engine if engine is not None else database()
     app.state.dummy = HASHER.hash(secrets.token_urlsafe())

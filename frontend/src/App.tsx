@@ -75,7 +75,7 @@ export default function App() {
     pathname.startsWith('/vision/')?'Vision':menus[role].find(([path])=>path===pathname)?.[1] ?? 'Atelier d’audit'
   useEffect(()=>{
     const screen=visions.find(([key])=>pathname==='/vision/'+key)
-    document.title = (screen?'Vision · '+screen[1]:title) + ' · OmniAudit AI'
+    document.title = (screen?'Vision · '+screen[1]:title) + ' · VeriDoc AI'
     window.scrollTo(0,0)
     document.querySelector('main')?.focus({preventScroll:true})
   },[pathname,title])

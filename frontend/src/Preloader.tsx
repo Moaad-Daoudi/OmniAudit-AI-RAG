@@ -51,7 +51,7 @@ export default function Preloader() {
           </svg>
         </div>
         <div className="preloader-word">
-          OmniAudit <span>AI</span>
+          VeriDoc <span>AI</span>
         </div>
         <div className="preloader-bar">
           <i />

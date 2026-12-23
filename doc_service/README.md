@@ -1,4 +1,4 @@
-# doc_service — Extraction de documents pour OmniAudit AI
+# doc_service — Extraction de documents pour VeriDoc AI
 
 Le service lit les factures, bons de commande et bons de réception en français et en anglais.
 Il restitue les valeurs normalisées, leur statut, leur niveau de confiance et leur preuve

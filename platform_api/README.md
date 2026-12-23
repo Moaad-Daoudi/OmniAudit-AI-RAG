@@ -1,4 +1,4 @@
-# OmniAudit · API locale
+# VeriDoc AI · API locale
 
 L’API orchestre l’import des pièces, le rapprochement, la consultation des preuves et la revue humaine.
 Toutes les commandes PowerShell se lancent depuis la racine du dépôt. Les secrets locaux vivent dans le

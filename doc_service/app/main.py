@@ -94,7 +94,7 @@ def create_app(
     configure_logging()
     components = build_components(settings, ocr_engine, pii_detector, store, assistant)
     application = FastAPI(
-        title="OmniAudit doc_service",
+        title="VeriDoc AI doc_service",
         version=SERVICE_VERSION,
         description=(
             "Document intelligence service: PDF in, document type, validated fields, "

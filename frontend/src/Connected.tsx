@@ -146,7 +146,7 @@ export default function Connected() {
           : items.find(([p]) => p === pathname)?.[1] ?? 'Vue d’ensemble'
 
   useEffect(() => {
-    document.title = pageTitle + ' · OmniAudit AI'
+    document.title = pageTitle + ' · VeriDoc AI'
   }, [pageTitle])
 
   if (pathname === '/') {
@@ -166,7 +166,7 @@ export default function Connected() {
   return <Boundary><div className="connected">
     {!account ? (
       <main className="signin"><div className="sheet stack">
-        <div className="brand"><ShieldCheck/>OmniAudit <span>AI</span></div>
+        <div className="brand"><ShieldCheck/>VeriDoc <span>AI</span></div>
         {error ? <>
           <p role="alert">{error}</p>
           <button className="primary" onClick={() => setAttempt(a => a + 1)}>Réessayer</button>
@@ -174,7 +174,7 @@ export default function Connected() {
       </div></main>
     ) : <>
       <aside>
-        <Link to="/" className="brand" style={{ textDecoration: 'none', color: 'inherit' }}><ShieldCheck/>OmniAudit <span>AI</span></Link>
+        <Link to="/" className="brand" style={{ textDecoration: 'none', color: 'inherit' }}><ShieldCheck/>VeriDoc <span>AI</span></Link>
         <div className="cockpit-signature">Innovation &amp; Digitalisation</div>
         <small>Espace {account.role}</small>
         <nav>
