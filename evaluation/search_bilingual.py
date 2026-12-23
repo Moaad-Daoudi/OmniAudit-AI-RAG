@@ -1,8 +1,8 @@
-"""Question en français, contrat en anglais : faut-il traduire la question avant de chercher ?
+"""Question en français, contrat en anglais : traduire la question, affiner le second modèle, ou les deux ?
 
     python -m evaluation.search_bilingual choisir                    # fige les nouvelles questions, une seule fois
     python -m evaluation.search_bilingual noter --partie reglage     # choisit la méthode
-    python -m evaluation.search_bilingual noter --partie confirmation
+    python -m evaluation.search_bilingual noter --partie confirmation --reponses question_seule <méthode retenue>
     python -m evaluation.search_bilingual calculer
 
 La partie « reglage » est celle de search_real_contracts (15 contrats). La partie « confirmation » réunit
@@ -14,11 +14,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from datetime import date
 from pathlib import Path
 
 from evaluation import search_real_contracts as real
+
+RESERVED = {  # sujets jamais appris par le modèle affiné, voir ia/training/pairs.py
+    "Warranty Duration",
+    "Liquidated Damages",
+    "Audit Rights",
+    "Minimum Commitment",
+    "Termination For Convenience",
+}
 
 FROZEN = Path(__file__).resolve().parent / "cuad_questions_confirmation.json"
 OUT = Path(__file__).resolve().parent / "results" / "search_bilingual.json"
@@ -41,7 +50,14 @@ WORDING = {
     "Insurance": "Quelles couvertures d'assurance le contrat exige-t-il ?",
     "Audit Rights": "A-t-on le droit de vérifier les livres et registres du partenaire ?",
 }
-METHODS = ("question_seule", "question_traduite", "question_humaine_en")
+# nom : (question traduite, second modèle affiné, question posée en anglais par une personne)
+METHODS = {
+    "question_seule": (False, False, False),
+    "question_traduite": (True, False, False),
+    "modele_affine": (False, True, False),
+    "traduite_et_affine": (True, True, False),
+    "question_humaine_en": (False, False, True),
+}
 
 
 def fresh(data: list[dict]) -> dict:
@@ -61,10 +77,10 @@ def fresh(data: list[dict]) -> dict:
     return {"source": found["source"], "texts": texts, "questions": rows}
 
 
-def score(part: str, answers: bool) -> None:
+def score(part: str, answers: list[str]) -> None:
     from ia.bilingue import BilingualRetriever, Translator
     from ia.quote_anchor import Anchored
-    from ia.rerank import RerankingRetriever
+    from ia.rerank import Reranker, RerankingRetriever
     from rag_service.app.indexing import run_ingestion
     from rag_service.app.rag.ollama_client import OllamaClient
     from rag_service.app.rag.pipeline import RagPipeline
@@ -77,12 +93,14 @@ def score(part: str, answers: bool) -> None:
     vectors, index = InMemoryVectorStore(), InMemoryFullTextIndex(settings)
     first = HybridRetriever(embedder, vectors, index, settings)
     llm = OllamaClient(settings.OLLAMA_BASE_URL, model_tag=real.MODEL, settings=settings)
-    alone = RerankingRetriever(first, real.Memo(reranker))
-    both = BilingualRetriever(RerankingRetriever(first, real.Memo(reranker)), Translator(llm))
-    pipelines = {
-        "question_seule": RagPipeline(alone, Anchored(llm), settings),
-        "question_traduite": RagPipeline(both, Anchored(llm), settings),
-    }
+    tuned = Path(os.environ["TRIVIUM_DATASETS"]) / "trivium" / "models" / "reranker" / "platform"
+    models = {False: reranker} | ({True: Reranker(tuned)} if (tuned / "model.json").exists() else {})
+    translate, retrievers = Translator(llm), {}
+    for name, (translated, adapted, _) in METHODS.items():
+        if adapted in models:
+            plain = RerankingRetriever(first, real.Memo(models[adapted]))
+            retrievers[name] = BilingualRetriever(plain, translate) if translated else plain
+    pipelines = {name: RagPipeline(retrievers[name], Anchored(llm), settings) for name in answers}
     questions, indexed, rows = [q for q in frozen["questions"] if q["part"] == part], set(), []
     for done, question in enumerate(questions, 1):
         number, topic = str(question["contract"]), question["topic"]
@@ -98,17 +116,16 @@ def score(part: str, answers: bool) -> None:
         right = {c.chunk_id for c in vectors.get_clauses(number) if wanted & real.shingles(c.text)}.__contains__
         english, french = real.QUESTIONS[topic]
         french = french if part == "reglage" else WORDING[topic]
-        row = {**question, "asked": both.wording(number, french)}
-        for method in METHODS:
-            retriever = both if method == "question_traduite" else alone
-            text = english if method == "question_humaine_en" else french
+        row = {**question, "asked": retrievers["question_traduite"].wording(number, french)}
+        for method, retriever in retrievers.items():
+            text = english if METHODS[method][2] else french
             start = time.perf_counter()
             found, _ = retriever.search(number, text, top_k=5)
             row[method] = {
                 "right": [right(c.chunk_id) for c in found],
                 "seconds": round(time.perf_counter() - start, 3),
             }
-            if answers and method in pipelines:
+            if method in pipelines:
                 row[method]["answer"] = real.ask(pipelines[method], number, text, right)
         rows.append(row)
         if done % 10 == 0:
@@ -120,21 +137,30 @@ def score(part: str, answers: bool) -> None:
 def compute(part: str) -> dict:
     rows = json.loads((RAW / f"search_bilingual_{part}.json").read_text(encoding="utf-8"))
     answered = [r for r in rows if r["answered"]]
-    gains = [(any(r[m]["right"][:1]) for m in METHODS[:2]) for r in answered]
-    pairs = [tuple(g) for g in gains]
     result = {
         "date": date.today().isoformat(),
         "model": real.MODEL,
         "contracts": len({r["contract"] for r in rows}),
         "questions": len(rows),
         "answered": len(answered),
-        "translation_fixes": sum(after and not before for before, after in pairs),
-        "translation_breaks": sum(before and not after for before, after in pairs),
         "methods": {},
     }
-    for method in METHODS:
+    for method in (m for m in METHODS if m in rows[0]):
+        pairs = [[any(r[m]["right"][:1]) for m in ("question_seule", method)] for r in answered]
         replies = [{"answered": r["answered"], "answer": r[method]["answer"]} for r in rows if "answer" in r[method]]
-        result["methods"][method] = {**real.summary(rows, method), "answers": real.answers(replies)}
+        result["methods"][method] = {
+            **real.summary(rows, method),
+            "fixes": sum(after and not before for before, after in pairs),
+            "breaks": sum(before and not after for before, after in pairs),
+            "by_topic_pct": {
+                name: real.share(
+                    [r for r in answered if (r["topic"] in RESERVED) == held],
+                    lambda r: r[method]["right"][:1] == [True],
+                )  # noqa: B023
+                for name, held in (("sujets_appris", False), ("sujets_reserves", True))
+            },
+            "answers": real.answers(replies),
+        }
     return result
 
 
@@ -142,14 +168,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=("choisir", "noter", "calculer"))
     parser.add_argument("--partie", choices=("reglage", "confirmation"), default="confirmation")
-    parser.add_argument("--sans-reponses", action="store_true")
+    parser.add_argument("--reponses", nargs="*", default=[], choices=tuple(METHODS), help="rédige aussi les réponses")
     args = parser.parse_args()
     if args.step == "choisir":
         if FROZEN.exists():
             raise SystemExit(f"{FROZEN.name} existe déjà : les questions sont figées.")
         FROZEN.write_text(json.dumps(fresh(real.cuad()), indent=1) + "\n", encoding="utf-8", newline="\n")
     elif args.step == "noter":
-        score(args.partie, not args.sans_reponses)
+        score(args.partie, args.reponses)
     else:
         text = json.dumps(compute(args.partie), indent=1) + "\n"
         print(text)

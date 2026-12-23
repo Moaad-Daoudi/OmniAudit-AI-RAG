@@ -25,7 +25,7 @@ jobs:
             tests: doc_service/tests
           - nom: Contrats et questions
             paquets: -r rag_service/requirements.txt pymupdf numpy python-multipart
-            tests: rag_service/tests ia/tests
+            tests: rag_service/tests ia/tests ia/training
           - nom: Rapprochement et agent
             paquets: -r reconciliation_service/requirements-dev.txt -r ia/requirements.txt
             tests: reconciliation_service/tests ia/tests/test_agent.py ia/tests/test_audit_app.py ia/tests/test_assistant.py
