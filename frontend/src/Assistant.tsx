@@ -17,7 +17,7 @@ const tools: Record<string, string> = {
 export const questionsFor = (scope: Scope) => scope.dossier
   ? ['Pourquoi ce dossier est-il en écart ?', 'Quelle pénalité de retard s’applique ?', 'Ce fournisseur a-t-il déjà livré en retard ?', 'Prépare le courrier de contestation']
   : scope.contrat ? ['Quel est le délai de paiement ?', 'De combien le prix peut-il augmenter ?', 'Quelle pénalité en cas de retard de livraison ?', 'Comment résilier le contrat ?']
-  : ['Combien de dossiers sont à vérifier ?', 'Quel dossier a le montant le plus élevé ?', 'Combien a-t-on été facturé en trop au total ?', 'Comment détecte-t-on une facture en double ?']
+  : ['Combien de dossiers attendent une décision ?', 'Quel dossier a le montant le plus élevé ?', 'Combien a-t-on été facturé en trop au total ?', 'Comment détecte-t-on une facture en double ?']
 
 /** Un pétale par outil de l’agent. */
 const abilities: [string, string[]][] = [

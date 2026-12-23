@@ -1,5 +1,6 @@
 """L'assistant avec un faux modèle : ce que le code garantit, quoi que le modèle réponde."""
 
+import re
 from decimal import Decimal
 
 import pytest
@@ -446,3 +447,92 @@ def test_no_question_is_asked_in_two_sets():
     asked = [q["question"] for part in ("reglage", "reglage_2", "mesure", "confirmation") for q in load(part)[2]]
     repeated = {q for q in asked if asked.count(q) > 1}
     assert repeated <= {"Combien de dossiers sont à vérifier ?"}  # deux portefeuilles, deux réponses
+
+
+def test_les_dossiers_en_attente_sont_ceux_que_personne_n_a_decides():
+    """« À vérifier » est un résultat d'audit ; « en attente » veut dire sans décision d'une personne."""
+    waiting = [d for d in SCOPE.dossiers if d.audite and not d.decisions]
+    decided = [d for d in SCOPE.dossiers if d.decisions]
+    assert waiting and decided
+    desk = Desk(SCOPE, Search(), PAGES)
+    text = desk.run("lister_dossiers", {"decision": "en_attente"})[0]
+    assert f"{len(waiting)} dossier(s) sur {len(SCOPE.dossiers)}" in text and decided[0].nom + "," not in text
+    assert f"Dossiers en attente de décision : {len(waiting)}." in desk.run("lister_dossiers", {})[0]
+    assert decided[0].nom in desk.run("lister_dossiers", {"decision": decided[0].decisions[-1].decision})[0]
+
+
+def test_deux_monnaies_ne_s_additionnent_pas():
+    first, second = SCOPE.dossiers[:2]
+    invoice = second.piece("facture")
+    other = invoice.model_copy(update={"champs": invoice.champs | {"currency": "MAD"}})
+    second = second.model_copy(update={"pieces": [other if p is invoice else p for p in second.pieces]})
+    desk = Desk(SCOPE.model_copy(update={"dossiers": [first, second]}), Search(), PAGES)
+    text = desk.run("lister_dossiers", {})[0]
+    line = re.search(r"Total des factures reçues, HT : (.+) \(2 monnaies", text)[1]
+    totals = [(part[-3:], part[:-4]) for part in line.split(" et ")]
+    assert {c for c, _ in totals} == {"EUR", "MAD"} and text.count("Facture la plus élevée en") == 2
+    a, b = (re.sub(r"\s", "", value) for _, value in totals)
+    with pytest.raises(ToolError, match="ne s'additionnent pas. Ces totaux sont déjà faits.*Total des factures"):
+        desk.run("calculer", {"expression": f"{a} + {b}", "objet": "total"})
+    assert desk.run("calculer", {"expression": f"{a} * 2 / 100", "objet": "part"})
+
+
+def test_la_question_designe_le_dossier_que_le_modele_oublie():
+    closed = SCOPE.model_copy(update={"dossier": None})
+    named = SCOPE.dossiers[0]
+    desk = Desk(closed, Search(), PAGES, question=f"Que contient le dossier {named.nom} ?")
+    assert desk.dossier(None) == named
+    with pytest.raises(ToolError, match="Plusieurs dossiers correspondent : FA-R1-a .*FA-R1-b"):
+        Desk(closed, Search(), PAGES, question="Le courrier pour Rivage Métal").dossier(None)
+    with pytest.raises(ToolError, match="Aucun dossier n'est ouvert"):
+        Desk(closed, Search(), PAGES, question="Que faire ?").dossier(None)
+
+
+def test_plusieurs_dossiers_possibles_la_personne_choisit():
+    answer, _ = ask(
+        Script([("preparer_courrier", {})], give_up()), question="Écris le courrier pour Rivage Métal", dossier=None
+    )
+    assert answer.motif == "a_preciser" and not answer.trouve and answer.courrier is None
+    assert "FA-R1-a" in answer.reponse and "FA-R1-b" in answer.reponse
+
+
+def test_la_liste_donne_penalites_extremes_et_fournisseurs():
+    text = Desk(SCOPE, Search(), PAGES).run("lister_dossiers", {})[0]
+    assert "Pénalités de retard prévues au contrat :" in text and "Risque " in text
+    assert text.count("Facture la plus élevée en") == text.count("Facture la moins élevée en") >= 1
+    ranks = [int(n) for n in re.findall(r"dossier\(s\), (\d+) écart\(s\)", text)]
+    assert len(ranks) > 1 and ranks == sorted(ranks, reverse=True)
+    empty = Desk(SCOPE, Search(), PAGES).run("lister_dossiers", {"statut": "erreur"})[0]
+    assert "Vérifie que la question les demandait tous" in empty
+
+
+@pytest.mark.parametrize(
+    ("question", "step"),
+    [
+        ("Combien de dossiers attendent une décision ?", "en_attente"),
+        ("Quels dossiers sont en attente de décision ?", "en_attente"),
+        ("Quels dossiers ont été rejetés ?", "rejeter"),
+        ("Combien de dossiers approuvés ?", "approuver"),
+        ("Combien de dossiers sont à vérifier ?", None),
+        ("Combien de dossiers sont conformes, à approuver ?", None),
+    ],
+)
+def test_le_code_lit_la_decision_demandee(question, step):
+    desk = Desk(SCOPE, Search(), PAGES, question=question)
+    assert desk._decision_asked() == step
+    if step == "en_attente":
+        assert desk.run("lister_dossiers", {"statut": "a_verifier"}) == desk.run("lister_dossiers", {})
+
+
+def test_payer_trop_n_est_pas_annoncer_un_paiement():
+    assert not module._DONE.search("Nous avons payé 830,00 EUR HT en trop sur cette facture.")
+    assert module._DONE.search("Nous avons payé la facture. Le reste est en trop.")
+
+
+def test_un_filtre_que_la_question_ne_demande_pas_est_ignore():
+    """« facturé en trop au total » filtré sur les prix donnerait un total partiel."""
+    whole = Desk(SCOPE, Search(), PAGES).run("lister_dossiers", {})[0]
+    desk = Desk(SCOPE, Search(), PAGES, question="Combien a-t-on été facturé en trop au total ?")
+    assert desk.run("lister_dossiers", {"ecart": "price_variance", "risque": "high"})[0] == whole
+    desk = Desk(SCOPE, Search(), PAGES, question="Combien de dossiers ont un prix trop élevé ?")
+    assert "(hausse de prix)" in desk.run("lister_dossiers", {"ecart": "price_variance"})[0]

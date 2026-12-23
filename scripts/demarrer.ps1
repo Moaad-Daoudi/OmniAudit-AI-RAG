@@ -183,7 +183,8 @@ if (-not $Simule) {
     # Le modele se charge maintenant, pas pendant la premiere question.
     try {
         $null = Invoke-RestMethod "$ollama/api/generate" -Method Post -TimeoutSec 90 -Body (@{ model = $Modele; keep_alive = '30m'; options = @{ num_ctx = 8192 } } | ConvertTo-Json)
-        Write-Host '  [OK]      modele charge' -ForegroundColor Green
+        $null = Invoke-RestMethod 'http://127.0.0.1:8000/prechauffer' -Method Post -TimeoutSec 60
+        Write-Host '  [OK]      modeles charges' -ForegroundColor Green
     } catch { Write-Host '  [INFO]    Le modele se chargera a la premiere question.' -ForegroundColor Yellow }
 }
 $mode = if ($Simule) { 'IA simulee' } else { "IA reelle ($Modele)" }

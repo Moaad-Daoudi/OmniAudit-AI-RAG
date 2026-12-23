@@ -93,7 +93,7 @@ REVIEW_FORMAT = {
 }
 _DONE = re.compile(
     r"\b(?:j['’]ai|je viens d['’e]|nous avons|a été|est désormais)\s*(?:bien\s+)?"
-    r"(?:approuv|rejet|modifi|supprim|pay|envoy|valid)\w*(?!\s+en trop)",
+    r"(?:approuv|rejet|modifi|supprim|pay|envoy|valid)\w*(?![^.]{0,40}\ben trop)",
     re.IGNORECASE,
 )
 
@@ -110,6 +110,7 @@ class OllamaAssistant(OllamaChat):
         body: dict[str, Any] = {
             "model": self.model,
             "stream": False,
+            "keep_alive": "30m",
             "format": REVIEW_FORMAT,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}],
             "options": {"temperature": 0, "seed": 0, "num_predict": 200, "num_ctx": 8192},
@@ -376,7 +377,7 @@ def problem(desk: Desk, draft: dict) -> tuple[str, str] | None:
     if unknown:
         shown = ", ".join(french(n) for n in sorted(unknown))
         return (
-            f"Ces nombres ne sont dans aucune source : {shown}. Recopie les nombres des sources, ou utilise calculer.",
+            f"Ces nombres ne sont dans aucune source : {shown}. Recopie les nombres des sources, ou utilise calculer. {desk.totals_hint()}".strip(),
             f"Nombre sans source : {shown}",
         )
     return None
@@ -437,7 +438,7 @@ def build_graph(model: AssistantModel, control: bool = True, review: bool = True
             motif = args.get("motif") if args.get("motif") in MOTIFS else "pas_dans_les_documents"
             looked = [s for s in state["steps"] if s.outil not in ("controler", "relire")]
             inside = motif == "hors_sujet" and _TOPIC.search(plain(state["question"]))
-            if control and (inside or (motif == "pas_dans_les_documents" and len(looked) < 2)):
+            if control and (inside or (motif == "pas_dans_les_documents" and len(looked) < 2 and not desk.several)):
                 message = f"Avant de renoncer, essaie un de ces outils : {untried(state['steps'])}."
                 short = "La question porte bien sur la plateforme" if inside else "Une seule recherche ne suffit pas"
                 return refuse(state, name, "controler", message, short)
@@ -629,6 +630,8 @@ class Assistant:
         }
         if "motif" in result:
             motif = result["motif"]
+            if motif == "pas_dans_les_documents" and desk.several:
+                return Reponse(trouve=False, reponse=desk.several, motif="a_preciser", **common)
             read = [s for s in desk.sources.values() if s.genre != "regle"][:5]
             shown = read if motif == "pas_dans_les_documents" else []
             return Reponse(trouve=False, reponse=MOTIFS[motif], motif=motif, consultees=shown, **common)

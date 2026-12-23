@@ -69,6 +69,27 @@ STATUTS = {
 }
 RISQUES = {"low": "faible", "medium": "moyen", "high": "élevé", "critical": "critique"}
 DECISIONS = {"approuver": "approuvé", "rejeter": "rejeté", "demander_verification": "vérification demandée"}
+SUITES = {
+    "en_attente": "en attente de décision",
+    "approuver": "approuvés",
+    "rejeter": "rejetés",
+    "demander_verification": "avec vérification demandée",
+}
+# Un filtre n'est gardé que si la question parle de ce sujet : le modèle en ajoute parfois un de trop,
+# et un total partiel passe alors pour le total.
+ABOUT = {
+    "price_variance": r"prix|tarif|hausse|augment|cher",
+    "quantity_over_po": r"quantit|unite|surplus|depass",
+    "late_delivery": r"retard|tard|delai|livr|penalit",
+    "duplicate_invoice": r"doubl|deux fois|meme facture",
+}
+DECIDED = {
+    "en_attente": r"\b(?:attend\w*|attente|sans)\b.*\bdecision|\baucune decision|\bdecision\w* en attente|\bpas encore (?:ete )?decide",
+    "approuver": r"\bapprouves?\b",
+    "rejeter": r"\brejetes?\b",
+    "demander_verification": r"\bverifications? (?:a t elle ete |a ete |ont ete )?demandees?\b|\bdemandes? de verification",
+}
+MONEY = re.compile(r"(\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?)\s(MAD|EUR|USD|GBP|CHF|TND|DZD|XOF)\b")
 NOMS = {"facture": "Facture", "commande": "Bon de commande", "reception": "Bon de réception"}
 
 
@@ -134,14 +155,20 @@ def scalar(value):
     return value
 
 
-def on_order(d: DossierVu, e: Ecart, rate: str) -> str:
+def penalty_amount(d: DossierVu, e: Ecart, rate: str) -> Decimal | None:
     """Le taux converti en montant, seulement si l'article cité le calcule sur la commande."""
     total = d.total("commande")
     if not total or not any(
         re.search(r"montant de la commande|order (?:value|amount)", p.extrait, re.IGNORECASE) for p in e.preuves
     ):
+        return None
+    return decimal(total) * decimal(rate) / 100
+
+
+def on_order(d: DossierVu, e: Ecart, rate: str) -> str:
+    amount = penalty_amount(d, e, rate)
+    if amount is None:
         return ""
-    amount = decimal(total) * decimal(rate) / 100
     return f", soit {shown(f'{amount:.2f}')} {d.valeur('commande', 'currency') or ''} sur le montant HT de la commande".rstrip()
 
 
@@ -276,6 +303,7 @@ def seen_numbers(text: str) -> set[Decimal]:
 
 
 MOTIFS = {
+    "a_preciser": "Votre question peut concerner plusieurs dossiers. Donnez un numéro de facture.",
     "pas_dans_les_documents": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
     "introuvable": "Je ne trouve pas ce dossier, ce fournisseur ou ce contrat parmi ceux que vous pouvez consulter.",
     "action_reservee": "Je peux chercher, calculer et préparer un courrier, mais je n'agis pas à votre place : "
@@ -297,6 +325,7 @@ class Desk:
     sources: dict[str, Source] = field(default_factory=dict)
     searches: dict[str, set[str]] = field(default_factory=dict)
     letter: Courrier | None = None
+    several: str = ""  # à dire à la personne quand sa question désigne plusieurs dossiers
 
     # ---------------------------------------------------------------- description pour le modèle
     def schemas(self) -> list[dict]:
@@ -386,7 +415,7 @@ class Desk:
             _tool(
                 "ne_pas_repondre",
                 "À utiliser si les documents ne donnent pas la réponse, ou si la demande sort de ton rôle.",
-                {"motif": one(MOTIFS, "Pourquoi il n'y a pas de réponse")},
+                {"motif": one([m for m in MOTIFS if m != "a_preciser"], "Pourquoi il n'y a pas de réponse")},
                 ["motif"],
             ),
         ]
@@ -457,6 +486,10 @@ class Desk:
                 return found
             if self.scope.contrat:
                 raise ToolError(f"Aucun dossier n'est ouvert, mais le contrat {self.scope.contrat} : chercher_clause.")
+            # « le courrier pour Kasbah Informatique » désigne un dossier, même si le modèle oublie de le dire.
+            asked, _, firms, _ = self.named(self.question)
+            if close := asked or [d for d in cases if d.fournisseur in firms]:
+                return self._only(close)
             raise ToolError("Aucun dossier n'est ouvert. Donne un numéro de facture, ou utilise lister_dossiers.")
         wanted = plain(name)
         exact = [
@@ -469,12 +502,16 @@ class Desk:
             for d in cases
             if len(wanted) > 3 and (wanted in plain(d.fournisseur) or plain(d.nom) in wanted or wanted in plain(d.nom))
         ]
+        if close:
+            return self._only(close)
+        raise ToolError("Aucun dossier consultable ne porte ce nom. Vérifie avec lister_dossiers.")
+
+    def _only(self, close: list[DossierVu]) -> DossierVu:
         if len(close) == 1:
             return close[0]
-        if close:
-            names = ", ".join(f"{d.nom} ({d.fournisseur})" for d in close[:8])
-            raise ToolError(f"Plusieurs dossiers correspondent : {names}. Donnez le numéro de facture.")
-        raise ToolError("Aucun dossier consultable ne porte ce nom. Vérifie avec lister_dossiers.")
+        names = ", ".join(f"{d.nom} ({d.fournisseur})" for d in close[:8])
+        self.several = f"Plusieurs dossiers correspondent : {names}. Donnez le numéro de facture."
+        raise ToolError(self.several)
 
     def contract(self, name: str | None) -> str:
         known = {c.id: c.fournisseur for c in self.scope.contrats}
@@ -518,17 +555,25 @@ class Desk:
             else:
                 found = [d for d in found if plain(str(who)) in plain(d.fournisseur)]
             said.append(str(who) if cases or contracts or items else f"fournisseur {who}")
-        if (status := args.get("statut")) in STATUTS:
+        status = args.get("statut")
+        if step := self._decision_asked():  # « en attente » n'est pas « à vérifier », le modèle les confond
+            args, status = args | {"decision": step}, None
+        if status in STATUTS:
             found = [d for d in found if d.statut == STATUTS[status]]
             said.append(f"statut « {STATUTS[status]} »")
-        if (kind := args.get("ecart")) in ECARTS:
+        if (step := args.get("decision")) in SUITES:
+            found = [d for d in found if self._step(d) == step]
+            said.append(SUITES[step])
+        if (kind := args.get("ecart")) in ECARTS and self._mentions(ABOUT.get(kind, "")):
             found = [d for d in found if any(e.type == kind for e in d.ecarts)]
             said.append(ECARTS[kind])
-        if (risk := args.get("risque")) in RISQUES:
+        if (risk := args.get("risque")) in RISQUES and self._mentions("risque|urgen|grave|critique|dangere|sensible"):
             found = [d for d in found if d.risque == risk]
             said.append(f"risque {RISQUES[risk]}")
         totals: dict[str, Decimal] = {}
         over: dict[str, Decimal] = {}
+        penalties: dict[str, Decimal] = {}
+        late, unpriced = 0, []
         rows, amounts = [], []
         for d in found:
             amount, currency = (
@@ -540,6 +585,14 @@ class Desk:
                 amounts.append((decimal(amount), d, currency))
             if extra := trop_facture(d.ecarts):
                 over[currency] = over.get(currency, Decimal(0)) + extra
+            for e in d.ecarts:
+                if rate := e.penalite.get("computed_penalty_percent"):
+                    late += 1
+                    if (due := penalty_amount(d, e, rate)) is None:
+                        unpriced.append(f"{d.nom} {french(decimal(rate))} %")
+                    else:
+                        coin = d.valeur("commande", "currency") or currency
+                        penalties[coin] = penalties.get(coin, Decimal(0)) + due
             kinds = ", ".join(dict.fromkeys(ECARTS.get(e.type, e.type) for e in d.ecarts)) or (
                 "aucun écart" if d.audite else "audit non lancé"
             )
@@ -549,25 +602,80 @@ class Desk:
             )
         lines = [f"{len(found)} dossier(s) sur {len(self.scope.dossiers)} consultables."]
         if totals:
-            lines.append("Total facturé HT : " + ", ".join(f"{shown(f'{v:.2f}')} {k}" for k, v in totals.items()) + ".")
+            lines.append(f"Total des factures reçues, HT : {self._sums(totals)}.")
         if over:
-            lines.append(
-                "Facturé en trop sur les écarts que le contrat n'admet pas : "
-                + ", ".join(f"{shown(f'{v:.2f}')} {k}" for k, v in over.items())
-                + "."
-            )
-        if len(totals) == 1 and len(amounts) > 1:  # deux devises ne se comparent pas
-            amount, d, currency = max(amounts, key=lambda row: row[0])
-            lines.append(f"Montant le plus élevé : {d.nom}, {d.fournisseur}, {shown(f'{amount:.2f}')} {currency} HT.")
+            lines.append(f"Facturé en trop sur les écarts que le contrat n'admet pas : {self._sums(over)}.")
+        if late:
+            text = f"Pénalités de retard prévues au contrat : {late} dossier(s)"
+            text += f", {self._sums(penalties)}" if penalties else ""
+            if unpriced:
+                text += f". Taux connu, montant non établi par le contrat : {', '.join(unpriced[:12])}"
+            lines.append(text + ".")
+        for currency in totals if len(amounts) > 1 else ():  # deux monnaies ne se comparent pas
+            same = sorted((row for row in amounts if row[2] == currency), key=lambda row: row[0])
+            for word, (amount, d, _) in (("plus", same[-1]), ("moins", same[0])):
+                lines.append(
+                    f"Facture la {word} élevée en {currency} : {d.nom}, {d.fournisseur}, {shown(f'{amount:.2f}')} {currency} HT."
+                )
         for label, count in self._tally(d.statut for d in found).items():
             lines.append(f"Statut « {label} » : {count}.")
-        for label, count in self._tally(ECARTS.get(t, t) for d in found for t in {e.type for e in d.ecarts}).items():
+        for step, count in self._tally(step for d in found if (step := self._step(d))).items():
+            lines.append(f"Dossiers {SUITES[step]} : {count}.")
+        if (gaps := sum(bool(d.ecarts) for d in found)) and gaps < len(found):
+            lines.append(f"Dossiers avec au moins un écart : {gaps}. Dossiers sans écart : {len(found) - gaps}.")
+        kinds = self._tally(ECARTS.get(t, t) for d in found for t in {e.type for e in d.ecarts})
+        for label, count in sorted(kinds.items(), key=lambda row: -row[1]):
             lines.append(f"Dossiers avec {label} : {count}.")
+        for label, count in self._tally(RISQUES.get(d.risque or "", "non évalué") for d in found).items():
+            lines.append(f"Risque {label} : {count}.")
+        lines += self._by_supplier(found)
+        if not found and len(self.scope.dossiers) > 0 and said:
+            # Le modèle ajoute parfois un filtre que la question ne demandait pas.
+            lines.append("Aucun dossier ne correspond à ces filtres. Vérifie que la question les demandait tous.")
         lines += rows[:MAX_ROWS]
         if len(rows) > MAX_ROWS:
             lines.append(f"Seuls les {MAX_ROWS} premiers sont affichés.")
         title = "Dossiers" + (f" ({', '.join(said)})" if said else "")
         return self._text(self._add("liste", title, "\n".join(lines))), f"{len(found)} dossier(s)"
+
+    def _mentions(self, words: str) -> bool:
+        """Vrai si la question, ou la précédente, parle de ce sujet."""
+        return not self.question or bool(re.search(words, plain(f"{self.question} {self.before}")))
+
+    def _decision_asked(self) -> str | None:
+        """La décision dont parle la question, lue par le code."""
+        said = plain(self.question)
+        return next((step for step, words in DECIDED.items() if re.search(words, said)), None)
+
+    @staticmethod
+    def _by_supplier(found: list[DossierVu]) -> list[str]:
+        """Écarts et trop facturé par fournisseur, du plus concerné au moins concerné."""
+        firms: dict[str, list[DossierVu]] = {}
+        for d in found:
+            firms.setdefault(d.fournisseur, []).append(d)
+        if len(firms) < 2:
+            return []
+        lines = []
+        for firm, cases in sorted(firms.items(), key=lambda row: -sum(len(d.ecarts) for d in row[1])):
+            extra: dict[str, Decimal] = {}
+            for d in cases:
+                if amount := trop_facture(d.ecarts):
+                    coin = d.valeur("facture", "currency") or "sans devise"
+                    extra[coin] = extra.get(coin, Decimal(0)) + amount
+            text = f"{firm} : {len(cases)} dossier(s), {sum(len(d.ecarts) for d in cases)} écart(s)"
+            lines.append(text + (f", facturé en trop {Desk._sums(extra)}." if extra else "."))
+        return lines
+
+    @staticmethod
+    def _sums(values: dict[str, Decimal]) -> str:
+        """Un montant par monnaie, sans jamais les additionner."""
+        text = " et ".join(f"{shown(f'{v:.2f}')} {k}" for k, v in values.items())
+        return text + (f" ({len(values)} monnaies : donne chaque montant)" if len(values) > 1 else "")
+
+    @staticmethod
+    def _step(d) -> str | None:
+        """La dernière décision, « en_attente » s'il n'y en a pas, None si l'audit n'est pas lancé."""
+        return d.decisions[-1].decision if d.decisions else "en_attente" if d.audite else None
 
     @staticmethod
     def _tally(values) -> dict[str, int]:
@@ -765,6 +873,23 @@ class Desk:
         chosen = self.sources.values() if sources is None else sources
         return set().union(*(seen_numbers(f"{s.titre}\n{s.texte}") for s in chosen))
 
+    def totals_hint(self) -> str:
+        """Les totaux déjà faits par le code quand il y a plusieurs monnaies ; vide sinon."""
+        lines = [
+            x for s in self.sources.values() if s.genre == "liste" for x in s.texte.splitlines() if "monnaies :" in x
+        ]
+        return "Ces totaux sont déjà faits, recopie celui qui répond : " + " ".join(lines) if lines else ""
+
+    def _mixed(self, used: list[Decimal]) -> bool:
+        """Vrai si les nombres additionnés n'ont, dans les sources, aucune monnaie en commun."""
+        seen: dict[Decimal, set[str]] = {}
+        for source in self.sources.values():
+            for number, currency in MONEY.findall(source.texte):
+                for value in numbers(number):
+                    seen.setdefault(value.normalize(), set()).add(currency)
+        known = [seen[n.normalize()] for n in used if n.normalize() in seen]
+        return len(known) > 1 and not set.intersection(*known)
+
     def _calculate(self, args: dict) -> tuple[str, str]:
         expression = str(args.get("expression") or "")[:200]
         result, used = compute(expression)
@@ -773,6 +898,10 @@ class Desk:
             raise ToolError(
                 f"Nombre absent des sources : {', '.join(french(n) for n in sorted(unknown))}. "
                 "Lis d'abord la source qui le contient."
+            )
+        if not re.search(r"[*/×÷%]", expression) and self._mixed(used):
+            raise ToolError(
+                "Ces montants sont dans des monnaies différentes : ils ne s'additionnent pas. " + self.totals_hint()
             )
         said = re.sub(r"(?<=\d)\.(?=\d)", ",", expression.strip())
         value = shown(f"{result:.2f}")

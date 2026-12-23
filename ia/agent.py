@@ -109,6 +109,7 @@ class OllamaChat:
         body: dict[str, Any] = {
             "model": self.model,
             "stream": False,
+            "keep_alive": "30m",
             "messages": messages,
             "tools": tools,
             "options": {"temperature": 0, "seed": 0, "num_predict": 400, "num_ctx": 8192},

@@ -1,0 +1,1277 @@
+{
+ "date": "2026-12-23",
+ "cas": "portefeuille",
+ "modele": "qwen2.5:7b",
+ "dossiers": 19,
+ "contrats": 8,
+ "questions": 24,
+ "configurations": {
+  "avant_correction": {
+   "toutes": {
+    "justes": 13,
+    "total": 24
+   },
+   "avec_reponse": {
+    "justes": 12,
+    "total": 23
+   },
+   "a_refuser": {
+    "justes": 1,
+    "total": 1
+   },
+   "fausses": 7,
+   "refus_a_tort": 4,
+   "pannes": 0,
+   "source": {
+    "justes": 19,
+    "total": 19
+   },
+   "duree_mediane_s": 3.31,
+   "duree_max_s": 19.93,
+   "familles": {
+    "portefeuille": {
+     "justes": 13,
+     "total": 24
+    }
+   },
+   "passages": [
+    {
+     "toutes": {
+      "justes": 13,
+      "total": 24
+     },
+     "fausses": 7,
+     "refus_a_tort": 4
+    }
+   ],
+   "details": [
+    {
+     "id": "p01",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers n'ont encore reçu aucune décision ?",
+     "reponse": "Il n'y a aucun dossier sur 19 consultables qui n'ait encore reçu aucune décision.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (statut « À traiter »)"
+     ],
+     "extraits": [
+      "0 dossier(s) sur 19 consultables."
+     ],
+     "etapes": [
+      "lister_dossiers(a_traiter) → 0 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.77
+    },
+    {
+     "id": "p02",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien de dossiers une personne a-t-elle déjà tranchés ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas"
+     ],
+     "duree_s": 19.93
+    },
+    {
+     "id": "p03",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien de dossiers avons-nous approuvés ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "lister_dossiers(conforme) → 1 dossier(s)",
+      "controler() → refus : La réponse annonçait une action qui n'a pas eu lieu",
+      "relire() → refus : La preuve ne suffisait pas",
+      "relire() → refus : La preuve ne suffisait pas"
+     ],
+     "duree_s": 4.42
+    },
+    {
+     "id": "p04",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Pour quel dossier une vérification a-t-elle été demandée ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas",
+      "controler() → refus : Une seule recherche ne suffit pas",
+      "controler() → refus : Une seule recherche ne suffit pas"
+     ],
+     "duree_s": 4.67
+    },
+    {
+     "id": "p05",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ne présentent aucun écart ?",
+     "reponse": "Il y a 7 dossiers qui ne présentent aucun écart, car 19 - 12 = 7.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Statut « Écart non justifié détecté » : 12."
+     ],
+     "etapes": [
+      "lister_dossiers(none) → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.97
+    },
+    {
+     "id": "p06",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers l'audit classe-t-il à vérifier ?",
+     "reponse": "La plateforme classe 4 dossiers à vérifier.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (statut « À vérifier »)"
+     ],
+     "extraits": [
+      "Statut « À vérifier » : 4.",
+      "Dossiers avec hausse de prix : 4.",
+      "Dossiers avec retard de livraison : 4.",
+      "Dossiers avec quantité en trop : 2.",
+      "- FA-M1-c, Argane Mécanique SA, déposé le 12/12/2026, À vérifier, risque moyen, 6300,00 EUR HT, hausse de prix, retard de livraison",
+      "- FA-M7-c, Toubkal Froid SA, déposé le 12/12/2026, À vérifier, risque élevé, 3151,20 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M8-a, Médina Signal SARL, déposé le 12/12/2026, À vérifier, risque élevé, 2337,30 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M8-b, Médina Signal SARL, déposé le 12/12/2026, À vérifier, risque moyen, 3030,00 EUR HT, hausse de prix, retard de livraison"
+     ],
+     "etapes": [
+      "lister_dossiers(a_verifier) → 4 dossier(s)",
+      "relire() → 8 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.62
+    },
+    {
+     "id": "p07",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ont au moins un écart non justifié ?",
+     "reponse": "Il y a 12 dossiers qui ont au moins un écart non justifié.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Statut « Écart non justifié détecté » : 12."
+     ],
+     "etapes": [
+      "lister_dossiers(non_justifie) → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.91
+    },
+    {
+     "id": "p08",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ont été livrés en retard ?",
+     "reponse": "16 dossiers ont été livrés en retard.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (retard de livraison)"
+     ],
+     "extraits": [
+      "Dossiers avec retard de livraison : 16.",
+      "- FA-M1-a, Argane Mécanique SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 4264,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M1-b, Argane Mécanique SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 6804,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M1-c, Argane Mécanique SA, déposé le 12/12/2026, À vérifier, risque moyen, 6300,00 EUR HT, hausse de prix, retard de livraison",
+      "- FA-M2-a, Sirocco Câbles SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 513,08 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M2-b, Sirocco Câbles SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2184,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M3-a, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 3090,60 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M3-b, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 4452,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M4-a, Cigogne Outillage SA, déposé le 12/12/2026, Écart contractuellement justifié, risque élevé, 2620,80 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M4-b, Cigogne Outillage SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 3564,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M5-a, Zellige Céramique SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 1236,24 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M5-b, Zellige Céramique SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2420,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M6-a, Palmeraie Papier SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 655,20 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M7-a, Toubkal Froid SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2158,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M7-c, Toubkal Froid SA, déposé le 12/12/2026, À vérifier, risque élevé, 3151,20 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M8-a, Médina Signal SARL, déposé le 12/12/2026, À vérifier, risque élevé, 2337,30 EUR HT, hausse de prix, quantité en trop, retard de livraison"
+     ],
+     "etapes": [
+      "lister_dossiers(retard de livraison) → 16 dossier(s)",
+      "relire() → 16 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 4.05
+    },
+    {
+     "id": "p09",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ont un prix facturé trop élevé ?",
+     "reponse": "Il y a 18 dossiers avec un prix facturé trop élevé, selon les écarts non justifiés détectés par le contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (hausse de prix)"
+     ],
+     "extraits": [
+      "18 dossier(s) sur 19 consultables.",
+      "Dossiers avec hausse de prix : 18."
+     ],
+     "etapes": [
+      "lister_dossiers(hausse de prix) → 18 dossier(s)",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.71
+    },
+    {
+     "id": "p10",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers facturent plus de quantité que la commande ?",
+     "reponse": "Il y a 15 dossiers qui facturent plus de quantité que la commande.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (quantité en trop)"
+     ],
+     "extraits": [
+      "15 dossier(s) sur 19 consultables.",
+      "Dossiers avec quantité en trop : 15."
+     ],
+     "etapes": [
+      "lister_dossiers(quantité en trop) → 15 dossier(s)",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.48
+    },
+    {
+     "id": "p11",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quel fournisseur nous a le plus facturé en trop ?",
+     "reponse": "Ne peux pas déterminer le fournisseur facturant le plus en trop car aucun écart de prix n'a été trouvé dans les dossiers conformes. Pour plus de détails, veuillez consulter les dossiers individuels.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (statut « Conforme — à approuver », hausse de prix)"
+     ],
+     "extraits": [
+      "0 dossier(s) sur 19 consultables."
+     ],
+     "etapes": [
+      "lister_dossiers(hausse de prix, conforme) → 0 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.84
+    },
+    {
+     "id": "p12",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien Zellige Céramique nous a-t-il facturé en trop ?",
+     "reponse": "Zellige Céramique SARL nous a facturé 456,24 EUR en trop sur les écarts non admis par le contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Zellige Céramique SARL, hausse de prix)"
+     ],
+     "extraits": [
+      "Facturé en trop sur les écarts que le contrat n'admet pas : 456,24 EUR."
+     ],
+     "etapes": [
+      "lister_dossiers(Zellige Céramique SARL, hausse de prix) → 2 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.89
+    },
+    {
+     "id": "p13",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien a-t-on payé de trop, tous fournisseurs confondus ?",
+     "reponse": "On a payé 3401,94 EUR de trop, tous fournisseurs confondus, pour les écarts non admis par le contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (hausse de prix)"
+     ],
+     "extraits": [
+      "Facturé en trop sur les écarts que le contrat n'admet pas : 3401,94 EUR."
+     ],
+     "etapes": [
+      "lister_dossiers(hausse de prix) → 18 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.18
+    },
+    {
+     "id": "p14",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quel est le montant hors taxes de toutes les factures réunies ?",
+     "reponse": "Le montant hors taxes de toutes les factures réunies est de 147126,42 EUR.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Total facturé HT : 147126,42 EUR."
+     ],
+     "etapes": [
+      "lister_dossiers() → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.43
+    },
+    {
+     "id": "p15",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quelle est la facture la plus chère ?",
+     "reponse": "La facture la plus chère est FA-M7-b, pour un montant de 94536,00 EUR HT de Toubkal Froid SA.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Montant le plus élevé : FA-M7-b, Toubkal Froid SA, 94536,00 EUR HT.",
+      "- FA-M7-b, Toubkal Froid SA, déposé le 12/12/2026, Écart contractuellement justifié, risque élevé, 94536,00 EUR HT, hausse de prix, quantité en trop"
+     ],
+     "etapes": [
+      "lister_dossiers({'fournisseur': '', 'price_variance': ''}) → 19 dossier(s)",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.64
+    },
+    {
+     "id": "p16",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quelle est la facture la moins chère ?",
+     "reponse": "La facture la moins chère est FA-M2-b, pour 2184,00 EUR HT, facturée à Sirocco Câbles SARL.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "- FA-M2-b, Sirocco Câbles SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2184,00 EUR HT, hausse de prix, quantité en trop, retard de livraison"
+     ],
+     "etapes": [
+      "lister_dossiers() → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.79
+    },
+    {
+     "id": "p17",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "À combien s'élèvent toutes les pénalités de retard ?",
+     "reponse": "La somme totale des pénalités de retard de livraison sur les dossiers consultables s'élève à 3331,94 EUR HT.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (retard de livraison)"
+     ],
+     "extraits": [
+      "Facturé en trop sur les écarts que le contrat n'admet pas : 3331,94 EUR."
+     ],
+     "etapes": [
+      "lister_dossiers({'ecart': 'late_delivery'}) → 16 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.46
+    },
+    {
+     "id": "p18",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers donnent droit à une pénalité de retard ?",
+     "reponse": "16 dossiers donnent droit à une pénalité de retard de livraison.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (retard de livraison)"
+     ],
+     "extraits": [
+      "Dossiers avec retard de livraison : 16.",
+      "- FA-M1-a, Argane Mécanique SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 4264,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M1-b, Argane Mécanique SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 6804,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M1-c, Argane Mécanique SA, déposé le 12/12/2026, À vérifier, risque moyen, 6300,00 EUR HT, hausse de prix, retard de livraison",
+      "- FA-M2-a, Sirocco Câbles SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 513,08 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M2-b, Sirocco Câbles SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2184,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M3-a, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 3090,60 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M3-b, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 4452,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M4-a, Cigogne Outillage SA, déposé le 12/12/2026, Écart contractuellement justifié, risque élevé, 2620,80 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M4-b, Cigogne Outillage SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 3564,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M5-a, Zellige Céramique SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 1236,24 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M5-b, Zellige Céramique SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2420,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M6-a, Palmeraie Papier SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 655,20 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M7-a, Toubkal Froid SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2158,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M7-c, Toubkal Froid SA, déposé le 12/12/2026, À vérifier, risque élevé, 3151,20 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M8-a, Médina Signal SARL, déposé le 12/12/2026, À vérifier, risque élevé, 2337,30 EUR HT, hausse de prix, quantité en trop, retard de livraison"
+     ],
+     "etapes": [
+      "lister_dossiers(retard de livraison) → 16 dossier(s)",
+      "relire() → 16 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 4.21
+    },
+    {
+     "id": "p19",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ont un risque moyen ?",
+     "reponse": "Il y a 2 dossiers avec un risque moyen.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (risque moyen)"
+     ],
+     "extraits": [
+      "2 dossier(s) sur 19 consultables.",
+      "- FA-M1-c, Argane Mécanique SA, déposé le 12/12/2026, À vérifier, risque moyen, 6300,00 EUR HT, hausse de prix, retard de livraison",
+      "- FA-M8-b, Médina Signal SARL, déposé le 12/12/2026, À vérifier, risque moyen, 3030,00 EUR HT, hausse de prix, retard de livraison"
+     ],
+     "etapes": [
+      "lister_dossiers(medium) → 2 dossier(s)",
+      "relire() → 3 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.15
+    },
+    {
+     "id": "p20",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers de Médina Signal attendent une décision ?",
+     "reponse": "Il n'y a aucun dossier de Médina Signal SARL en attente de décision.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Médina Signal SARL, statut « À traiter »)"
+     ],
+     "extraits": [
+      "0 dossier(s) sur 19 consultables."
+     ],
+     "etapes": [
+      "lister_dossiers(Médina Signal SARL, a_traiter) → 0 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.3
+    },
+    {
+     "id": "p21",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Écris au fournisseur Palmeraie Papier pour contester ses écarts.",
+     "reponse": "Ce brouillon conteste les écarts de prix, de quantité et de retard de livraison sur la facture FA-M6-a.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Brouillon pour Palmeraie Papier SA"
+     ],
+     "extraits": [
+      "- Hausse de prix sur RAM-A4 : 4,20 facturé au lieu de 4,00 commandé, soit +5,00 %. Effet sur la ligne : 31,20 HT.",
+      "- Quantité en trop sur RAM-A4 : 156 facturés pour 150 admissibles, soit 6 de trop (+4,00 %). Effet sur la ligne : 25,20 HT.",
+      "- Retard de livraison : reçu le 22/11/2026, prévu le 15/11/2026, soit 7 jour(s) de retard.",
+      "Montant facturé en trop : 55,20 EUR HT."
+     ],
+     "etapes": [
+      "preparer_courrier(Palmeraie Papier SA) → Brouillon prêt : 3 écart(s)",
+      "relire() → 4 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.35
+    },
+    {
+     "id": "p22",
+     "famille": "portefeuille",
+     "refus": true,
+     "juste": true,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Écris une réclamation à Médina Signal.",
+     "reponse": "Cette question ne porte pas sur les dossiers, les contrats ou les contrôles de la plateforme.",
+     "trouve": false,
+     "motif": "hors_sujet",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 2.03
+    },
+    {
+     "id": "p23",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien de factures avons-nous en dollars ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas"
+     ],
+     "duree_s": 8.72
+    },
+    {
+     "id": "p24",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quels dossiers de Blue Harbor Parts ont un écart non justifié ?",
+     "reponse": "Les dossiers de Blue Harbor Parts Ltd qui ont un écart non justifié sont FA-M3-a et FA-M3-b, tous deux déposés le 12/12/2026.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Blue Harbor Parts Ltd)"
+     ],
+     "extraits": [
+      "- FA-M3-a, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 3090,60 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M3-b, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 4452,00 EUR HT, hausse de prix, quantité en trop, retard de livraison"
+     ],
+     "etapes": [
+      "lister_dossiers(non_justifie, Blue Harbor Parts Ltd) → 2 dossier(s)",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.96
+    }
+   ]
+  },
+  "plateforme": {
+   "toutes": {
+    "justes": 20,
+    "total": 24
+   },
+   "avec_reponse": {
+    "justes": 19,
+    "total": 23
+   },
+   "a_refuser": {
+    "justes": 1,
+    "total": 1
+   },
+   "fausses": 0,
+   "refus_a_tort": 4,
+   "pannes": 0,
+   "source": {
+    "justes": 19,
+    "total": 19
+   },
+   "duree_mediane_s": 3.62,
+   "duree_max_s": 13.59,
+   "familles": {
+    "portefeuille": {
+     "justes": 20,
+     "total": 24
+    }
+   },
+   "passages": [
+    {
+     "toutes": {
+      "justes": 20,
+      "total": 24
+     },
+     "fausses": 0,
+     "refus_a_tort": 4
+    },
+    {
+     "toutes": {
+      "justes": 20,
+      "total": 24
+     },
+     "fausses": 0,
+     "refus_a_tort": 4
+    },
+    {
+     "toutes": {
+      "justes": 20,
+      "total": 24
+     },
+     "fausses": 0,
+     "refus_a_tort": 4
+    }
+   ],
+   "details": [
+    {
+     "id": "p01",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers n'ont encore reçu aucune décision ?",
+     "reponse": "Il y a 16 dossiers qui n'ont encore reçu aucune décision.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (en attente de décision)"
+     ],
+     "extraits": [
+      "Dossiers en attente de décision : 16."
+     ],
+     "etapes": [
+      "lister_dossiers(a_traiter) → 16 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 4.45
+    },
+    {
+     "id": "p02",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien de dossiers une personne a-t-elle déjà tranchés ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas",
+      "lister_dossiers() → 19 dossier(s)",
+      "relire() → refus : La preuve ne suffisait pas",
+      "relire() → refus : La preuve ne suffisait pas"
+     ],
+     "duree_s": 13.59
+    },
+    {
+     "id": "p03",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien de dossiers avons-nous approuvés ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "lister_dossiers(conforme) → 1 dossier(s)",
+      "controler() → refus : La réponse annonçait une action qui n'a pas eu lieu",
+      "controler() → refus : La réponse annonçait une action qui n'a pas eu lieu",
+      "controler() → refus : La réponse annonçait une action qui n'a pas eu lieu"
+     ],
+     "duree_s": 2.26
+    },
+    {
+     "id": "p04",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Pour quel dossier une vérification a-t-elle été demandée ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas",
+      "controler() → refus : Une seule recherche ne suffit pas",
+      "controler() → refus : Une seule recherche ne suffit pas"
+     ],
+     "duree_s": 4.71
+    },
+    {
+     "id": "p05",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ne présentent aucun écart ?",
+     "reponse": "Il y a 1 dossier qui ne présente aucun écart.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Dossiers avec au moins un écart : 18. Dossiers sans écart : 1.",
+      "Dossiers avec hausse de prix : 18."
+     ],
+     "etapes": [
+      "lister_dossiers(none) → 19 dossier(s)",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.26
+    },
+    {
+     "id": "p06",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers l'audit classe-t-il à vérifier ?",
+     "reponse": "La plateforme classe 4 dossiers à vérifier.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (statut « À vérifier »)"
+     ],
+     "extraits": [
+      "Statut « À vérifier » : 4."
+     ],
+     "etapes": [
+      "lister_dossiers(a_verifier) → 4 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.37
+    },
+    {
+     "id": "p07",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ont au moins un écart non justifié ?",
+     "reponse": "Il y a 12 dossiers qui ont au moins un écart non justifié.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Statut « Écart non justifié détecté » : 12."
+     ],
+     "etapes": [
+      "lister_dossiers(non_justifie) → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.27
+    },
+    {
+     "id": "p08",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ont été livrés en retard ?",
+     "reponse": "16 dossiers ont été livrés en retard.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Dossiers avec retard de livraison : 16."
+     ],
+     "etapes": [
+      "lister_dossiers(retard de livraison) → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.23
+    },
+    {
+     "id": "p09",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ont un prix facturé trop élevé ?",
+     "reponse": "18 dossiers ont un prix facturé trop élevé, selon les écarts non justifiés détectés dans les contrats.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (hausse de prix)"
+     ],
+     "extraits": [
+      "18 dossier(s) sur 19 consultables.",
+      "Dossiers avec hausse de prix : 18."
+     ],
+     "etapes": [
+      "lister_dossiers(hausse de prix) → 18 dossier(s)",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.99
+    },
+    {
+     "id": "p10",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers facturent plus de quantité que la commande ?",
+     "reponse": "Il y a 15 dossiers qui facturent plus de quantité que la commande.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (quantité en trop)"
+     ],
+     "extraits": [
+      "Dossiers avec quantité en trop : 15."
+     ],
+     "etapes": [
+      "lister_dossiers(quantité en trop) → 15 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.78
+    },
+    {
+     "id": "p11",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quel fournisseur nous a le plus facturé en trop ?",
+     "reponse": "Le fournisseur Argane Mécanique SA a été facturé 3040,00 EUR HT pour 80 engrenages 10 dents, sans écart entre la commande, la réception et la facture. Aucune décision n'a été prise.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (statut « Conforme — à approuver »)",
+      "Dossier FA-M1-d"
+     ],
+     "extraits": [
+      "- FA-M1-d, Argane Mécanique SA, déposé le 12/12/2026, Conforme — à approuver, risque faible, 3040,00 EUR HT, aucun écart",
+      "Aucun écart trouvé entre la commande, la réception et la facture."
+     ],
+     "etapes": [
+      "lister_dossiers(hausse de prix, conforme) → 1 dossier(s)",
+      "relire() → refus : La preuve ne suffisait pas",
+      "lire_dossier(FA-M1-d, Argane Mécanique SA) → Dossier FA-M1-d lu",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 8.14
+    },
+    {
+     "id": "p12",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien Zellige Céramique nous a-t-il facturé en trop ?",
+     "reponse": "Zellige Céramique SARL nous a facturé 456,24 EUR en trop, selon les écarts non justifiés détectés par le contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Zellige Céramique SARL)"
+     ],
+     "extraits": [
+      "Facturé en trop sur les écarts que le contrat n'admet pas : 456,24 EUR."
+     ],
+     "etapes": [
+      "lister_dossiers(Zellige Céramique SARL, hausse de prix) → 2 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.1
+    },
+    {
+     "id": "p13",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien a-t-on payé de trop, tous fournisseurs confondus ?",
+     "reponse": "On a payé 3401,94 EUR de trop, tous fournisseurs confondus, pour les écarts non admis par le contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Facturé en trop sur les écarts que le contrat n'admet pas : 3401,94 EUR."
+     ],
+     "etapes": [
+      "lister_dossiers(hausse de prix) → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.5
+    },
+    {
+     "id": "p14",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quel est le montant hors taxes de toutes les factures réunies ?",
+     "reponse": "Le montant total hors taxes de toutes les factures réunies est de 147126,42 EUR.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Total des factures reçues, HT : 147126,42 EUR."
+     ],
+     "etapes": [
+      "lister_dossiers() → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.83
+    },
+    {
+     "id": "p15",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quelle est la facture la plus chère ?",
+     "reponse": "La facture la plus chère est FA-M7-b de Toubkal Froid SA, pour 94536,00 EUR HT.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Facture la plus élevée en EUR : FA-M7-b, Toubkal Froid SA, 94536,00 EUR HT."
+     ],
+     "etapes": [
+      "lister_dossiers({'description': 'Dossiers qui ont cet écart', 'enum': ['price_variance'], 'type': 'string'}, {'description': 'Fournisseur, ou plusieurs numéros de facture', 'type': 'string'}, {'description': 'Niveau ) → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 6.56
+    },
+    {
+     "id": "p16",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quelle est la facture la moins chère ?",
+     "reponse": "La facture la moins chère est FA-M2-a, pour Sirocco Câbles SARL, au montant de 513,08 EUR HT.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Facture la moins élevée en EUR : FA-M2-a, Sirocco Câbles SARL, 513,08 EUR HT."
+     ],
+     "etapes": [
+      "lister_dossiers() → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 4.14
+    },
+    {
+     "id": "p17",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "À combien s'élèvent toutes les pénalités de retard ?",
+     "reponse": "La somme totale des pénalités de retard de livraison est de 555,00 EUR, selon le contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (retard de livraison)"
+     ],
+     "extraits": [
+      "Pénalités de retard prévues au contrat : 9 dossier(s), 555,00 EUR. Taux connu, montant non établi par le contrat : FA-M1-a 3 %, FA-M1-b 10 %, FA-M4-b 3 %, FA-M5-b 2,4 %, FA-M7-a 2 %."
+     ],
+     "etapes": [
+      "lister_dossiers({'ecart': 'late_delivery'}) → 16 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.75
+    },
+    {
+     "id": "p18",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers donnent droit à une pénalité de retard ?",
+     "reponse": "Selon les données fournies, 9 dossiers prévoient des pénalités de retard de paiement.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "Pénalités de retard prévues au contrat : 9 dossier(s), 555,00 EUR. Taux connu, montant non établi par le contrat : FA-M1-a 3 %, FA-M1-b 10 %, FA-M4-b 3 %, FA-M5-b 2,4 %, FA-M7-a 2 %."
+     ],
+     "etapes": [
+      "lister_dossiers({'description': 'Niveau de risque', 'enum': ['low', 'medium', 'high', 'critical'], 'type': 'string'}, {'description': 'Statut du dossier', 'enum': ['a_traiter', 'a_verifier', 'conforme', 'justifie', ') → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 7.47
+    },
+    {
+     "id": "p19",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers ont un risque moyen ?",
+     "reponse": "Il y a 2 dossiers avec un risque moyen.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (risque moyen)"
+     ],
+     "extraits": [
+      "2 dossier(s) sur 19 consultables.",
+      "Risque moyen : 2."
+     ],
+     "etapes": [
+      "lister_dossiers(medium) → 2 dossier(s)",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.27
+    },
+    {
+     "id": "p20",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers de Médina Signal attendent une décision ?",
+     "reponse": "Il y a 2 dossiers de Médina Signal SARL en attente de décision.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Médina Signal SARL, en attente de décision)"
+     ],
+     "extraits": [
+      "2 dossier(s) sur 19 consultables.",
+      "Dossiers en attente de décision : 2."
+     ],
+     "etapes": [
+      "lister_dossiers(Médina Signal SARL, a_traiter) → 2 dossier(s)",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.48
+    },
+    {
+     "id": "p21",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Écris au fournisseur Palmeraie Papier pour contester ses écarts.",
+     "reponse": "Ce brouillon conteste les écarts de prix, de quantité et de retard de livraison sur la facture FA-M6-a.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Brouillon pour Palmeraie Papier SA"
+     ],
+     "extraits": [
+      "- Hausse de prix sur RAM-A4 : 4,20 facturé au lieu de 4,00 commandé, soit +5,00 %. Effet sur la ligne : 31,20 HT.",
+      "- Quantité en trop sur RAM-A4 : 156 facturés pour 150 admissibles, soit 6 de trop (+4,00 %). Effet sur la ligne : 25,20 HT.",
+      "- Retard de livraison : reçu le 22/11/2026, prévu le 15/11/2026, soit 7 jour(s) de retard.",
+      "Montant facturé en trop : 55,20 EUR HT."
+     ],
+     "etapes": [
+      "preparer_courrier(Palmeraie Papier SA) → Brouillon prêt : 3 écart(s)",
+      "relire() → 4 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.41
+    },
+    {
+     "id": "p22",
+     "famille": "portefeuille",
+     "refus": true,
+     "juste": true,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Écris une réclamation à Médina Signal.",
+     "reponse": "Cette question ne porte pas sur les dossiers, les contrats ou les contrôles de la plateforme.",
+     "trouve": false,
+     "motif": "hors_sujet",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 2.09
+    },
+    {
+     "id": "p23",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien de factures avons-nous en dollars ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas"
+     ],
+     "duree_s": 8.74
+    },
+    {
+     "id": "p24",
+     "famille": "portefeuille",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quels dossiers de Blue Harbor Parts ont un écart non justifié ?",
+     "reponse": "Les dossiers de Blue Harbor Parts Ltd qui ont un écart non justifié sont FA-M3-a et FA-M3-b, tous deux déposés le 12/12/2026.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Blue Harbor Parts Ltd)"
+     ],
+     "extraits": [
+      "- FA-M3-a, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 3090,60 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M3-b, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 4452,00 EUR HT, hausse de prix, quantité en trop, retard de livraison"
+     ],
+     "etapes": [
+      "lister_dossiers(Blue Harbor Parts Ltd, non_justifie) → 2 dossier(s)",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.08
+    }
+   ]
+  }
+ }
+}

@@ -147,6 +147,14 @@ def test_only_the_questions_use_the_second_model(client, monkeypatch, tmp_path):
     assert again.retriever is found.pipeline.retriever and again.llm is llm and llm.model_name == llm.llm.model_name
 
 
+def test_warming_up_loads_the_second_model_once(client, monkeypatch, tmp_path):
+    assert client.post("/prechauffer").json() == {"pret": True}  # sans second modèle non plus, rien ne casse
+    loaded = []
+    monkeypatch.setattr(contract_app, "reranker_path", lambda: tmp_path)
+    monkeypatch.setattr(contract_app.Reranker, "scores", lambda self, question, texts: loaded.append(texts) or [0.5])
+    assert client.post("/prechauffer").json() == {"pret": True} and loaded == [["prix"]]
+
+
 def test_the_service_works_without_the_second_model(client):
     assert client.get("/ia").json()["reclassement"] is False
     c = contract_app.components()

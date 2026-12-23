@@ -99,6 +99,7 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 ### 6. Assistant Trivium — fait ([fonctionnement et mesure](assistant.md))
 - Il répond en français sur les dossiers, les contrats et les règles, avec huit outils et la preuve ouverte à côté.
 - 52 réponses justes sur 61 questions figées, contre 31 pour sa première version. Six réponses restent fausses.
+- Sur 24 autres questions, qui portent sur l'ensemble des dossiers : 20 justes et aucune fausse, contre 13 et 7 avant correction.
 - Un connecteur MCP donne le même accès à un autre programme, sans aucun outil pour décider ([installation](connecteur-mcp.md)).
 
 Le minimum prévu pour le 29 décembre (étapes 1, 2 et 3) est atteint, et les étapes 4 à 6 aussi.

@@ -48,13 +48,17 @@ class Reranker:
     def __init__(self, path: Path) -> None:
         self.path, self._model, self._lock = path, None, threading.Lock()
 
+    def load(self) -> None:
+        """Charge le modèle : à la première question, ou dès le démarrage de la plateforme."""
+        if self._model is None:  # un audit ne le paie jamais
+            from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+            self._model = TextCrossEncoder(MODEL, specific_model_path=str(self.path))
+
     def scores(self, question: str, texts: list[str]) -> list[float]:
         """Une note entre 0 et 1 par texte, dans le même ordre."""
         with self._lock:
-            if self._model is None:  # chargé à la première question : un audit ne le paie jamais
-                from fastembed.rerank.cross_encoder import TextCrossEncoder
-
-                self._model = TextCrossEncoder(MODEL, specific_model_path=str(self.path))
+            self.load()
             # Un texte à la fois : aussi rapide que par lots sur processeur, avec moins de mémoire.
             raw = list(self._model.rerank(question, texts, batch_size=1))
         return [1 / (1 + math.exp(-max(-50.0, min(50.0, float(value))))) for value in raw]

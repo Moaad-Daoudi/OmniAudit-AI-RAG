@@ -5,6 +5,7 @@
   installé (ia/rerank.py). L'audit garde la recherche avec laquelle il a été mesuré ;
 - une question posée dans une autre langue que le contrat est traduite avant la recherche (ia/bilingue.py) ;
 - une citation est rattachée au passage où elle est imprimée (ia/quote_anchor.py) ;
+- /prechauffer charge les modèles de recherche au démarrage ;
 - /position retrouve une citation dans le PDF ;
 - /contracts/{id}/passages donne à l'assistant les passages relus par ce second modèle.
 """
@@ -67,6 +68,16 @@ def ia() -> dict:
         "reclassement": reranker_path() is not None,
         "affine": (reranker_path() or Path()).name == TUNED,
     }
+
+
+@app.post("/prechauffer")
+def warm_up() -> dict:
+    """Charge les modèles de recherche maintenant, pour que la première question n'attende pas."""
+    found = components()
+    found.embedder.embed_query("prix")
+    if isinstance(found.pipeline.retriever, BilingualRetriever):
+        found.pipeline.retriever.inner.reranker.scores("prix", ["prix"])
+    return {"pret": True}
 
 
 @app.post("/position")

@@ -18,7 +18,14 @@ class SameContext(OllamaClient):
         options = {"temperature": temperature, "num_ctx": NUM_CTX}
         if max_tokens is not None:
             options["num_predict"] = max_tokens
-        payload = {"model": self._model_tag, "prompt": prompt, "stream": False, "format": "json", "options": options}
+        payload = {
+            "model": self._model_tag,
+            "prompt": prompt,
+            "stream": False,
+            "keep_alive": "30m",
+            "format": "json",
+            "options": options,
+        }
         response = httpx.post(f"{self._base_url}/api/generate", json=payload, timeout=self._timeout)
         response.raise_for_status()
         return response.json()["response"]

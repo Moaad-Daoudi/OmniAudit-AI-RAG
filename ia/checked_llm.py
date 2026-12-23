@@ -135,6 +135,7 @@ class CheckedOllamaClient(OllamaClient):
         payload = {
             "model": self.model,
             "stream": False,
+            "keep_alive": "30m",
             # Même contexte que l'agent : une autre taille ferait recharger le modèle à chaque dossier.
             "options": {"temperature": self.temperature, "num_predict": 500, "num_ctx": 8192},
             "messages": [

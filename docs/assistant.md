@@ -64,22 +64,41 @@ nombres et mots attendus, mots interdits, bonne source ouverte. Aucun modèle ne
 | Affirmations fausses | 9 | **6** |
 | Refus alors que la réponse existe | 21 | **3** |
 | Refus justes quand rien ne répond | 7 sur 9 | **8 sur 9** |
-| Bonne source ouverte, parmi les réponses données | 26 sur 31 | **43 sur 49** |
-| Temps médian | 3,6 s | **3,0 s** |
+| Bonne source ouverte, parmi les réponses données | 26 sur 31 | **44 sur 49** |
+| Temps médian | 3,6 s | **3,4 s** |
 
-**Stabilité.** Trois passages : 52, 51 et 52 réponses justes ; 6 affirmations fausses à chaque fois. La première version a été mesurée une fois.
+**Stabilité.** Trois passages : 52, 51 et 51 réponses justes ; 6, 7 et 7 affirmations fausses. La première version a été mesurée une fois.
+
+**Mesure refaite.** Les 61 questions ont été reposées à chaque changement important : 52 réponses justes d'abord, 53 avec le modèle de recherche
+affiné ([recherche.md](recherche.md)), 52 après la correction décrite plus bas. Le tableau montre la dernière. Ces écarts sont trop petits
+pour parler de progrès ou de recul.
 
 **Ce que chaque garantie apporte.** On en retire une, une seule fois, sur les mêmes questions.
 
 | Version | Réponses justes | Affirmations fausses | Refus à tort | Temps médian |
 | :--- | ---: | ---: | ---: | ---: |
-| Complète | **52** | **6** | **3** | 3,0 s |
-| Sans ouvrir d'abord les sources | 39 | 13 | 9 | 3,7 s |
-| Sans relecteur | 50 | 7 | 4 | 1,9 s |
-| Sans aucune de ces garanties | 38 | 9 | 14 | 1,9 s |
+| Complète | **52** | **6** | **3** | 3,4 s |
+| Sans ouvrir d'abord les sources | 38 | 14 | 9 | 3,9 s |
+| Sans relecteur | 50 | 8 | 3 | 2,0 s |
+| Sans aucune garantie | 37 | 9 | 15 | 1,9 s |
 
 Ouvrir d'abord les sources est ce qui compte le plus. Le relecteur, lui, change deux réponses : c'est trop peu pour prouver
-qu'il améliore le résultat, et il coûte une seconde. Il reste, car il désigne la phrase que l'écran surligne comme preuve.
+qu'il améliore le résultat, et il ajoute plus d'une seconde. Il reste, car il désigne la phrase que l'écran surligne comme preuve.
+
+### Questions sur l'ensemble des dossiers
+
+En essayant la plateforme, nous avons trouvé des réponses fausses : « à vérifier » confondu avec « en attente de décision », un total partiel
+donné comme le total, deux monnaies additionnées. 24 questions ont été écrites et figées, puis les outils corrigés sur les dossiers de
+démonstration. Les mêmes 24 questions, avant et après :
+
+| 24 questions | Avant | Après (trois passages) |
+| :--- | ---: | ---: |
+| Réponses justes | 13 | **20** |
+| Réponses fausses | 7 | **0** |
+| Refus alors que la réponse existe | 4 | 4 |
+
+La correction est dans le code, pas dans la consigne. Une première version changeait la description des outils : elle faisait passer les
+61 questions de 53 à 47 réponses justes. Elle a été abandonnée. Le jeu a été mesuré après chaque version, sans lire ses erreurs.
 
 **Limites.**
 
