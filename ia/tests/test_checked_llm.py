@@ -119,3 +119,27 @@ def test_the_apps_say_when_the_ai_is_simulated(monkeypatch):
 
     assert audit_app.ia()["mode"] == "simulee"
     assert contract_app.ia()["mode"] == "simulee"
+
+
+def test_every_call_uses_the_same_context(monkeypatch):
+    """Une taille de contexte différente fait recharger le modèle, une dizaine de secondes à chaque fois."""
+    pytest.importorskip("langgraph")
+    import io
+    import json
+
+    from ia import agent, assistant, checked_llm
+
+    sent = []
+    reply = {"message": {"content": "{}"}}
+    record = lambda _url, body, **_: sent.append(body) or reply
+    monkeypatch.setattr(agent, "call_json", record)
+    monkeypatch.setattr(assistant, "call_json", record)
+
+    def urlopen(request, **_):
+        sent.append(json.loads(request.data))
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setattr(checked_llm.urllib.request, "urlopen", urlopen)
+    CheckedOllamaClient(model="m")._chat("s", "u")
+    agent.OllamaChat("http://o", "m").reply([], [])
+    assert len(sent) == 2 and {b["options"]["num_ctx"] for b in sent} == {8192}

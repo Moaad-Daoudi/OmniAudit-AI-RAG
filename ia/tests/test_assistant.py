@@ -13,7 +13,7 @@ from evaluation.assistant_scope import load
 from ia import assistant as module
 from ia import audit_app
 from ia.agent_tools import Clause, ToolError
-from ia.assistant import MAX_TURNS, Assistant, Demande, Echange
+from ia.assistant import MAX_TURNS, Assistant, Demande, Echange, written_call
 from ia.assistant_tools import MOTIFS, Desk, compute, seen_numbers
 from ia.perimeter import Ecart, trop_facture
 from reconciliation_service.app.agents.llm_client import FakeLLMClient
@@ -50,7 +50,10 @@ class Script:
 
     def reply(self, messages, tools):
         self.seen.append(messages)
-        calls = [{"function": {"name": n, "arguments": a}} for n, a in self._next(self.turns)]
+        turn = self._next(self.turns)
+        if isinstance(turn, str):  # le modèle écrit au lieu d'appeler
+            return {"role": "assistant", "content": turn}
+        calls = [{"function": {"name": n, "arguments": a}} for n, a in turn]
         return {"role": "assistant", "content": "", "tool_calls": calls}
 
     def judge(self, system, text):
@@ -87,6 +90,55 @@ def test_reponse_prouvee_par_un_article():
     assert source.extraits == ["Le règlement est effectué à soixante (60) jours fin de mois."]
     assert [s.outil for s in answer.etapes] == ["chercher_clause", "relire"]
     assert "Contrat CTR-R2, article 2.2, page 1" in script.reviewed[0]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ('expliquer_regle {"sujet": "doublon"}', ("expliquer_regle", {"sujet": "doublon"})),
+        ('inventer {"x": 1}', None),
+        ("ne_pas_repondre\n\nJe n'ai rien trouvé.", ("ne_pas_repondre", {"motif": "pas_dans_les_documents"})),
+        ("NePasRépondre [hors_sujet]", ("ne_pas_repondre", {"motif": "hors_sujet"})),
+        ("Le montant est de 5830,00 EUR.", None),  # aucune source lue : une réponse de mémoire ne passe pas
+    ],
+)
+def test_appel_ecrit_dans_le_texte(text, expected):
+    """Vu avec le vrai modèle : l'appel est écrit au lieu d'être fait, et l'assistant tournait en rond."""
+    assert written_call(text, Desk(SCOPE, Search(), PAGES)) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Le montant est de 5830,00 EUR. Sources : S1.",
+        "repondre, Le montant est de 5830,00 EUR. S1",
+        "Le montant est de 5830,00 EUR. Repondre, avec sources : S1.",
+        "Le montant est de 5830,00 EUR.\n\nSources : [S1].",
+        "Le montant est de 5830,00 EUR. Sources : S1 pour le montant.",
+        "Le montant est de 5830,00 EUR.",
+    ],
+)
+def test_reponse_ecrite_dans_le_texte(text):
+    answer, _ = ask(Script(CASE, text))
+    assert answer.trouve and answer.reponse == "Le montant est de 5830,00 EUR."
+    assert [s.outil for s in answer.etapes] == ["lire_dossier", "relire"]
+
+
+def test_renoncer_sans_rien_lire():
+    """Vu avec le vrai modèle : il renonçait d'emblée alors que l'article était dans le contrat ouvert."""
+    answer, search = ask(
+        Script(give_up(), say("Les factures se paient à 60 jours.", "S1")), dossier=None, contrat="CTR-R2"
+    )
+    assert answer.trouve and search.asked == ["CTR-R2"]
+    assert [s.outil for s in answer.etapes] == ["chercher_clause", "relire"]
+
+
+def test_nombre_de_la_question_permis_pour_le_nier():
+    question = "Pourquoi une pénalité de 9 % ?"
+    denied, _ = ask(Script(CASE, say("La pénalité n'est pas de 9 %.", "S1")), question=question)
+    assert denied.trouve
+    stated, _ = ask(Script(CASE, *[say("La pénalité est de 9 %.", "S1")] * 3), question=question)
+    assert not stated.trouve
 
 
 def test_nombre_sans_source_refuse():

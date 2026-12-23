@@ -58,6 +58,7 @@ Méthode :
 4. Termine par repondre, avec les sources qui prouvent ta réponse, ou par ne_pas_repondre.
 
 Règles :
+- Réponds en une à trois phrases, seulement à ce qui est demandé. Ne parle pas des articles qui ne répondent pas.
 - N'écris que ce que les sources disent. Recopie les nombres et les dates tels quels.
 - Si la question suppose quelque chose de faux, dis ce que la source indique vraiment.
 - Un taux de retard de paiement n'est pas une pénalité de retard de livraison.
@@ -67,7 +68,8 @@ Règles :
 REVIEW = """Tu relis la réponse d'un assistant d'audit. Tu n'as que la question, la réponse et des phrases numérotées tirées des sources.
 
 - phrases : les numéros des phrases qui prouvent la réponse. Liste vide si aucune ne la prouve.
-- repond : true si la réponse traite bien ce qui est demandé, et pas un sujet voisin (un retard de paiement n'est pas un retard de livraison ; une garantie n'est pas une assurance).
+- repond : true si la réponse traite bien ce qui est demandé, et pas un sujet voisin (un retard de paiement n'est pas un retard de livraison ; une garantie n'est pas une assurance). \
+true aussi si la question suppose quelque chose de faux et que la réponse le corrige.
 - fidele : false si la réponse affirme quelque chose que ces phrases ne disent pas ou contredisent.
 - probleme : si repond ou fidele est false, ce qui ne va pas, en une phrase courte. Sinon vide.
 
@@ -156,6 +158,57 @@ def asked(name: str, args: dict) -> str:
     return ", ".join(values)[:200]
 
 
+_SOURCES = r"S\d+(?:\s*(?:,|et)\s*S\d+)*"
+_ENDING = re.compile(
+    rf"[\s,;(\[]*(?:(?:r[eé]pondre\s*,?\s*)?(?:avec\s+)?(?:les?\s+)?sources?\s*:?\s*)?{_SOURCES}[\s.)\]]*$",
+    re.IGNORECASE,
+)
+_LIST = re.compile(
+    r"\s*\b(?:r[eé]pondre\s*,?\s*)?(?:avec\s+)?(?:les?\s+)?sources?\s*:\s*[\[(]?S\d+\b.*$", re.IGNORECASE | re.DOTALL
+)
+_COMMAND = re.compile(r"^\W*r(?:[eé]pondre|eponse)\b[\s,:(]*", re.IGNORECASE)
+_NAMED = re.compile(r"\b([a-z]+(?:_[a-z]+)*)\s*\(?\s*(\{.*?\})", re.DOTALL)
+_DENIES = re.compile(r"\b(?:n['’]|ne\b|pas\b|aucune?\b|non\b)", re.IGNORECASE)
+_POLITE = re.compile(
+    r"\s*(?:\br[eé]pondre|(?:Revenez|N['’]hésitez pas|Si vous avez (?:d['’]autres|une autre)|Avez-vous d['’]autres)[^.!?]*[.!?])\s*$"
+)
+_GIVES_UP = re.compile(r"ne_?pas_?r[eé]pondre", re.IGNORECASE)
+
+
+def written_call(text: str, desk: Desk) -> tuple[str, dict] | None:
+    """L'appel qu'un petit modèle écrit au lieu de le faire. Une réponse écrite passe les mêmes contrôles qu'une autre."""
+    body = text.strip()
+    if _GIVES_UP.search(body):
+        return "ne_pas_repondre", {"motif": next((m for m in MOTIFS if m in body), "pas_dans_les_documents")}
+    if named := _NAMED.search(body):
+        try:
+            args = json.loads(named[2])
+        except ValueError:
+            args = None
+        if isinstance(args, dict) and named[1] in {t["function"]["name"] for t in desk.schemas()}:
+            return named[1], args
+    cited = [s for s in dict.fromkeys(re.findall(r"\bS\d+\b", body)) if s in desk.sources]
+    body = _POLITE.sub("", _COMMAND.sub("", _ENDING.sub("", _LIST.sub("", body))).strip()).strip()
+    if not desk.sources or len(body.split()) < 3:
+        return None
+    return "repondre", {"reponse": body, "sources": cited or list(desk.sources)}
+
+
+def first_look(desk: Desk) -> tuple[str, Step] | None:
+    """Le modèle renonce sans rien lire : le code ouvre lui-même ce que la personne a sous les yeux."""
+    if desk.scope.dossier:
+        name, args = "lire_dossier", {}
+    elif desk.scope.contrat:
+        name, args = "chercher_clause", {"sujet": desk.question}
+    else:
+        return None
+    try:
+        text, short = desk.run(name, args)
+    except ToolError:
+        return None
+    return text, Step(outil=name, demande=asked(name, args), resultat=short)
+
+
 def problem(desk: Desk, draft: dict) -> tuple[str, str] | None:
     """Ce que le code refuse dans une réponse : la consigne au modèle et sa version lisible, ou None."""
     text = draft["reponse"]
@@ -176,8 +229,10 @@ def problem(desk: Desk, draft: dict) -> tuple[str, str] | None:
                 "Tu n'as rien approuvé, modifié ni envoyé : tu n'en as pas le pouvoir. Corrige la phrase.",
                 "La réponse annonçait une action qui n'a pas eu lieu",
             )
+    # Reprendre un nombre de la question pour le nier est permis : « le contrat n'autorise pas 5 % ».
+    denied = [s for s in re.split(r"(?<=[.;!?])\s+", text) if _DENIES.search(s)]
     # « deux écarts » en lettres n'est pas une valeur citée : seuls les chiffres comptent ici.
-    unknown = numbers(text) - desk.known(cited)
+    unknown = numbers(text) - desk.known(cited) - (numbers(" ".join(denied)) & numbers(desk.question))
     if unknown:
         # Le nombre est peut-être dans une source lue mais oubliée : le code l'ajoute lui-même.
         for source in desk.sources.values():
@@ -210,6 +265,8 @@ def build_graph(model: AssistantModel, control: bool = True, review: bool = True
     def choose(state: State) -> dict:
         message = model.reply(state["messages"], state["desk"].schemas())
         message = {k: message[k] for k in ("role", "content", "tool_calls") if message.get(k) is not None}
+        if not _calls(message) and (found := written_call(message.get("content") or "", state["desk"])):
+            message = {"content": "", "tool_calls": [{"function": {"name": found[0], "arguments": found[1]}}]}
         return {"messages": [{"role": "assistant", "content": "", **message}], "turns": state["turns"] + 1}
 
     def act(state: State) -> dict:
@@ -228,6 +285,8 @@ def build_graph(model: AssistantModel, control: bool = True, review: bool = True
             took = round((time.perf_counter() - start) * 1000, 1)
             steps.append(Step(outil=name, demande=asked(name, args), resultat=short, refus=refused, duree_ms=took))
         nudge = "Appelle un outil, ou termine avec repondre ou ne_pas_repondre."
+        if not state["desk"].sources:  # souvent une question de suite : « et pour la quantité ? »
+            nudge = f"Tu n'as lu aucune source pour cette question. Appelle un outil avant de répondre à : {state['question']}"
         return {"messages": messages or [{"role": "user", "content": nudge}], "steps": steps}
 
     def refuse(state: State, tool: str, step: str, message: str, short: str) -> dict:
@@ -244,6 +303,10 @@ def build_graph(model: AssistantModel, control: bool = True, review: bool = True
         if name == "ne_pas_repondre":
             motif = args.get("motif") if args.get("motif") in MOTIFS else "pas_dans_les_documents"
             looked = [s for s in state["steps"] if s.outil not in ("controler", "relire")]
+            if control and motif == "pas_dans_les_documents" and not looked and (first := first_look(desk)):
+                text, step = first
+                message = f"Tu renonces sans avoir rien lu. Voici ce qui est ouvert à l'écran :\n{text}"
+                return {"messages": [{"role": "tool", "tool_name": name, "content": message}], "steps": [step]}
             if control and motif == "pas_dans_les_documents" and len(looked) < 2:
                 message = "Cherche encore une fois, avec un autre outil ou d'autres mots, avant de renoncer."
                 return refuse(state, name, "controler", message, "Une seule recherche ne suffit pas pour renoncer")
@@ -317,7 +380,9 @@ def context(scope: Perimetre) -> str:
     if opened := next((d for d in scope.dossiers if d.id == scope.dossier), None):
         lines.append(f"Dossier ouvert : {opened.nom}, {opened.fournisseur}, contrat {opened.contrat or 'aucun'}.")
     elif scope.contrat:
-        lines.append(f"Contrat ouvert : {scope.contrat}.")
+        lines.append(
+            f"Contrat ouvert : {scope.contrat}. Une question sur ses conditions se cherche avec chercher_clause."
+        )
     else:
         lines.append("Aucun dossier ouvert : la question porte sur l'ensemble.")
     return " ".join(lines)
@@ -339,7 +404,8 @@ class Assistant:
         self.search, self.pages, self.budget_s, self.name = search, pages, budget_s, name
 
     def ask(self, demande: Demande) -> Reponse:
-        start, desk = time.perf_counter(), Desk(demande.perimetre, self.search, self.pages)
+        start = time.perf_counter()
+        desk = Desk(demande.perimetre, self.search, self.pages, question=demande.question)
         messages = [{"role": "system", "content": f"{SYSTEM}\n\nContexte : {context(demande.perimetre)}"}]
         # Le fil aide à comprendre « et pour le retard ? ». Il ne prouve rien : les sources sont relues.
         for past in demande.echanges:

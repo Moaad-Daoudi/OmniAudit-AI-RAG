@@ -96,6 +96,16 @@ class DossierVu(BaseModel):
         found = self.piece(kind)
         return found.champs.get(champ) if found else None
 
+    def total(self, kind: str) -> str | None:
+        """Le total HT imprimé, sinon la somme des lignes : une commande n'imprime pas toujours son total."""
+        if printed := self.valeur(kind, "totals.total_excl_tax"):
+            return printed
+        rows = found.lignes if (found := self.piece(kind)) else []
+        try:
+            return f"{sum(Decimal(r['quantity']) * Decimal(r['unit_price']) for r in rows):.2f}" if rows else None
+        except (KeyError, InvalidOperation):
+            return None
+
     @property
     def nom(self) -> str:
         """Le nom qu'une personne emploie : le numéro de facture, sinon le début de l'identifiant."""

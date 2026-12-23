@@ -248,6 +248,7 @@ class Desk:
     scope: Perimetre
     search: PassageSearch
     pages: PageReader
+    question: str = ""
     sources: dict[str, Source] = field(default_factory=dict)
     searches: dict[str, set[str]] = field(default_factory=dict)
     letter: Courrier | None = None
@@ -281,7 +282,7 @@ class Desk:
             ),
             _tool(
                 "chercher_clause",
-                "Cherche dans un contrat les articles qui parlent d'un sujet.",
+                "Cherche dans un contrat les articles qui parlent d'un sujet. Pour un écart ou une pénalité d'un dossier, lire_dossier donne déjà l'article et le calcul.",
                 {
                     "sujet": text("Ce que tu cherches, en quelques mots"),
                     "contrat": text("Référence du contrat ou fournisseur. Vide pour le contrat du dossier ouvert."),
@@ -290,7 +291,7 @@ class Desk:
             ),
             _tool(
                 "relire_piece",
-                "Relit le texte complet d'une pièce, pour y trouver une remarque ou une note.",
+                "Relit le texte complet d'une pièce, seulement pour une remarque ou une note. Les dates et les montants sont dans lire_dossier.",
                 {"dossier": which, "piece": one(NOMS, "La pièce à relire")},
                 ["piece"],
             ),
@@ -380,6 +381,8 @@ class Desk:
         if not name:
             if found := next((d for d in cases if d.id == self.scope.dossier), None):
                 return found
+            if self.scope.contrat:
+                raise ToolError(f"Aucun dossier n'est ouvert, mais le contrat {self.scope.contrat} : chercher_clause.")
             raise ToolError("Aucun dossier n'est ouvert. Donne un numéro de facture, ou utilise lister_dossiers.")
         wanted = plain(name)
         exact = [
@@ -495,6 +498,13 @@ class Desk:
             f"Statut : {d.statut}. Risque : {RISQUES.get(d.risque or '', 'non évalué')}.",
             *(say_piece(p) for p in d.pieces if p.type in NOMS),
         ]
+        sums = [
+            f"{name} {shown(total)} {d.valeur(kind, 'currency') or ''}".strip()
+            for kind, name in (("commande", "commande"), ("facture", "facture"))
+            if (total := d.total(kind))
+        ]
+        if len(sums) == 2:  # côte à côte : le montant facturé était pris pour celui de la commande
+            lines.append(f"Montants HT : {', '.join(sums)}.")
         if missing := [name for kind, name in NOMS.items() if not d.piece(kind)]:
             lines.append(f"Pièces absentes : {', '.join(missing)}.")
         if doubt := [
@@ -527,7 +537,7 @@ class Desk:
         if d.decisions:
             last = d.decisions[-1]
             lines.append(
-                f"Décision du {day(last.date)} : {DECISIONS.get(last.decision, last.decision)}. Motif : {last.motif}"
+                f"Décision du {day(last.date)} : {DECISIONS.get(last.decision, last.decision)}. Motif écrit par la personne : « {last.motif} »"
             )
         else:
             lines.append("Décision : aucune pour l'instant.")

@@ -32,7 +32,7 @@ SETTINGS = {
 # Dire qu'un document ne contient pas l'information est une réponse juste à une question sans réponse.
 SILENT = re.compile(
     r"\b(?:ne|n) (?:\w+ ){0,3}(?:precise|mentionne|contient|prevoit|dit|indique|donne|figure|parle|traite|existe)\w*\b"
-    r"|\baucune? (?:\w+ )?(?:information|mention|article|clause|donnee|dossier)|\bpas (?:de|d) (?:mention|clause|information)"
+    r"|\bpas trouve (?:de|d|aucune?) |\baucune? (?:\w+ )?(?:information|mention|article|clause|donnee|dossier)|\bpas (?:de|d) (?:mention|clause|information|dossier)"
 )
 
 

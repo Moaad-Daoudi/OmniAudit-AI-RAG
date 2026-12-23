@@ -21,6 +21,7 @@ import os
 import re
 import time
 import urllib.error
+from decimal import Decimal
 from typing import Annotated, Any, Protocol, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -35,6 +36,7 @@ from ia.agent_tools import (
     Toolbox,
     ToolError,
     call_json,
+    french,
     printed,
     verdicts,
 )
@@ -218,10 +220,11 @@ def problem(box: Toolbox, conclusion: dict) -> tuple[str, str] | None:
         )
     if box.calculation is None:
         if verdict == allowed[0]:
-            return (
-                f"Rien n'est calculé. Utilise recalculer_ecart avant de conclure « {verdict} ».",
-                "Aucun calcul ne le justifie",
+            message = (
+                f"Rien n'est calculé. Utilise recalculer_ecart avant de conclure « {verdict} ». Si aucun article ne donne "
+                "de chiffre sur ce sujet, cherche avec d'autres mots, puis conclus « aucune_clause »."
             )
+            return message, "Aucun calcul ne le justifie"
         if verdict == "penalite_due":
             message = (
                 "Aucun taux n'est calculé, donc aucune pénalité n'est établie. Calcule-la, ou choisis aucune_clause."
@@ -271,7 +274,12 @@ def build_graph(chat: Chat, control: bool = True):
             steps.append(
                 Step(outil=name, demande=_asked(name, args), resultat=short, refus=refused, duree_ms=round(took, 1))
             )
-        return {"messages": messages or [{"role": "user", "content": "Appelle un outil, ou conclure."}], "steps": steps}
+        progress = any(not s.refus for s in steps)  # une preuve de plus : l'agent garde ses deux essais
+        return {
+            "messages": messages or [{"role": "user", "content": "Appelle un outil, ou conclure."}],
+            "steps": steps,
+            "refusals": 0 if progress else state["refusals"],
+        }
 
     def verify(state: AgentState) -> dict:
         conclusion = dict(next(args for name, args in _calls(state["messages"][-1]) if name == "conclure"))
@@ -331,14 +339,25 @@ def _explanation(box: Toolbox, conclusion: dict) -> str:
     text = str(conclusion.get("explication") or "").strip()
     if conclusion["verdict"] == "a_verifier" and (note := box.mention(conclusion)):
         return f"La pièce porte la mention « {note} ». Une personne doit la confirmer."
+    article = re.sub(r"^\D+", "", str(conclusion.get("article") or "")).rstrip(" .")
     if box.calculation and conclusion["verdict"] in ("justifie", "non_justifie", "penalite_due", "sans_penalite"):
         # Un modèle peut recopier les bons nombres et les comparer à l'envers.
         result = {
             "price_variance": ("le plafond est respecté", "le plafond est dépassé"),
             "late_delivery": ("aucune pénalité n'est due", "une pénalité est due"),
         }.get(box.finding.type, ("la tolérance est respectée", "la tolérance est dépassée"))[box.due]
-        source = f", d'après l'article {conclusion['article']}" if conclusion.get("article") else ""
+        if box.not_received():
+            return f"{box.calculation['formule']}."
+        source = f", d'après l'article {article}" if article else ""
         return f"{box.calculation['formule']}{source} : {result}."
+    if conclusion["verdict"] == "non_justifie" and article:
+        # Prix ferme ou excédent interdit : rien à calculer, l'article refuse l'écart lui-même.
+        deltas = box.finding.deltas
+        if box.finding.type == "price_variance":
+            return f"Hausse de {french(Decimal(deltas['delta_percent']))} %, que l'article {article} n'autorise pas."
+        if missing := box.not_received():
+            return f"{french(missing)} unité(s) facturée(s) mais non reçue(s), que l'article {article} n'autorise pas."
+        return f"{french(Decimal(deltas['delta_quantity']))} unité(s) en trop, que l'article {article} n'autorise pas."
     seen = " ".join(
         [
             *box.texts,

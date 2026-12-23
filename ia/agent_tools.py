@@ -448,8 +448,21 @@ class Toolbox:
                 "observed_qty_delta_percent": f"{seen:.2f}",
                 "contract_qty_tolerance_percent": f"{tolerance:.2f}",
             }
+        if missing := self.not_received():
+            # Une tolérance de livraison couvre un excédent livré, jamais une marchandise absente.
+            formula = (
+                f"{french(missing)} unité(s) facturée(s) mais non reçue(s), qu'aucune tolérance de livraison ne couvre"
+            )
+            return formula, {"tolerance_exceeded": "true", "not_received_quantity": str(missing)}, True
         shown = " %" if percent else " unité(s)"
         return f"{french(seen)}{shown} en trop pour {french(tolerance)}{shown} tolérés", values, over
+
+    def not_received(self) -> Decimal:
+        """Quantité facturée au-delà de ce qui est entré en magasin."""
+        deltas = self.finding.deltas
+        if self.finding.type != "quantity_over_po" or not deltas.get("received_quantity"):
+            return Decimal(0)
+        return max(Decimal(deltas["invoiced_quantity"]) - Decimal(deltas["received_quantity"]), Decimal(0))
 
     def mention(self, conclusion: dict) -> str | None:
         """La remarque recopiée par le modèle, si elle est vraiment écrite sur une pièce relue."""

@@ -174,6 +174,27 @@ def test_jamais_justifie_sans_calcul():
     assert out.state.limitations[0].startswith("Quantité en trop : ")
 
 
+def test_tolerance_ne_couvre_pas_une_marchandise_absente():
+    """Vu en usage réel : 150 facturés, 140 reçus. Sous la tolérance de 10 %, mais rien ne justifie de payer l'absent."""
+    percent = ("recalculer_ecart", {"tolerance": 10, "unite": "unites"})
+    script = Script([SEARCH], [INVOICE, percent], [end("justifie")], [end("non_justifie")])
+    out, _ = audit(script, qte_facturee=100, recu=95)
+    analysis = out.state.reconciliation_result.findings[0].contract_analysis
+    assert analysis.status == "contradicted_by_clause"
+    assert analysis.reasoning_summary.startswith("5 unité(s) facturée(s) mais non reçue(s)")
+
+
+def test_une_preuve_de_plus_rend_les_essais():
+    """Vu en usage réel : trois refus dus à trois raisons différentes faisaient abandonner un cas sans clause."""
+    script = Script(
+        [SEARCH], [end("aucune_clause")], [RECEIPT], [end("sans_penalite")], [end("sans_penalite")],
+        [AGAIN], [end("aucune_clause")],
+    )  # fmt: skip
+    out, agent = audit(script, clauses=CLAUSES, retard=3)
+    assert out.state.reconciliation_result.findings[0].contract_analysis.status == "no_relevant_clause"
+    assert not agent.investigations[0].abstention
+
+
 def test_verdict_contraire_au_calcul_refuse():
     units = ("recalculer_ecart", {"tolerance": 10, "unite": "unites"})
     script = Script([SEARCH], [INVOICE, units], [end("justifie")], [end("non_justifie")])
@@ -186,8 +207,10 @@ def test_article_cite_sans_calcul():
     out, _ = audit(
         Script([SEARCH], [INVOICE], [end("non_justifie", "Prix fermes.", "Article 6")]), prix_facture="11.00"
     )
-    citation = out.state.reconciliation_result.findings[0].contract_analysis.citations[0]
+    analysis = out.state.reconciliation_result.findings[0].contract_analysis
+    citation = analysis.citations[0]
     assert (citation.clause_number, citation.page, citation.quote) == ("6", 2, "Les prix sont fermes.")
+    assert analysis.reasoning_summary == "Hausse de 10 %, que l'article 6 n'autorise pas."
 
 
 def test_aucune_clause_demande_deux_recherches():
