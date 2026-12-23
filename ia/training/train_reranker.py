@@ -4,7 +4,7 @@
     doc_service\\training\\.venv\\Scripts\\python.exe -m ia.training.train_reranker export
 
 LoRA garde les 568 millions de poids du modèle tels quels et apprend de petites matrices à côté
-(environ 1 % du total) : c'est ce qui tient dans une carte de 8 Go. Pour chaque question, le modèle doit donner
+(moins de 1 % du total) : c'est ce qui tient dans une carte de 8 Go. Pour chaque question, le modèle doit donner
 la meilleure note au passage qui répond, face à sept autres du même contrat. La version gardée est choisie
 sur 30 contrats de validation ; les contrats des mesures ne sont jamais ouverts ici (ia/training/pairs.py).
 """
@@ -107,16 +107,19 @@ def train(args: argparse.Namespace) -> None:
         started, losses = time.perf_counter(), []
         for start in range(0, len(rows), GROUPS_PER_STEP):
             part = rows[start : start + GROUPS_PER_STEP]
-            with torch.autocast("cuda", dtype=torch.bfloat16):
-                logits = model(**encode(tokenizer, part).to("cuda")).logits
-            wanted = torch.zeros(len(part), dtype=torch.long, device="cuda")
-            loss = torch.nn.functional.cross_entropy(logits.float().view(len(part), -1), wanted)
-            loss.backward()
+            total_loss = 0.0
+            for row in part:  # une question à la fois en mémoire, un seul pas pour les quatre
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    logits = model(**encode(tokenizer, [row]).to("cuda")).logits
+                right = torch.zeros(1, dtype=torch.long, device="cuda")
+                loss = torch.nn.functional.cross_entropy(logits.float().view(1, -1), right) / len(part)
+                loss.backward()
+                total_loss += loss.item()
             torch.nn.utils.clip_grad_norm_(learned, 1.0)
             optimizer.step()
             schedule.step()
             optimizer.zero_grad(set_to_none=True)
-            losses.append(loss.item())
+            losses.append(total_loss)
             if len(losses) % 100 == 0:
                 print(f"  {len(losses)}/{per_epoch} perte {np.mean(losses[-100:]):.3f}", flush=True)
         scores = ranks(notes(model, tokenizer, checks, "cuda"))
