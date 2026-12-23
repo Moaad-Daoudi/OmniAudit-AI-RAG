@@ -145,6 +145,13 @@ def printed(text: str) -> bool:
 
 
 # La pièce qui peut porter une mention sur cet écart : elle doit être relue avant de conclure.
+SUBJECTS = {
+    "price_variance": ("prix", re.compile(r"prix|tarif|révis|hausse|index|price|increase", re.IGNORECASE)),
+    "quantity_over_po": (
+        "quantité",
+        re.compile(r"quantit|tolér|excéd|surplus|unité|en plus|toleran|excess|over-?deliver", re.IGNORECASE),
+    ),
+}
 KEY_PIECE = {"late_delivery": "reception", "price_variance": "facture", "quantity_over_po": "facture"}
 VERDICTS = {
     "justifie": "supported_by_clause",
@@ -344,6 +351,19 @@ class Toolbox:
             raise ToolError(
                 f"{label} : {french(value)}{unit} n'est écrit dans aucun article trouvé. Cherche la bonne clause."
             )
+        if self.control and (subject := SUBJECTS.get(self.finding.type)):
+            # La valeur existe, mais parle-t-elle de cet écart ? Un plafond d'intérêts n'est pas une hausse de prix.
+            places = [
+                f"{c.text.splitlines()[0]} {s}"
+                for c in self.clauses.values()
+                for s in _sentences(c.text)
+                if written(value, s, percent)
+            ]
+            if places and not any(subject[1].search(place) for place in places):
+                raise ToolError(
+                    f"{label} : la phrase qui contient {french(value)} ne parle pas de {subject[0]}. "
+                    "Cherche un autre article, ou conclus « aucune_clause »."
+                )
         self.used.append((value, percent))
         return value
 

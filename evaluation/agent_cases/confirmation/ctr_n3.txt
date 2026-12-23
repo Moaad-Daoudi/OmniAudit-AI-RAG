@@ -1,0 +1,16 @@
+<<<PAGE 1>>>
+Supply Agreement CTR-N3 - Synthetic document
+SUPPLY AGREEMENT
+Between Northwind Fasteners Ltd (the "Supplier") and Nordia Industrie SARL (the "Buyer"). Synthetic agreement, written for testing only.
+Article 1 - Scope
+The Supplier delivers screws, bolts and washers ordered by the Buyer.
+Article 2 - Prices
+Unit prices are fixed for the term of this Agreement. No increase is payable without a signed amendment.
+Article 3 - Delivery
+3.1 Quantity
+A delivery may exceed the ordered quantity by no more than 5 %. The Buyer pays for the accepted excess.
+3.2 Late delivery
+After a grace period of three (3) days, the Supplier owes 1 % of the order value per day of late delivery, capped at 6 %.
+Article 4 - Liability
+The total liability of the Supplier is limited to 100 % of the order value.
+Page 1 of 1

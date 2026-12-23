@@ -141,6 +141,19 @@ def test_valeur_absente_du_contrat_refusee():
     assert not out.state.contract_penalties
 
 
+def test_un_plafond_d_un_autre_sujet_est_refuse():
+    """Vu avec le vrai modèle : le plafond des intérêts de paiement servait à justifier une hausse de prix."""
+    interest = Clause("3", 1, "3 Paiement\nLe retard de paiement coûte 0,2 % par jour, plafonné à 5 %.", "c3", 0.9)
+    price = ("recalculer_ecart", {"hausse_maximale_pourcent": 5})
+    script = [SEARCH], [price, INVOICE], [end("aucune_clause")]
+    out, agent = audit(Script(*script), clauses=[interest], prix_facture="10.50")
+    assert any(s.refus and "ne parle pas de prix" in s.resultat for s in agent.investigations[0].steps)
+    assert out.state.reconciliation_result.findings[0].contract_analysis.status != "supported_by_clause"
+    allowed = Clause("2", 1, "2 Révision des prix\nElle est limitée à 5 % par an.", "c2", 0.9)
+    out, _ = audit(Script([SEARCH], [price, INVOICE], [end("justifie")]), clauses=[allowed], prix_facture="10.50")
+    assert out.state.reconciliation_result.findings[0].contract_analysis.status == "supported_by_clause"
+
+
 def test_mauvaise_periode_refusee():
     _, agent = audit(
         Script([SEARCH], [("recalculer_ecart", {"taux_pourcent": 2, "periode": "jour"})], [end("a_verifier")]), retard=8

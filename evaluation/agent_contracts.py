@@ -1,6 +1,6 @@
 """Service contrats en mémoire pour la mesure de l'agent : même recherche, contrats d'essai.
 
-    set AGENT_CASES=mesure     (ou reglage)
+    set AGENT_CASES=mesure     (ou reglage, confirmation)
     .venv\\Scripts\\python.exe -m uvicorn evaluation.agent_contracts:app --port 8123
 
 La base de la plateforme n'est ni lue ni modifiée. ``/passages`` sert à la mesure de l'assistant.
