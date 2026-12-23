@@ -155,8 +155,8 @@ def compute(part: str) -> dict:
             "by_topic_pct": {
                 name: real.share(
                     [r for r in answered if (r["topic"] in RESERVED) == held],
-                    lambda r: r[method]["right"][:1] == [True],
-                )  # noqa: B023
+                    lambda r, method=method: r[method]["right"][:1] == [True],
+                )
                 for name, held in (("sujets_appris", False), ("sujets_reserves", True))
             },
             "answers": real.answers(replies),
