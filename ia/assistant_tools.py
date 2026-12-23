@@ -124,6 +124,16 @@ def remarks(text: str) -> tuple[list[str], bool]:
     return kept, len(kept) < len(found)
 
 
+def scalar(value):
+    """Un petit modèle emballe parfois une valeur : {"type": "price_variance"} ou ["FA-1"]. Le code la déballe."""
+    while isinstance(value, dict | list):
+        inside = list(value.values()) if isinstance(value, dict) else value
+        if len(inside) != 1:
+            return None
+        value = inside[0]
+    return value
+
+
 def on_order(d: DossierVu, e: Ecart, rate: str) -> str:
     """Le taux converti en montant, seulement si l'article cité le calcule sur la commande."""
     total = d.total("commande")
@@ -395,7 +405,8 @@ class Desk:
         }
         if name not in tools:
             raise ToolError(f"Outil inconnu : {name}.")
-        return tools[name]({k: v for k, v in args.items() if v not in (None, "", "null", "tous", "toutes")})
+        values = {k: scalar(v) for k, v in args.items()}
+        return tools[name]({k: v for k, v in values.items() if v not in (None, "", "null", "tous", "toutes")})
 
     def _add(self, genre: str, titre: str, texte: str, **links) -> Source:
         for source in self.sources.values():

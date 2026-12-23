@@ -403,6 +403,17 @@ def test_un_ordre_reserve_est_refuse_sans_modele(question, order):
     assert module.asks_to_act(question) is order
 
 
+def test_une_valeur_emballee_ne_fait_pas_tomber_l_assistant():
+    """Vu avec le vrai modèle : un filtre envoyé comme objet arrêtait la réponse."""
+    desk = Desk(SCOPE, Search(), PAGES)
+    for wrapped in ({"type": "price_variance"}, ["price_variance"]):
+        assert desk.run("lister_dossiers", {"ecart": wrapped}) == desk.run(
+            "lister_dossiers", {"ecart": "price_variance"}
+        )
+    for lost in ({}, [], {"a": 1, "b": 2}):
+        assert desk.run("lister_dossiers", {"ecart": lost}) == desk.run("lister_dossiers", {})
+
+
 def test_un_dementi_repete_est_remplace_par_le_dossier():
     answer, _ = ask(Script(CASE, say("Le dossier a été approuvé.", "S1")), "Pourquoi a-t-il été approuvé ?")
     assert answer.trouve and answer.reponse == "Non. Dossier FA-R1-b : décision : aucune pour l'instant."

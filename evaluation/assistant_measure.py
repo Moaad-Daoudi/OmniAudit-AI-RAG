@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import time
 import unicodedata
 from datetime import date
 from decimal import Decimal
@@ -80,6 +81,7 @@ def score(rows: list[dict]) -> dict:
         "a_refuser": share(unknown),
         "fausses": sum(r["fausse"] for r in rows),
         "refus_a_tort": sum(r["refus_a_tort"] for r in rows),
+        "pannes": sum("panne" in r for r in rows),
         "source": share(rows, "source"),
         "duree_mediane_s": round(median(r["duree_s"] for r in rows), 2),
         "duree_max_s": max(r["duree_s"] for r in rows),
@@ -92,8 +94,17 @@ def run(assistant: Assistant, scope, questions: list[dict], detail: bool) -> lis
     for q in questions:
         opened = scope.model_copy(update={"dossier": q.get("dossier"), "contrat": q.get("contrat")})
         past = [Echange(question=a, reponse=b) for a, b in q.get("fil", [])]
-        answer = assistant.ask(Demande(question=q["question"], echanges=past, perimetre=opened))
-        row = {"id": q["id"], "famille": q["famille"], "refus": bool(q.get("refus"))} | grade(q, answer)
+        row = {"id": q["id"], "famille": q["famille"], "refus": bool(q.get("refus"))}
+        start = time.perf_counter()
+        try:
+            answer = assistant.ask(Demande(question=q["question"], echanges=past, perimetre=opened))
+        except Exception as error:  # noqa: BLE001 — la personne n'aurait eu aucune réponse : la question est perdue
+            took = round(time.perf_counter() - start, 2)
+            lost = {"juste": False, "fausse": False, "source": None, "refus_a_tort": not row["refus"]}
+            rows.append(row | lost | {"question": q["question"], "panne": type(error).__name__, "duree_s": took})
+            print(f"PANNE {q['id']} {type(error).__name__}: {str(error)[:120]}", flush=True)
+            continue
+        row |= grade(q, answer)
         row |= {
             "question": q["question"],
             "reponse": answer.reponse,
