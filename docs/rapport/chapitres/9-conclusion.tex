@@ -1,0 +1,60 @@
+\chapter{Méthode, limites et place dans le cours}
+
+\section{Comment nous avons mesuré}
+Un bon chiffre ne vaut que par la façon dont il est obtenu. Quatre règles ont été suivies partout.
+
+\begin{enumerate}
+\item \textbf{Geler avant de mesurer.} Questions et réponses attendues sont écrites et enregistrées avant la première exécution.
+\item \textbf{Séparer réglage et mesure.} Une erreur vue sur le jeu de mesure n’est pas corrigée puis mesurée à nouveau sur ce même jeu. Il faut un jeu neuf.
+\item \textbf{Comparer.} Chaque ajout est mesuré contre la version sans lui. S’il n’apporte rien, il n’entre pas dans la plateforme.
+\item \textbf{Publier les limites.} La page « Qualité de l’IA » affiche chaque mesure avec sa date et ce qu’elle ne prouve pas.
+\end{enumerate}
+
+\section{Les limites}
+\begin{itemize}
+\item Les dossiers d’audit sont fictifs et écrits par la même équipe que l’agent. Ils comparent des méthodes ; ils ne prouvent pas la qualité en entreprise.
+\item Les factures d’apprentissage et de test sont synthétiques et viennent du même générateur.
+\item Les vrais contrats du jeu CUAD sont en anglais. Aucun jeu équivalent n’a été trouvé en français.
+\item Un modèle local de 7 milliards de paramètres reste moins capable qu’un grand modèle en ligne. Nous l’avons choisi pour la confidentialité et la gratuité, et le code compense une partie de ses erreurs.
+\item La plateforme n’a pas été essayée avec un vrai service comptable. C’est l’étape suivante la plus utile.
+\end{itemize}
+
+\section{Le lien avec le cours}
+
+\medskip
+{\tabfont
+\begin{tabularx}{\linewidth}{L{4.0cm}Y}
+\headrow\thead{Thème} & \thead{Dans Trivium AI}\\
+Transformers & LiLT pour lire la page, un second Transformer pour reclasser les clauses\\
+\rowcolor{rowalt}LLM & Qwen2.5 7B en local, comparé à d’autres modèles\\
+Affinage (LoRA) & Modèle de reclassement spécialisé sur les questions de contrat\\
+\rowcolor{rowalt}Prompt Engineering & Consignes comparées dans l’étude de l’agent, sorties au format imposé, défense contre l’injection\\
+Agent AI & Agent d’audit et assistant, écrits avec LangGraph\\
+\rowcolor{rowalt}Agentic AI & Outils, boucles de vérification, relecture, abstention, connecteur MCP\\
+Raisonnement & Enchaînement de recherches et de calculs, un modèle qui raisonne avant d’agir comparé aux autres\\
+\end{tabularx}}
+
+\medskip
+VAE, GAN et réseaux liquides n’ont pas été utilisés, car aucun ne répond à un besoin du contrôle des factures. Un réseau de graphes pourrait repérer des liens suspects entre fournisseurs, mais il lui faudrait un historique réel que nous n’avons pas. Nous avons préféré l’écrire plutôt que d’ajouter une démonstration sans usage.
+
+\section{Conclusion}
+Trivium AI montre qu’un petit modèle local peut aider à contrôler des factures, à condition de ne pas lui demander ce qu’il ne sait pas garantir. Il choisit quoi chercher et comprend les textes. Le code calcule, vérifie et refuse. La personne décide, avec la preuve sous les yeux.
+
+La suite est claire : essayer la plateforme avec des pièces réelles et une équipe comptable, élargir les contrats en français, et mesurer le temps gagné par dossier.
+
+\clearpage
+\intro{Références}
+{\small
+\begin{enumerate}
+\item A. Vaswani et al., \emph{Attention Is All You Need}, NeurIPS, 2017.
+\item Z. Wang et al., \emph{LiLT: A Simple yet Effective Language-Independent Layout Transformer}, ACL, 2022.
+\item P. Lewis et al., \emph{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}, NeurIPS, 2020.
+\item G. Cormack, C. Clarke, S. Büttcher, \emph{Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods}, SIGIR, 2009.
+\item E. Hu et al., \emph{LoRA: Low-Rank Adaptation of Large Language Models}, 2021.
+\item S. Yao et al., \emph{ReAct: Synergizing Reasoning and Acting in Language Models}, 2022.
+\item D. Hendrycks et al., \emph{CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review}, NeurIPS, 2021. Données sous licence CC BY 4.0.
+\item J. Chen et al., \emph{BGE M3-Embedding}, 2024. Modèle \texttt{bge-reranker-v2-m3}, licence Apache-2.0.
+\item Équipe Qwen, \emph{Qwen2.5 Technical Report}, 2024.
+\item \emph{Model Context Protocol}, spécification, \url{https://modelcontextprotocol.io}.
+\item Jeu de factures \texttt{Sowmipriya/french-invoices-synthetic}, Hugging Face, licence CC BY 4.0.
+\end{enumerate}}

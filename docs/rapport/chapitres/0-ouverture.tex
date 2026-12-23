@@ -1,0 +1,19 @@
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=north,inner sep=0pt] at (current page.north) {\includegraphics[width=\paperwidth]{figures/uni.png}};
+% Une rosace, dessinée comme la gravure d'un dossier dans l'interface.
+\begin{scope}[shift={([yshift=-118mm]current page.north)}]
+\foreach \r/\o/\c in {26/30/rulegray,29/24/rulegray,32/18/sky,35/12/sky}{
+  \draw[\c,line width=0.35pt] plot[domain=0:360,samples=361,smooth cycle] ({(\r+7*cos(12*\x+\o))*cos(\x)*0.1},{(\r+7*cos(12*\x+\o))*sin(\x)*0.1});
+  \draw[\c,line width=0.35pt] plot[domain=0:360,samples=361,smooth cycle] ({(\r+7*cos(12*\x-\o))*cos(\x)*0.1},{(\r+7*cos(12*\x-\o))*sin(\x)*0.1});}
+\node[font=\sffamily\bfseries\fontsize{34}{38}\selectfont,text=navy,fill=white,inner xsep=9pt,inner ysep=7pt] at (0,0) {Trivium AI};
+\end{scope}
+\begin{scope}[shift={(current page.north)}]
+\node[font=\sffamily\bfseries\small,text=orange] at (0,-6.4) {Rapport de projet};
+\node[font=\sffamily\bfseries\fontsize{18}{23}\selectfont,text=navy,align=center] at (0,-18.2) {Des agents locaux et vérifiables\\pour contrôler les factures et les contrats};
+\draw[orange,line width=1.4pt] (-1.2,-19.7)--(1.2,-19.7);
+\node[align=center,font=\sffamily\small] at (0,-22.2) {\textbf{\color{navy}Réalisé par}\quad Chaimae Ouhadi \quad Fatima Achbout \quad Moaad Daoudi\\[9pt]\textbf{\color{navy}Module}\quad Technologies avancées de l’IA\\[9pt]\textbf{\color{navy}Enseignant}\quad Pr. Abdelkhalak Bahri};
+\node[align=center,font=\sffamily\small,text=graytext] at (0,-25.4) {Filière Transformation Digitale et Intelligence Artificielle (TDIA 3)\\[5pt]Année universitaire 2026--2027};
+\end{scope}
+\end{tikzpicture}
+\null\clearpage

@@ -8,6 +8,10 @@
 
 **Trivium AI** is a **100% local and sovereign** Accounts Payable (AP) auditing and contract verification platform. It automates three-way matching (**Invoice ↔ Purchase Order ↔ Goods Received Note**) and verifies every financial discrepancy directly against supplier contracts with verbatim, page-level citations — without sending a single byte of sensitive financial data to external cloud AI APIs.
 
+| A case: the red petal is the refused line, with its proof on the right | The assistant: a short answer, and the clause that proves it |
+| :---: | :---: |
+| ![A case in Trivium AI](./docs/images/dossier.png) | ![The Trivium assistant](./docs/images/assistant.png) |
+
 ---
 
 ## Executive Summary & Business Impact

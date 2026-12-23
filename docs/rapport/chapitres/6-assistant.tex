@@ -1,0 +1,64 @@
+\chapter{L’assistant Trivium}
+\begin{keypoints}[Question directrice]
+Comment laisser poser n’importe quelle question, sans laisser passer n’importe quelle réponse ?
+\end{keypoints}
+
+\section{Un agent conversationnel qui doit prouver}
+L’agent d’audit traite un écart à la fois. L’assistant répond à une personne : « Pourquoi ce prix est-il refusé ? », « Combien de dossiers attendent ? », « Le prix de cet article a-t-il augmenté ? ». Les questions portent sur un dossier, un contrat, un fournisseur ou tout le portefeuille.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=9mm and 8mm]
+\node[box,minimum width=2.1cm] (o) {\textbf{Ouvrir}\\ce que la question\\désigne};
+\node[warmbox,right=of o,minimum width=2.1cm] (c) {\textbf{Choisir}\\un outil ou\\répondre};
+\node[box,above=of c,minimum width=2.1cm] (a) {\textbf{Agir}\\huit outils};
+\node[navybox,right=of c,minimum width=2.1cm] (v) {Contrôler\\nombres, décisions};
+\node[warmbox,right=of v,minimum width=2.1cm] (r) {\textbf{Relire}\\quelles phrases\\le prouvent ?};
+\node[okbox,right=of r,minimum width=2.1cm] (f) {Réponse\\et preuves};
+\node[softbox,below=of v,minimum width=3.4cm] (h) {Dire que rien ne le prouve};
+\draw[flow] (o)--(c);\draw[flow,<->] (c)--(a);\draw[flowor] (c)--(v);\draw[flow] (v)--(r);\draw[flow] (r)--(f);
+\draw[dashedflow] (v)--node[lbl,right]{trois refus}(h);\draw[dashedflow] (r.north) to[bend right=38] node[lbl,above]{pas de preuve : recommencer}(c.north east);
+\end{tikzpicture}
+\caption{Le graphe de l’assistant. Le modèle intervient dans les cases beiges ; le code tient les autres.}
+\end{figure}
+
+\section{Quatre garanties}
+\begin{enumerate}
+\item \textbf{Les sources avant la réponse.} Le code ouvre lui-même le dossier, le contrat ou l’article que la question nomme. Un petit modèle hésite souvent sur le premier outil ; un numéro de facture, lui, ne laisse aucun doute.
+\item \textbf{Aucun nombre sans source.} Chaque nombre de la réponse doit exister dans ce que les outils ont rendu, ou venir d’un calcul fait par le code.
+\item \textbf{Un second regard.} Le même modèle relit la réponse sans connaître la conversation. Il doit désigner les phrases qui la prouvent. S’il n’en trouve aucune, la réponse n’est pas donnée.
+\item \textbf{Aucun pouvoir d’agir.} Il n’existe pas d’outil pour approuver, payer ou envoyer. L’assistant prépare un brouillon ; une personne l’envoie.
+\end{enumerate}
+
+\section{Résultats}
+\val{AssistantPlateformeJusteTotal} questions ont été écrites avec leur bonne réponse, puis figées. Elles couvrent les montants, les contrats, les comptages, les calculs, les remarques écrites sur les pièces, les questions qui affirment une chose fausse et celles auxquelles aucun document ne répond. La première version a été mesurée d’abord. Elle a été corrigée sur \emph{d’autres} questions, puis mesurée à nouveau.
+
+\medskip
+{\tabfont
+\begin{tabularx}{\linewidth}{YC{3.4cm}C{3.4cm}}
+\headrow\thead{Mesure} & \thead{Première version} & \thead{Version actuelle}\\
+Réponses justes, refus compris & \val{AvantPlateformeJuste} sur \val{AvantPlateformeJusteTotal} & \textbf{\val{AssistantPlateformeJuste} sur \val{AssistantPlateformeJusteTotal}}\\
+\rowcolor{rowalt}Affirmations fausses & \val{AvantPlateformeFausses} & \textbf{\val{AssistantPlateformeFausses}}\\
+Refus alors que la réponse existe & \val{AvantPlateformeRefusTort} & \textbf{\val{AssistantPlateformeRefusTort}}\\
+\rowcolor{rowalt}Refus justes quand rien ne répond & \val{AvantPlateformeRefus} sur \val{AvantPlateformeRefusTotal} & \textbf{\val{AssistantPlateformeRefus} sur \val{AssistantPlateformeRefusTotal}}\\
+Temps médian & \val{AvantPlateformeDuree}~s & \val{AssistantPlateformeDuree}~s\\
+\end{tabularx}}
+
+\medskip
+\paragraph{La valeur de chaque garantie} Nous en avons retiré une à la fois, sur les mêmes questions.
+
+\medskip
+{\tabfont
+\begin{tabularx}{\linewidth}{YC{2.7cm}C{2.7cm}C{2.7cm}}
+\headrow\thead{Version} & \thead{Réponses justes} & \thead{Fausses} & \thead{Refus à tort}\\
+Complète & \textbf{\val{AssistantPlateformeJuste}} & \textbf{\val{AssistantPlateformeFausses}} & \textbf{\val{AssistantPlateformeRefusTort}}\\
+\rowcolor{rowalt}Sans ouvrir d’abord les sources & \val{AssistantSansLectureAnticipeeJuste} & \val{AssistantSansLectureAnticipeeFausses} & \val{AssistantSansLectureAnticipeeRefusTort}\\
+Sans relecteur & \val{AssistantSansRelecteurJuste} & \val{AssistantSansRelecteurFausses} & \val{AssistantSansRelecteurRefusTort}\\
+\rowcolor{rowalt}Sans aucune de ces garanties & \val{AssistantSansControleJuste} & \val{AssistantSansControleFausses} & \val{AssistantSansControleRefusTort}\\
+\end{tabularx}}
+
+\medskip
+La note vient de règles fixes, pas d’un autre modèle : une bonne réponse dite d’une façon imprévue peut compter comme fausse. Les questions et les dossiers ont été écrits par l’équipe.
+
+\paragraph{Des erreurs vues à l’usage} En essayant la plateforme, nous avons trouvé des réponses fausses sur l’ensemble des dossiers : « à vérifier » confondu avec « en attente de décision », ou un total partiel donné comme le total. Nous avons d’abord figé \val{PorteJusteTotal} nouvelles questions, puis corrigé les outils. Les réponses justes passent de \val{PorteAvantJuste} à \val{PorteJuste}, les fausses de \val{PorteAvantFausses} à \val{PorteFausses}. La correction est dans le code, pas dans la consigne : une consigne modifiée avait dégradé les autres réponses, et nous y avons renoncé.
+
+\paragraph{Ce que nous en retenons} Ouvrir d’abord les sources est la garantie qui compte le plus. Le relecteur change deux réponses seulement : c’est trop peu pour prouver qu’il améliore le résultat. Nous l’avons gardé pour une autre raison : il désigne la phrase que l’écran surligne comme preuve. L’assistant se trompe encore : il aide à chercher, et la preuve affichée permet de le vérifier.

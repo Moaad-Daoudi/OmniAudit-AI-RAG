@@ -1,0 +1,30 @@
+\chapter{Une interface faite pour vérifier}
+\begin{keypoints}[Question directrice]
+Comment montrer en quelques secondes ce qui ne va pas dans un dossier, et le prouver ?
+\end{keypoints}
+
+\section{La gravure, signature d’un dossier}
+Un billet de banque porte un motif gravé que l’on ne copie pas sans le casser. Trivium AI reprend cette idée. Chaque dossier possède une gravure en trois dimensions, calculée à partir de ses contrôles : un pétale par contrôle, déformé par la taille de l’écart et coloré par la réponse du contrat. Un dossier conforme donne un dessin régulier. Une anomalie le rompt, et l’œil la trouve aussitôt.
+
+La gravure ne porte jamais seule une information : la table d’audit, à côté, dit la même chose avec des mots et des chiffres.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{../images/dossier.png}
+\caption{Un dossier. Le pétale rouge correspond à la ligne refusée ; à droite, la valeur imprimée sur chaque pièce et le calcul.}
+\end{figure}
+
+\section{De l’écart à la preuve, sans quitter l’écran}
+La table d’audit donne une ligne par contrôle : la valeur de chaque pièce, l’écart et la réponse du contrat. Un clic montre l’endroit exact où la valeur est imprimée, le calcul et l’article cité. L’approbateur voit aussi ce qui a été décidé pour des dossiers semblables.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{../images/assistant.png}
+\caption{L’assistant. La réponse est courte ; la preuve s’ouvre à sa place sur la page.}
+\end{figure}
+
+\section{Montrer le travail de l’agent}
+L’écran « Parcours du dossier » reprend chaque étape avec sa durée réelle : les pièces lues, la comparaison, les outils choisis par l’agent et les refus du code. Rien n’y est simulé.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{../images/parcours.png}
+\caption{Le parcours de l’agent. Il cherche, calcule, relit la facture ; sa première conclusion est refusée par le code.}
+\end{figure}
