@@ -22,12 +22,12 @@ logger = logging.getLogger(__name__)
 FRENCH = (
     " Write the summary in French, in at most six sentences, without headings or lists. "
     "Copy every number exactly as it is written in the data; never compute, convert or round one. "
-    "Say 'écart', not 'discrepancy'. Do not repeat the dossier identifier. "
+    "Say 'écart', not 'discrepancy', and 'facture', not 'invoice'. Do not repeat the dossier identifier. "
     "A late delivery concerns the whole order: never name an article for it."
 )
 RETRY = (
-    "\nYour previous summary contained numbers that are not in the data, or an article attached to the "
-    "wrong finding. Use only numbers from the data and keep each article with its own finding."
+    "\nYour previous summary contained numbers that are not in the data, or an article or amount attached to the "
+    "wrong finding. Use only numbers from the data and keep each article and amount with its own finding."
 )
 
 _THOUSANDS_SPACE = re.compile(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))")
@@ -42,6 +42,27 @@ def numbers(text: str) -> set[Decimal]:
     return {Decimal(n.replace(",", ".")).normalize() for n in _NUMBER.findall(text)}
 
 
+_PERCENT = re.compile(r"(\d+)(?:\.(\d+))?[ \u00a0\u202f]*%")
+_AMOUNT = re.compile(
+    r"(?<![\w.,/-])(?<!clause )(?<!clauses )(?<!article )(?<!articles )(\d+)\.(\d{2})(?![\w/-]|[.,]\d)", re.IGNORECASE
+)
+_CLAUSE = re.compile(r"\b((?:clause|article)s?\s+\d+),(?=\d)", re.IGNORECASE)
+
+
+def tidy(text: str) -> str:
+    """Écriture française des taux (5,04 %), et numéros d'article laissés comme dans le contrat (4.2)."""
+    text = re.sub(r"\b(\d{4})-(\d{2})-(\d{2})\b", r"\3/\2/\1", text)
+    text = _PERCENT.sub(lambda m: f"{m[1]}{',' + m[2] if m[2] else ''} %", text)
+    text = _AMOUNT.sub(r"\1,\2", _CLAUSE.sub(r"\1.", text))
+    for wrong, right in (
+        (r"\b([Cc])e (?=écart)", r"\1et "),
+        (r"\b([cdl]es|deux|trois|quatre|cinq|six|sept|huit|neuf|dix) écart\b", r"\1 écarts"),
+        (r"\bl['’](?=quantité)", "la "),
+    ):
+        text = re.sub(wrong, right, text, flags=re.IGNORECASE)
+    return text
+
+
 def _findings(prompt: str) -> list[str]:
     """The explanations written by the rules, one per finding line of the A4 prompt."""
     lines = [line[2:].split(" | deltas=")[0] for line in prompt.splitlines() if line.startswith("- ")]
@@ -54,13 +75,43 @@ def unsupported_numbers(summary: str, prompt: str) -> set[Decimal]:
     return numbers(summary) - numbers(prompt) - {c.normalize() for c in counts}
 
 
+_DOUBLE_LINE = re.compile(r"^- (D-\d+) \[duplicate_invoice \|.*?'invoice_number': '([^']*)'.*$", re.MULTILINE)
+_DOUBLE = re.compile(r"doubl|dupli|déjà (?:été )?reçu", re.IGNORECASE)
+
+
+def name_duplicates(prompt: str) -> str:
+    """Un doublon dit en français, sans les identifiants internes que le modèle recopiait."""
+    return _DOUBLE_LINE.sub(
+        r"- \1 [duplicate_invoice | critical] La facture n° \2 a déjà été reçue dans un autre dossier : "
+        r"c'est une facture en double, sans montant associé.",
+        prompt,
+    )
+
+
+def misplaced_amounts(summary: str, prompt: str) -> set[Decimal]:
+    """Nombres d'un autre écart glissés dans la phrase qui annonce une facture en double."""
+    lines = [line for line in prompt.splitlines() if line.startswith("- ")]
+    double = [line for line in lines if "[duplicate_invoice |" in line]
+    wrong: set[Decimal] = set()
+    for sentence in re.split(r"(?<=[.;!?])\s+", summary) if double else []:
+        if _DOUBLE.search(sentence):
+            named = _ARTICLE.findall(sentence)
+            allowed = double + [line for line in lines if any(a in line for a in named)]
+            wrong |= (
+                numbers(sentence) - numbers(" ".join(allowed)) - {Decimal(n).normalize() for n in range(len(lines) + 1)}
+            )
+    return wrong
+
+
 _ARTICLE = re.compile(r"\b[A-Z]{2,}(?:-[A-Z0-9]+)+\b")
 _FINDING_ID = re.compile(r"\bD-\d+\b")
 
 
 def misplaced_articles(summary: str, prompt: str) -> set[str]:
     """Articles named in a sentence about a finding whose data does not mention them."""
-    data = {m.group(): line for line in prompt.splitlines() if line.startswith("- ") and (m := _FINDING_ID.search(line))}
+    data = {
+        m.group(): line for line in prompt.splitlines() if line.startswith("- ") and (m := _FINDING_ID.search(line))
+    }
     known = {a for line in data.values() for a in _ARTICLE.findall(line)}
     wrong: set[str] = set()
     for sentence in re.split(r"(?<=[.;!?])\s+", summary):
@@ -102,15 +153,16 @@ class CheckedOllamaClient(OllamaClient):
             return json.loads(response.read().decode("utf-8"))["message"]["content"].strip()
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
+        user_prompt = name_duplicates(user_prompt)
         try:
             for extra in ("", RETRY):
                 summary = self._chat(system_prompt + FRENCH, user_prompt + extra)
                 invented = unsupported_numbers(summary, user_prompt)
-                misplaced = misplaced_articles(summary, user_prompt)
+                misplaced = misplaced_articles(summary, user_prompt) | misplaced_amounts(summary, user_prompt)
                 if summary and not invented and not misplaced:
-                    return summary
+                    return tidy(summary)
                 logger.warning(
-                    "summary rejected: %d unsupported number(s), %d misplaced article(s)", len(invented), len(misplaced)
+                    "summary rejected: %d unsupported number(s), %d misplaced value(s)", len(invented), len(misplaced)
                 )
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as exc:
             logger.warning("summary model unavailable: %s", type(exc).__name__)

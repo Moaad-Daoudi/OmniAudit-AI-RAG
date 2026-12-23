@@ -5,7 +5,7 @@ import { choices, pieces, type Account, type Detail, type HttpApi, type Kind, ty
 import type { AuditReport, ExtractionResult, GoodsReceivedNote, Invoice, PurchaseOrder } from './api/schemas'
 import { names } from './fields'
 import {
-  contractCheck, disputed, exactFormula, explain, findingChip, labels, letter, overcharged, penalty, reserve, shown, summary, verdicts,
+  contractCheck, disputed, exactFormula, explain, findingChip, labels, letter, overcharged, penalty, reserve, sentence, shown, summary, verdicts,
 } from './findings'
 import { date, risks } from './model'
 import { amount, missing, Remote, useAction } from './remote'
@@ -377,7 +377,8 @@ function ProofWorkbench({
           <h2>Ce que dit le contrat</h2>
           <p><b>{finding.contract_analysis ? verdicts[finding.contract_analysis.status] ?? finding.contract_analysis.status : 'Contrat non consulté pour cet écart'}</b></p>
           {contractCheck(report.contract_penalties?.[finding.discrepancy_id]) && <p>{contractCheck(report.contract_penalties[finding.discrepancy_id])}</p>}
-          {main ? clause(main) : <p>Aucune clause applicable retrouvée pour cet écart.</p>}
+          {report.investigations && finding.contract_analysis?.status === 'ambiguous' && <p>{sentence(finding.contract_analysis.reasoning_summary)}</p>}
+          {main ? clause(main) : <p>{finding.contract_analysis ? 'Aucune clause applicable retrouvée pour cet écart.' : 'Cet écart se constate sans le contrat.'}</p>}
           {!!others.length && <details><summary>{plural(others.length, 'autre clause retrouvée', 'autres clauses retrouvées')}</summary>{others.map(clause)}</details>}
         </section>
       </div>

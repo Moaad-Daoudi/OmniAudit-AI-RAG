@@ -3,7 +3,15 @@ from decimal import Decimal
 
 import pytest
 
-from ia.checked_llm import CheckedOllamaClient, misplaced_articles, numbers, unsupported_numbers
+from ia.checked_llm import (
+    CheckedOllamaClient,
+    misplaced_amounts,
+    misplaced_articles,
+    name_duplicates,
+    numbers,
+    tidy,
+    unsupported_numbers,
+)
 
 PROMPT = (
     "Dossier: DOS-7\n<UNTRUSTED_DATA>\n"
@@ -48,6 +56,26 @@ def test_a_correct_summary_is_returned_as_is(monkeypatch):
     assert llm.generate("s", PROMPT) == GOOD
 
 
+@pytest.mark.parametrize(
+    ("raw", "clean"),
+    [
+        ("Hausse de 5.04% pour 3% admis.", "Hausse de 5,04 % pour 3 % admis."),
+        ("Selon la clause 4,2 (page 2), ce écart est admis.", "Selon la clause 4.2 (page 2), cet écart est admis."),
+        ("L'article 4.2 fixe 12,50 et 5,04 %.", "L'article 4.2 fixe 12,50 et 5,04 %."),
+        ("Les articles 4, 5 et 6.", "Les articles 4, 5 et 6."),
+        ("Impact de 120.00 le 2026-11-28.", "Impact de 120,00 le 28/11/2026."),
+        ("La facture FA-2026-0342, article 4.10.", "La facture FA-2026-0342, article 4.10."),
+        (
+            "Le dossier contient quatre écart majeurs. Ce écart compte.",
+            "Le dossier contient quatre écarts majeurs. Cet écart compte.",
+        ),
+        ("Tous ces écart dépassent l'quantité admise.", "Tous ces écarts dépassent la quantité admise."),
+    ],
+)
+def test_numbers_and_clauses_are_written_in_french(raw, clean):
+    assert tidy(raw) == clean
+
+
 def test_an_invented_amount_is_asked_again_then_dropped(monkeypatch):
     llm, _ = client(monkeypatch, BAD, GOOD)
     assert llm.generate("s", PROMPT) == GOOD
@@ -65,6 +93,19 @@ def test_an_article_stays_with_its_own_finding():
     assert misplaced_articles("D-002 concerne JOINT-T40. D-003 est un retard de 5 jours.", prompt) == set()
     assert misplaced_articles("D-002 et D-003 touchent JOINT-T40.", prompt) == set()
     assert misplaced_articles("D-003 est un retard de 5 jours pour JOINT-T40.", prompt) == {"JOINT-T40"}
+
+
+def test_a_duplicate_invoice_carries_no_other_amount():
+    raw = (
+        "- D-001 [duplicate_invoice | critical] Exact duplicate invoice FA-7 (uuid-1) collides with uuid-2. | "
+        "deltas={'invoice_number': 'FA-7', 'document_id': 'uuid-1', 'colliding_document_id': 'uuid-2'} | contract=none\n"
+        "- D-002 [price_variance | high] Line ROUL-62: impact 120.00."
+    )
+    prompt = name_duplicates(raw)
+    assert "uuid" not in prompt and "La facture n° FA-7 a déjà été reçue" in prompt and "D-002" in prompt
+    assert misplaced_amounts("La facture FA-7 est en double, avec un écart de 120,00.", prompt) == {Decimal("1.2E+2")}
+    assert misplaced_amounts("La facture FA-7 est en double. ROUL-62 a un impact de 120,00.", prompt) == set()
+    assert misplaced_amounts("La facture FA-7 est en double et ROUL-62 pèse 120,00.", prompt) == set()
 
 
 def test_the_audit_survives_a_stopped_model(monkeypatch):

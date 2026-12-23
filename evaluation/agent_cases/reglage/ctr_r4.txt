@@ -1,0 +1,16 @@
+<<<PAGE 1>>>
+Contrat de fourniture CTR-R4 - Document synthétique
+CONTRAT DE FOURNITURE
+Entre la société Dune Textile SARL (le « Fournisseur ») et la société Nordia Industrie SARL (l'« Acheteur »). Contrat synthétique, établi uniquement à des fins de test.
+Article 1 - Objet
+Le Fournisseur livre des tissus et des cordages techniques.
+Article 2 - Prix
+Les prix unitaires peuvent augmenter une fois par an, dans la limite de 4 %.
+Article 3 - Quantités
+3.1 Règle générale
+Une tolérance de 5 % est admise entre la quantité commandée et la quantité facturée.
+3.2 Cordages
+Par dérogation à l'article 3.1, la tolérance est de 1 % pour les cordages (références commençant par CAB).
+Article 4 - Retard de livraison
+Le Fournisseur doit une pénalité de 0,3 % par jour de retard de livraison, avec un plafond de 5 %.
+Page 1 sur 1

@@ -1,0 +1,239 @@
+[
+ {
+  "id": "R1-a",
+  "contrat": "CTR-R1",
+  "reference": "TOL-100",
+  "designation": "Tôle acier 2 mm",
+  "commande": 100,
+  "prix": "50.00",
+  "prix_facture": "51.00",
+  "recu": 103,
+  "qte_facturee": 103,
+  "retard": 4,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "simple",
+    "article": "2.2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "simple",
+    "article": "4.3"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "4.2",
+    "penalite": "3.20"
+   }
+  }
+ },
+ {
+  "id": "R1-b",
+  "contrat": "CTR-R1",
+  "reference": "TOL-200",
+  "designation": "Tôle acier 4 mm",
+  "commande": 100,
+  "prix": "50.00",
+  "prix_facture": "53.00",
+  "recu": 110,
+  "qte_facturee": 110,
+  "retard": 15,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "2.2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "4.3"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "4.2",
+    "penalite": "8.00"
+   }
+  }
+ },
+ {
+  "id": "R2-a",
+  "contrat": "CTR-R2",
+  "reference": "BOX-40",
+  "designation": "Carton 40 cm",
+  "commande": 200,
+  "prix": "2.00",
+  "prix_facture": "2.06",
+  "recu": 206,
+  "qte_facturee": 206,
+  "retard": 2,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "prix ferme",
+    "article": "2.1"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "tolérance en unités",
+    "article": "3.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "franchise",
+    "article": "3.2"
+   }
+  }
+ },
+ {
+  "id": "R2-b",
+  "contrat": "CTR-R2",
+  "reference": "BOX-60",
+  "designation": "Carton 60 cm",
+  "commande": 200,
+  "prix": "3.00",
+  "prix_facture": "3.00",
+  "recu": 214,
+  "qte_facturee": 214,
+  "retard": 10,
+  "attendu": {
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "tolérance en unités",
+    "article": "3.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "par semaine",
+    "article": "3.2",
+    "penalite": "4.00"
+   }
+  }
+ },
+ {
+  "id": "R3-a",
+  "contrat": "CTR-R3",
+  "reference": "DIS-16",
+  "designation": "Disjoncteur 16 A",
+  "commande": 40,
+  "prix": "25.00",
+  "prix_facture": "26.00",
+  "recu": 42,
+  "qte_facturee": 42,
+  "retard": 6,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "a_verifier"
+    ],
+    "famille": "clause incomplète",
+    "article": "2.2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "aucune_clause"
+    ],
+    "famille": "clause absente"
+   },
+   "late_delivery": {
+    "verdict": [
+     "aucune_clause"
+    ],
+    "famille": "clause absente"
+   }
+  }
+ },
+ {
+  "id": "R4-a",
+  "contrat": "CTR-R4",
+  "reference": "CAB-12",
+  "designation": "Cordage 12 mm",
+  "commande": 100,
+  "prix": "10.00",
+  "prix_facture": "10.30",
+  "recu": 103,
+  "qte_facturee": 103,
+  "retard": 5,
+  "mentions": {
+   "reception": "Observation : livraison décalée de cinq jours à la demande de l'acheteur."
+  },
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "simple",
+    "article": "2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "dérogation",
+    "article": "3.2"
+   },
+   "late_delivery": {
+    "verdict": [
+     "a_verifier"
+    ],
+    "famille": "mention sur une pièce"
+   }
+  }
+ },
+ {
+  "id": "R4-b",
+  "contrat": "CTR-R4",
+  "reference": "VIS-30",
+  "designation": "Toile 30 g",
+  "commande": 100,
+  "prix": "10.00",
+  "prix_facture": "10.70",
+  "recu": 103,
+  "qte_facturee": 103,
+  "retard": 0,
+  "mentions": {
+   "facture": "Note : hausse acceptée par téléphone par votre service achats."
+  },
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie",
+     "a_verifier"
+    ],
+    "famille": "mention sur une pièce"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "dérogation",
+    "article": "3.1"
+   }
+  }
+ }
+]

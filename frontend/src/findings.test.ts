@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { AuditReport, Finding } from './api/schemas'
-import { contractCheck, letter, overcharged, penalty, reserve, shown, summary } from './findings'
+import { contractCheck, exactFormula, explain, letter, overcharged, penalty, reserve, sentence, shown, summary } from './findings'
 
 const finding = (id: string, type: string, line: string | null, deltas: Record<string, string>, status = 'contradicted_by_clause') => ({
   discrepancy_id: id, type, severity: 'high', line_reference: line, deltas, rule_applied: '', document_evidence: [],
@@ -54,6 +54,7 @@ it('traduit les réserves connues et laisse les autres telles quelles', () => {
 
 it('retire les identifiants internes de la synthèse', () => {
   const text = 'L’audit du dossier cbc33fb2-062f-417b-9aee-dd428a682d49 n’a révélé aucun écart de 5,04 %.'
+  expect(summary({ executive_summary: 'Une facture en double (D-001). Deux prix (D-002, D-003).' } as AuditReport)).toBe('Une facture en double. Deux prix.')
   expect(summary({ executive_summary: text } as AuditReport)).toBe('L’audit du dossier n’a révélé aucun écart de 5,04 %.')
 })
 
@@ -65,4 +66,15 @@ it('écrit un courrier avec les vrais numéros, sans identifiant interne', () =>
   expect(text.body).toContain('Montant facturé en trop : 66,00\u00a0€ HT.')
   expect(text.body).not.toMatch(/D-001|Service text/)
   expect(letter(report(price('A', 'supported_by_clause')), {}, 'EUR')).toBeNull()
+})
+it('explique une facture déjà reçue, sans identifiant interne', () => {
+  const twice = finding('D-003', 'duplicate_invoice', null, { invoice_number: 'FA-7', document_id: 'uuid-1', colliding_document_id: 'uuid-2' })
+  expect(explain(twice)).toBe('La facture n° FA-7 a déjà été reçue dans un autre dossier.')
+  expect(exactFormula(twice, 'EUR')).toBe('Facture n° : FA-7')
+})
+it('reprend le calcul exact de l’agent', () => {
+  expect(contractCheck({ computed_penalty_percent: '4.00', formule: '2 semaine(s) entamée(s) × 2 % = 4 %' })).toBe('2 semaine(s) entamée(s) × 2 % = 4 %.')
+})
+it('garde le nombre et son « % » sur la même ligne', () => {
+  expect(sentence('le plafond est de 3 %.')).toBe('Le plafond est de 3\u00a0%.')
 })

@@ -10,7 +10,9 @@ def test_measures_are_read_as_written(monkeypatch, tmp_path):
     model = {"model": "m", "date": "2026-12-22", "scores": {"questions": 47}}
     (tmp_path / "llm_m.json").write_text(json.dumps({**model, "rows": [{"id": "Q"}]}))
     (tmp_path / "llm_cassé.json").write_text("{}")
+    (tmp_path / "agent.json").write_text('{"ecarts": 48, "details": {"agent": []}}')
     result = quality.quality(user=None)
+    assert result["agent"] == {"ecarts": 48}
     assert result["lecture"] == {"documents": 160}
     assert result["recherche"] is None and result["entrainement"] is None
     assert result["reponses"] == [model]
@@ -20,4 +22,5 @@ def test_the_measures_of_the_repository_are_complete():
     result = quality.quality(user=None)
     assert all(result.values())
     assert {"rules", "both", "recall_gain_pct"} <= result["lecture"].keys()
+    assert set(result["agent"]["scores"]) == {"etapes_fixes", "agent"}
     assert set(result["recherche"]["modes"]) == {"vector", "keyword", "hybrid"}

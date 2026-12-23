@@ -73,6 +73,7 @@ export function HealthView({ api }: { api: HttpApi }) {
             <div><dt>Temps de réponse</dt><dd>{s.delai_ms} ms</dd></div>
             {s.lecture && <div><dt>Lecture des factures</dt><dd>{readers[s.lecture]}</dd></div>}
             {s.ia.modele && <div><dt>Modèle de langage</dt><dd>{s.ia.modele}</dd></div>}
+            {s.ia.agent != null && s.ia.mode === 'reelle' && <div><dt>Lecture du contrat</dt><dd>{s.ia.agent ? 'Agent qui choisit ses outils' : 'Étapes fixes'}</dd></div>}
             {s.ia.embeddings && <div><dt>Modèle de recherche</dt><dd>{s.ia.embeddings.split('/').pop()}</dd></div>}
           </dl>}
         </section>

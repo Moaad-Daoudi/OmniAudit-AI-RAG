@@ -5,7 +5,7 @@ import { missing } from './remote'
 
 const day = (iso?: string) => iso ? date(iso) : missing
 
-export const amounts = new Set(['invoiced_unit_price', 'ordered_unit_price', 'delta_unit_price', 'line_amount_impact'])
+export const amounts = new Set(['invoiced_unit_price', 'ordered_unit_price', 'delta_unit_price', 'line_amount_impact', 'total_incl_tax'])
 export const labels: Record<string, string> = {
   price_variance: 'Prix',
   quantity_over_po: 'Quantité',
@@ -26,6 +26,10 @@ export const labels: Record<string, string> = {
   expected_delivery_date: 'Date prévue',
   actual_delivery_date: 'Livraison',
   delay_days: 'Retard (jours)',
+  invoice_number: 'Facture n°',
+  total_incl_tax: 'Montant TTC',
+  invoice_date: 'Date de facture',
+  po_reference: 'Commande',
 }
 
 export const verdicts: Record<string, string> = {
@@ -46,6 +50,10 @@ export function explain(f: Finding): string {
     return `Référence ${f.line_reference ?? missing} : ${n(d.invoiced_quantity)} unités facturées pour ${n(d.admissible_quantity)} admissibles, soit ${n(d.delta_quantity)} de trop.`
   if (f.type === 'late_delivery' && d.delay_days && d.expected_delivery_date && d.actual_delivery_date)
     return `Livraison reçue le ${day(d.actual_delivery_date)}, prévue le ${day(d.expected_delivery_date)} : ${d.delay_days} jour(s) de retard.`
+  if (f.type === 'duplicate_invoice' && d.invoice_number)
+    return f.rule_applied === 'duplicates.near_duplicate_signature'
+      ? 'Une autre facture de ce fournisseur a le même montant, la même date et la même commande.'
+      : `La facture n° ${d.invoice_number} a déjà été reçue dans un autre dossier.`
   return f.explanation ?? missing
 }
 
@@ -82,6 +90,9 @@ export function exactFormula(f: Finding, devise: string | null): string {
   if (f.type === 'late_delivery' && d.delay_days) {
     return `Retard constaté : +${d.delay_days} jour(s)\nPrévue : ${day(d.expected_delivery_date)} · Reçue : ${day(d.actual_delivery_date)}`
   }
+  if (f.type === 'duplicate_invoice' && d.invoice_number)
+    return ['invoice_number', 'total_incl_tax', 'invoice_date', 'po_reference'].filter(k => d[k])
+      .map(k => `${labels[k]} : ${shown(k, d[k], devise)}`).join('\n')
   return Object.entries(d)
     .map(([k, v]) => `${labels[k] ?? k} : ${shown(k, v, devise)}`)
     .join('\n')
@@ -117,6 +128,7 @@ export function contractCheck(values?: Record<string, string>): string | null {
     return `Le contrat plafonne la hausse à ${n(values.contract_cap_percent)} % ; elle est de ${n(values.observed_delta_percent)} %.`
   if (values.contract_qty_tolerance_percent)
     return `Le contrat tolère ${n(values.contract_qty_tolerance_percent)} % d’écart ; il est de ${n(values.observed_qty_delta_percent)} %.`
+  if (values.formule) return values.formule[0].toUpperCase() + values.formule.slice(1) + '.'
   if (values.computed_penalty_percent) {
     const capped = values.cap_percent && Number(values.delay_days) * Number(values.rate_percent_per_day) > Number(values.cap_percent)
     return `${values.delay_days} jour(s) à ${n(values.rate_percent_per_day)} % par jour : ${n(values.computed_penalty_percent)} % de pénalité` +
@@ -126,8 +138,10 @@ export function contractCheck(values?: Record<string, string>): string | null {
 }
 
 /** La synthèse sans les identifiants internes que le modèle recopie parfois. */
+/** Majuscule au début, et « % » jamais seul en début de ligne. */
+export const sentence = (text: string) => (text.charAt(0).toUpperCase() + text.slice(1)).replace(/ %/g, '\u00a0%')
 export const summary = (report: AuditReport) =>
-  report.executive_summary.replace(/\s*\b[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi, '')
+  report.executive_summary.replace(/\s*\b[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi, '').replace(/ \((D-\d+(, )?)+\)/g, '')
 
 const lost: Record<string, string> = { missing: 'non trouvé', uncertain: 'à vérifier', invalid: 'illisible' }
 

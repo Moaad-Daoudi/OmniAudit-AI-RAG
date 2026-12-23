@@ -2,15 +2,19 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { choices, pieces, type HttpApi, type Kind, type Piece } from './api/http'
-import type { AgentTraceEntry, ExtractionResult } from './api/schemas'
+import type { AgentTraceEntry, ExtractionResult, Investigation } from './api/schemas'
 import { readFields, states, type ReadField } from './fields'
-import { contractCheck, exactFormula, explain, findingChip, summary, verdicts } from './findings'
+import { contractCheck, exactFormula, explain, findingChip, sentence, summary, verdicts } from './findings'
 import { missing, Remote, timestamp } from './remote'
 import Reading from './Reading'
 
 const seconds = (ms?: number | null) => ms == null ? null : ms < 1000 ? '< 1 s' : (ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' s'
 const decimal = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const readable: Kind[] = ['purchase_order', 'goods_received_note', 'invoice']
+
+const tools: Record<string, string> = {
+  chercher_clause: 'Cherche', relire_piece: 'Relit', recalculer_ecart: 'Calcule', comparer_anciennes_factures: 'Compare', verifier: 'Se contrôle',
+}
 
 /** Tout ce que la plateforme a fait sur un dossier, dans l’ordre, avec le résultat réel de chaque étape. */
 export default function Parcours({ api }: { api: HttpApi }) {
@@ -30,6 +34,7 @@ export default function Parcours({ api }: { api: HttpApi }) {
       const reader = progress.lecture?.map(l => l.duree_ms).filter(ms => ms != null) ?? []
       const model = String(report?.metadata?.tolerance_config?.model_info ?? '')
       const real = model.startsWith('ollama:')
+      const paths = new Map(report?.investigations?.map(i => [i.discrepancy_id, i]))
       const checked = report?.findings.filter(f => f.contract_analysis) ?? []
       const decision = history.decisions.filter(d => d.report_version === item.version).at(-1)
       return <>
@@ -49,11 +54,13 @@ export default function Parcours({ api }: { api: HttpApi }) {
                 <b>{findingChip(f)}</b><p>{explain(f)}</p><code>{exactFormula(f, item.devise)}</code></li>)}</ul>}
           </Stage>
 
-          <Stage title="Chercher la clause dans le contrat" how="Recherche par le sens et par les mots (RAG), puis lecture par le modèle de langage"
+          <Stage title="Chercher la clause dans le contrat" how={paths.size ? 'Un agent choisit ses outils ; le code calcule et refuse une conclusion sans preuve'
+            : 'Recherche par le sens et par les mots (RAG), puis règles de lecture'}
             entry={trace('A3')} done={!!checked.length || trace('A3')?.status === 'skipped'}>
             {!report ? <Waiting/> : !checked.length ? <p>Aucun écart à confronter au contrat.</p> : <>
               <ul className="searches">{checked.map(f => <li key={f.discrepancy_id}>
                 <h3>{findingChip(f)}</h3>
+                {paths.has(f.discrepancy_id) && <Trail path={paths.get(f.discrepancy_id)!}/>}
                 {f.contract_analysis!.citations.map(c => <div className="hit" key={c.clause_number + c.page + c.quote}>
                   <span>Article {c.clause_number}<small>page {c.page}</small></span>
                   <p>« {c.quote} »</p>
@@ -61,7 +68,7 @@ export default function Parcours({ api }: { api: HttpApi }) {
                     <i style={{ width: 108 * c.final_score }}/><small>{decimal(c.final_score)}</small></div>}
                 </div>)}
                 <p className="verdict"><b>{verdicts[f.contract_analysis!.status] ?? f.contract_analysis!.status}.</b>{' '}
-                  {contractCheck(report.contract_penalties?.[f.discrepancy_id])}</p>
+                  {paths.has(f.discrepancy_id) ? sentence(f.contract_analysis!.reasoning_summary) : contractCheck(report.contract_penalties?.[f.discrepancy_id])}</p>
               </li>)}</ul>
               <small>Pertinence de 0 à 1, donnée par la recherche. Ce n’est pas un taux de certitude.</small>
             </>}
@@ -84,6 +91,11 @@ export default function Parcours({ api }: { api: HttpApi }) {
     }}</Remote>
   </>
 }
+
+/** Le chemin choisi par l’agent pour un écart, étape par étape. */
+const Trail = ({ path }: { path: Investigation }) => <ol className="trail">{path.steps.map((step, i) =>
+  <li key={i} data-refused={step.refus || undefined}><b>{tools[step.outil] ?? step.outil}</b>
+    <span>{step.outil === 'chercher_clause' && step.demande && <>« {step.demande} » <i>→</i> </>}{sentence(step.resultat)}</span></li>)}</ol>
 
 const Waiting = () => <p>Disponible après le contrôle du dossier.</p>
 

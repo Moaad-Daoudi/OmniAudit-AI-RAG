@@ -1,0 +1,60 @@
+{
+ "contracts": [
+  {
+   "contract_id": "CTR-M1",
+   "file": "ctr_m1.txt",
+   "supplier_id": "SUP-M1",
+   "language": "fr",
+   "supplier_name": "Argane Mécanique SA"
+  },
+  {
+   "contract_id": "CTR-M2",
+   "file": "ctr_m2.txt",
+   "supplier_id": "SUP-M2",
+   "language": "fr",
+   "supplier_name": "Sirocco Câbles SARL"
+  },
+  {
+   "contract_id": "CTR-M3",
+   "file": "ctr_m3.txt",
+   "supplier_id": "SUP-M3",
+   "language": "en",
+   "supplier_name": "Blue Harbor Parts Ltd"
+  },
+  {
+   "contract_id": "CTR-M4",
+   "file": "ctr_m4.txt",
+   "supplier_id": "SUP-M4",
+   "language": "fr",
+   "supplier_name": "Cigogne Outillage SA"
+  },
+  {
+   "contract_id": "CTR-M5",
+   "file": "ctr_m5.txt",
+   "supplier_id": "SUP-M5",
+   "language": "fr",
+   "supplier_name": "Zellige Céramique SARL"
+  },
+  {
+   "contract_id": "CTR-M6",
+   "file": "ctr_m6.txt",
+   "supplier_id": "SUP-M6",
+   "language": "fr",
+   "supplier_name": "Palmeraie Papier SA"
+  },
+  {
+   "contract_id": "CTR-M7",
+   "file": "ctr_m7.txt",
+   "supplier_id": "SUP-M7",
+   "language": "fr",
+   "supplier_name": "Toubkal Froid SA"
+  },
+  {
+   "contract_id": "CTR-M8",
+   "file": "ctr_m8.txt",
+   "supplier_id": "SUP-M8",
+   "language": "fr",
+   "supplier_name": "Médina Signal SARL"
+  }
+ ]
+}

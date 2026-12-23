@@ -69,6 +69,14 @@ if (Test-Path "$lecteur\model.onnx") {
     $lecteur = ''
 }
 
+# Facultatif : sans LangGraph, le contrat est lu par les etapes fixes au lieu de l'agent.
+if (-not $Simule) {
+    & reconciliation_service\.venv\Scripts\python.exe -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('langgraph') is None)"
+    if ($LASTEXITCODE) {
+        Write-Host '  [INFO]    Agent d''audit non installe. Lance : reconciliation_service\.venv\Scripts\python.exe -m pip install -r ia\requirements.txt' -ForegroundColor Yellow
+    } else { Write-Host '  [OK]      Agent d''audit (LangGraph)' -ForegroundColor Green }
+}
+
 $free = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)
 if ($free -lt 4) {
     Write-Host "  [ALERTE]  Memoire libre : $free Go. Ferme des onglets : en dessous de 4 Go, tout sera lent." -ForegroundColor Yellow

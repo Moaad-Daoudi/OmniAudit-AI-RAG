@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from 'react'
-import type { HttpApi, Interval, Quality as Measures } from './api/http'
+import type { AgentScore, HttpApi, Interval, Quality as Measures } from './api/http'
 import { names } from './fields'
 import { date } from './model'
 import { Remote } from './remote'
@@ -16,7 +16,7 @@ export default function Quality({ api }: { api: HttpApi }) {
     <div className="heading"><div><h1>Qualité de l’IA</h1>
       <p>Ce que chaque partie réussit et rate, mesuré sur des documents dont on connaît la bonne réponse.</p></div></div>
     <Remote load={load}>{data => <div className="quality">
-      <Extraction data={data}/><Training data={data.entrainement}/><Search data={data.recherche}/><Answers data={data.reponses}/>
+      <Extraction data={data}/><Training data={data.entrainement}/><Search data={data.recherche}/><Agent data={data.agent}/><Answers data={data.reponses}/>
     </div>}</Remote>
   </>
 }
@@ -101,6 +101,40 @@ function Search({ data }: { data: Measures['recherche'] }) {
         <td>{pct(modes[key].recall_at_3_pct)}</td><td>{pct(modes[key].evidence_pct)}</td></tr>)}</tbody></table></div>
     {modes.keyword.recall_at_1_pct > modes.hybrid.recall_at_1_pct && <p className="limit"><b>Constat.</b> Sur ces questions, la recherche
       par les mots fait un peu mieux que celle utilisée. Les questions reprennent souvent les mots du contrat : il en faut de plus difficiles avant de changer.</p>}
+  </Block>
+}
+
+const list = (values: number[]) => new Set(values).size === 1 ? `${values[0]} à chaque fois` : new Intl.ListFormat('fr').format(values.map(String))
+
+function Agent({ data }: { data: Measures['agent'] }) {
+  if (!data) return <Block title="Agent d’audit" note="LangGraph"><Absent/></Block>
+  const { agent, etapes_fixes: fixed } = data.scores
+  const share = (c: { justes: number; total: number }) => 100 * c.justes / c.total
+  const of = (c: { justes: number; total: number }) => `${c.justes} sur ${c.total}`
+  const rows: [string, (s: AgentScore) => ReactNode][] = [
+    ['Verdicts justes', s => of(s.verdict)],
+    ['Écarts justifiés à tort', s => s.justifie_a_tort],
+    ['Bon article cité', s => of(s.article)],
+    ['Pénalités justes', s => of(s.penalite)],
+    ['Temps médian par écart', s => s.duree_mediane_s < 0.1 ? '< 0,1 s' : s.duree_mediane_s.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' s'],
+  ]
+  return <Block title="Agent d’audit" note={`${data.ecarts} écarts, ${data.contrats} contrats d’essai. L’agent (LangGraph, ${data.modele}) face aux étapes fixes. Mesure du ${date(data.date)}.`}>
+    <div className="pair">
+      <figure><figcaption><b>Verdicts justes par situation</b>
+        <span className="legend"><span><i className="before"/>Étapes fixes</span><span><i className="after"/>Agent</span></span></figcaption>
+        {Object.entries(agent.familles).map(([name, count]) => <div className="bar-row" key={name}
+          title={`${name} : étapes fixes ${of(fixed.familles[name])}, agent ${of(count)}`}>
+          <span>{name[0].toUpperCase() + name.slice(1)}</span>
+          <div><i className="before" style={{ width: share(fixed.familles[name]) + '%' }}/><i className="after" style={{ width: share(count) + '%' }}/></div>
+          <b>{count.justes}/{count.total}</b></div>)}
+      </figure>
+      <div className="scroll"><table><thead><tr><th>Mesure</th><th>Étapes fixes</th><th>Agent</th></tr></thead>
+        <tbody>{rows.map(([label, value]) => <tr key={label}><td>{label}</td><td>{value(fixed)}</td><td><b>{value(agent)}</b></td></tr>)}</tbody></table></div>
+    </div>
+    {data.passages_agent.length > 1 && <p>Mesure faite {data.passages_agent.length} fois. Verdicts justes de l’agent :{' '}
+      {list(data.passages_agent.map(p => p.verdict.justes))}. Écarts justifiés à tort : {list(data.passages_agent.map(p => p.justifie_a_tort))}.</p>}
+    <p className="limit"><b>Limite.</b> Contrats et réponses attendues écrits par l’équipe, avant la première exécution. Le jeu est petit :
+      il compare deux méthodes, il ne prouve pas la qualité sur de vrais contrats.</p>
   </Block>
 }
 

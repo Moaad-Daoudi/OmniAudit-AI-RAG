@@ -204,6 +204,43 @@ def test_parcours(api, dossier, upstream, real, seeded):
     assert not api("journal", role="approbateur")["total"]
 
 
+def test_anciennes_factures(api, dossier, upstream):
+    """Le service d'audit reçoit les factures déjà vues du même fournisseur, pas les rejetées."""
+
+    def fill(path, value):
+        for kind in services.TYPES[1:3]:
+            upload(api, path, upstream, kind)
+        sample = (services.SAMPLES / "pdf/contract_fr_001.pdf").read_bytes()
+        upload(api, path, upstream, "contract", pdf=sample)
+        for v in ("ancienne version", value):
+            invoice = {
+                "document_type": "invoice",
+                "document": {"ref": {"value": v}},
+                "issues": [],
+            }
+            upload(api, path, upstream, "invoice", invoice)
+        api(path + "/rapprochements", {})
+        sent = upstream["calls"][-1]["historical_invoices"]
+        return [h["document"]["ref"]["value"] for h in sent]
+
+    def new(supplier="SUP-001"):
+        body = {"fournisseur": supplier, "contrat": "CTR-FR-001"}
+        return "dossiers/" + api("dossiers", body, expected=201)["id"]
+
+    assert fill(dossier, "A") == []
+    second = new()
+    assert fill(second, "B") == ["A"]
+    assert fill(new("SUP-AUTRE"), "C") == []
+    refusal = {
+        "decision": "rejeter",
+        "motif": "à refaire",
+        "version": 1,
+        "idempotency_key": "r",
+    }
+    api(second + "/decisions", refusal, "approbateur")
+    assert fill(new(), "D") == ["A"]
+
+
 def test_panne(api, dossier, upstream):
     upstream["down"] = True
     upload(api, dossier, upstream, "invoice", expected=502)

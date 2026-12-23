@@ -1,0 +1,32 @@
+{
+ "contracts": [
+  {
+   "contract_id": "CTR-R1",
+   "file": "ctr_r1.txt",
+   "supplier_id": "SUP-R1",
+   "language": "fr",
+   "supplier_name": "Rivage Métal SA"
+  },
+  {
+   "contract_id": "CTR-R2",
+   "file": "ctr_r2.txt",
+   "supplier_id": "SUP-R2",
+   "language": "fr",
+   "supplier_name": "Oliveraie Emballages SARL"
+  },
+  {
+   "contract_id": "CTR-R3",
+   "file": "ctr_r3.txt",
+   "supplier_id": "SUP-R3",
+   "language": "fr",
+   "supplier_name": "Phare Électrique SA"
+  },
+  {
+   "contract_id": "CTR-R4",
+   "file": "ctr_r4.txt",
+   "supplier_id": "SUP-R4",
+   "language": "fr",
+   "supplier_name": "Dune Textile SARL"
+  }
+ ]
+}

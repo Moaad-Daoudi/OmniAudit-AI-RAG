@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import extraction from '../../evaluation/results/extraction_layout_fr.json'
+import agent from '../../evaluation/results/agent.json'
 import start from '../../evaluation/results/extraction_rules_fr.json'
 import search from '../../evaluation/results/search_modes.json'
 import training from '../../evaluation/results/training_lilt_fr.json'
@@ -16,18 +17,20 @@ const show = (api: unknown, screenOf: (api: HttpApi) => React.ReactNode, path = 
 
 it('affiche les mesures du dépôt sans les modifier', async () => {
   const model = { model: 'qwen2.5:7b', date: '2026-12-22', scores: { questions: 47, answered_with_right_clause_pct: 97.5, correct_refusals_pct: 100, failed_generations: 0, median_seconds: 2 } }
-  const quality = async () => ({ lecture: extraction, lecture_depart: start, entrainement: training, recherche: search, reponses: [model] })
+  const quality = async () => ({ lecture: extraction, lecture_depart: start, entrainement: training, recherche: search, agent, reponses: [model] })
   show({ quality }, api => <Quality api={api}/>)
   const fr = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'
   expect((await screen.findAllByText(fr(extraction.both.recall_pct))).length).toBeGreaterThan(0)
   expect(screen.getByText(new RegExp('contre ' + fr(start.accuracy_pct)))).toBeTruthy()
   expect(screen.getAllByText(fr(search.modes.hybrid.recall_at_1_pct)).length).toBeGreaterThan(0)
   expect(screen.getByText('qwen2.5:7b')).toBeTruthy()
+  const { verdict } = agent.scores.agent
+  expect(screen.getAllByText(`${verdict.justes} sur ${verdict.total}`).length).toBeGreaterThan(0)
 })
 it('dit qu’une mesure manque au lieu d’inventer un chiffre', async () => {
-  const quality = async () => ({ lecture: null, lecture_depart: null, entrainement: null, recherche: null, reponses: [] })
+  const quality = async () => ({ lecture: null, lecture_depart: null, entrainement: null, recherche: null, agent: null, reponses: [] })
   const { container } = show({ quality }, api => <Quality api={api}/>)
-  expect(await screen.findAllByText('Mesure absente de ce poste.')).toHaveLength(4)
+  expect(await screen.findAllByText('Mesure absente de ce poste.')).toHaveLength(5)
   expect(container.textContent).not.toMatch(/\d\s%/)
 })
 
@@ -55,6 +58,20 @@ it('montre les clauses trouvées, leur pertinence et la durée réelle des étap
   expect(screen.getByText('Un retard.')).toBeTruthy()
   expect(screen.getByText('En attente de l’approbateur.')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Voir la lecture : Facture' }))
+})
+it('montre le chemin suivi par l’agent, refus compris', async () => {
+  show(detail({
+    findings: [{ discrepancy_id: 'D-1', type: 'quantity_over_po', line_reference: 'REF', severity: 'high', explanation: '', deltas: { delta_quantity: '6' },
+      contract_analysis: { status: 'supported_by_clause', reasoning_summary: 'Dans la tolérance de 10 unités.', citations: [] } }],
+    investigations: [{ discrepancy_id: 'D-1', abstention: false, duree_ms: 3000, steps: [
+      { outil: 'chercher_clause', demande: 'tolérance de quantité', resultat: 'Article 3.1', refus: false, duree_ms: 20 },
+      { outil: 'recalculer_ecart', demande: '', resultat: '5 % n’est écrit dans aucun article trouvé', refus: true, duree_ms: 1 }] }],
+    contract_penalties: {}, limitations: [], executive_summary: '', trace: [{ agent_name: 'A3_agent', status: 'ok', duration_ms: 3000 }],
+    metadata: { generated_at: '2026-12-23T00:27:01Z', tolerance_config: { model_info: 'ollama:qwen2.5:7b' } },
+  }), route, '/dossiers/abc/parcours')
+  expect((await screen.findByText('Cherche')).closest('li')!.textContent).toContain('« tolérance de quantité » → Article 3.1')
+  expect(screen.getByText('Calcule').closest('li')!.dataset.refused).toBe('true')
+  expect(screen.getByText(/Dans la tolérance de 10 unités/)).toBeTruthy()
 })
 it('ne montre aucun résultat avant le contrôle', async () => {
   show(detail(null), route, '/dossiers/abc/parcours')

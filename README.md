@@ -23,8 +23,9 @@ Enterprise finance teams routinely lose 1–3% of procurement spend to undetecte
 
 ## Engineering Highlights
 
-- **Edge & Sovereign Hardware Optimization:** Runs the full stack — CPU OCR (`RapidOCR` ONNX), CPU multilingual embeddings (`FastEmbed`), PostgreSQL + `pgvector`, Redis/Celery, MinIO, and quantized local LLM inference (`Phi-3.5-mini` 3.8B q4 via Ollama) — inside a strict **4 GB VRAM / 16 GB RAM** envelope.
-- **Deterministic Multi-Agent State Machine (`A1 → A2 → [A3] → A4`):** Avoids brittle autonomous LLM loops in regulated finance by combining deterministic routing, conditional RAG invocation, per-step latency telemetry (`duration_ms`), fault isolation, and optional **Semantic Kernel** plugin integration.
+- **Edge & Sovereign Hardware Optimization:** Runs the full stack — CPU OCR (`RapidOCR` ONNX), CPU multilingual embeddings (`FastEmbed`), PostgreSQL + `pgvector`, Redis/Celery, MinIO, and quantized local LLM inference via Ollama (`qwen2.5:7b`, about 5 GB of VRAM). `phi3.5:3.8b` fits a 4 GB GPU, without the audit agent.
+- **Bounded Audit Agent (`LangGraph`):** For each discrepancy, a local model chooses its tools: search a clause, re-read a page, recompute, compare past invoices. The code does every calculation, refuses a value that is not written in the contract, and sends the case to a person when evidence is missing ([design and measure](./docs/agent.md)).
+- **Deterministic Multi-Agent State Machine (`A1 → A2 → [A3] → A4`):** Keeps the audit predictable by combining deterministic routing, conditional RAG invocation, per-step latency telemetry (`duration_ms`), fault isolation, and optional **Semantic Kernel** plugin integration.
 - **Adversarial AI Security & Fail-Closed Guardrails:** Tested against embedded PDF prompt injection (`CTR-INJ-001`), missing-clause abstention (`CTR-NOANS-001`), and deterministic `Decimal` overrides that prevent the LLM from excusing over-cap price hikes or unapplied late-delivery penalties.
 - **End-to-End Traceability:** Every extracted value carries its source document, page number, and bounding-box coordinates (`bbox`), allowing finance reviewers to visually inspect highlighted evidence alongside draft supplier dispute letters.
 
@@ -37,7 +38,7 @@ flowchart TB
     UI["frontend (:5173)<br/>React 19 · TypeScript · Tailwind · Three.js 3D Twin<br/>Role-Based Views: Analyste · Approbateur · Admin"]
     API["platform_api (:8003)<br/>FastAPI · Argon2id + HS256 JWT · RBAC · Report Versioning · Immutable Audit Log"]
     DOC["doc_service (:8001)<br/>PyMuPDF · RapidOCR ONNX (CPU) · Layout Parser · Presidio PII Masking"]
-    RAG["rag_service (:8000)<br/>FastEmbed CPU · pgvector + BM25 + RRF · Ollama Phi-3.5-mini · Quote Verifier"]
+    RAG["rag_service (:8000)<br/>FastEmbed CPU · pgvector + BM25 + RRF · Ollama · Quote Verifier"]
     REC["reconciliation_service (:8002)<br/>Python Decimal 3-Way Engine · State-Machine Orchestrator (A1 -> A2 -> [A3] -> A4)"]
 
     PG[("PostgreSQL 16 + pgvector (:5433)")]
@@ -64,7 +65,7 @@ flowchart TB
 | :--- | :--- | :--- | :--- |
 | **A1 — Document Agent** | Validation & Normalization | OCR JSON, pages, `bbox` | Schema-validated documents; flags missing files or uncertain OCR fields (*À vérifier*) |
 | **A2 — Reconciliation Agent** | Deterministic 3-Way Math | Invoice, PO, GRN(s) | Exact `Decimal` price, quantity, tax, and duplicate-invoice discrepancies (zero LLM math) |
-| **A3 — Contract Auditor** | Conditional Hybrid RAG | RAG-eligible discrepancies | Verbatim clause quote + page number + fail-closed `Decimal` cap/penalty enforcement; skipped when 0 variances |
+| **A3 — Contract Agent** | Tool-choosing `LangGraph` agent over Hybrid RAG (fixed rules as fallback) | RAG-eligible discrepancies | Verbatim clause quote + page number + fail-closed `Decimal` cap/penalty enforcement; skipped when 0 variances |
 | **A4 — Synthesis Agent** | Executive Summary & Routing | A1–A3 outputs | Risk level (`low` / `medium` / `high` / `critical`), structured report, and draft dispute letter (suppressed on internal `missing_document`) |
 
 ---
@@ -76,7 +77,7 @@ flowchart TB
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS, Recharts, Three.js / React Three Fiber, Vitest |
 | **Core Platform API** | FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16 (`psycopg3`), Argon2id, PyJWT (HS256) |
 | **Document Intelligence** | PyMuPDF, RapidOCR (PP-OCRv4 ONNX CPU), OpenCV, Presidio + spaCy PII Masking, Pydantic v2 |
-| **Contract RAG & Local AI** | FastEmbed (`paraphrase-multilingual-MiniLM-L12-v2`, CPU), `pgvector`, PostgreSQL Full-Text (`tsvector`), RRF, Ollama (`phi3.5:3.8b`), Semantic Kernel |
+| **Contract RAG & Local AI** | FastEmbed (`paraphrase-multilingual-MiniLM-L12-v2`, CPU), `pgvector`, PostgreSQL Full-Text (`tsvector`), RRF, Ollama (`qwen2.5:7b`), LangGraph, Semantic Kernel |
 | **Async & Infrastructure** | Docker Compose, Redis 7, Celery (`--concurrency=1`), MinIO (S3-compatible local storage) |
 
 ---
@@ -90,6 +91,7 @@ All core components are evaluated independently on real and public datasets rath
 | **OCR (`doc_service`)** | **2,203 pytest passed** | **FATURA `dev`:** `92.0%` field accuracy (`2.02s` median) · **FATURA `test`:** `90.7%` field accuracy (`2.39s` median, `0` silent errors) |
 | **Contract RAG (`rag_service`)** | **506 pytest passed** | **47-question gold set (`FastEmbed`):** Hybrid RRF `Recall@1 = 95.0%`, `Recall@3 = 100%`, `Recall@5 = 100%`, `MRR = 0.975` |
 | **Agents & Math (`reconciliation_service`)** | **55 pytest passed** | Full coverage of 7 deterministic edge cases (`case_01`–`case_07`), prompt-injection (`CTR-INJ-001`), and abstention (`CTR-NOANS-001`) |
+| **Audit agent (`ia`)** | **pytest with a scripted model** | 48 hand-labelled discrepancies on 8 synthetic contracts: 46 right verdicts, against 30 for the fixed steps ([limits](./docs/agent.md#mesure)) |
 | **Frontend (`frontend`)** | **TypeScript strict (`tsc`) + Vitest** | Zero type errors across Landing, 3D Digital Twin, Connected RBAC Cockpit, and Vision views |
 
 ---
@@ -110,6 +112,7 @@ All core components are evaluated independently on real and public datasets rath
 - Python 3.11+ and Node.js 20+
 - Ollama with a local model: `ollama pull qwen2.5:7b` (or `phi3.5:3.8b` on a 4 GB GPU)
 - `.env` copied from `.env.example` and filled in
+- For the audit agent: `reconciliation_service\.venv\Scripts\python.exe -m pip install -r ia\requirements.txt`
 
 ### 1. Check the Machine
 ```powershell

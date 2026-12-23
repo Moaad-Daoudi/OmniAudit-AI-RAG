@@ -1,0 +1,92 @@
+# L'agent d'audit
+
+Quand la facture ne correspond pas à la commande, il faut savoir si le contrat l'admet. L'agent cherche
+cette réponse. Il remplace une seule des quatre étapes de l'audit, la lecture du contrat (A3). Le contrôle
+des pièces (A1), les calculs (A2) et la synthèse (A4) ne changent pas.
+
+Code : [`ia/agent.py`](../ia/agent.py) (le graphe) et [`ia/agent_tools.py`](../ia/agent_tools.py) (les outils).
+
+## Comment il travaille
+
+```mermaid
+flowchart LR
+    debut([Un écart]) --> choisir[Choisir<br/>modèle local]
+    choisir -->|appel d'outil| agir[Agir<br/>code]
+    agir --> choisir
+    choisir -->|conclusion| verifier[Vérifier<br/>code]
+    verifier -->|preuve manquante| choisir
+    verifier -->|accepté| fin([Verdict et article cité])
+    verifier -->|trois refus| abstenir[S'abstenir]
+    choisir -->|huit tours| abstenir
+    abstenir --> personne([À vérifier par une personne])
+```
+
+| Outil | Ce qu'il fait |
+| :--- | :--- |
+| Chercher une clause | Recherche dans le contrat du dossier, par le sens et par les mots |
+| Relire une pièce | Texte complet de la facture ou du bon, données personnelles masquées : une remarque peut changer l'analyse |
+| Recalculer un écart | Pénalité, hausse ou tolérance, en décimal exact |
+| Comparer aux anciennes factures | Prix déjà facturés par ce fournisseur pour la même référence |
+
+## Qui décide quoi
+
+Le modèle choisit quoi chercher et comprend les textes. Le code garde la main sur le reste :
+
+- Une valeur n'est acceptée que si elle est écrite dans un article trouvé. Sinon le calcul est refusé.
+- Le modèle ne calcule jamais. Il recopie un taux, une période, un plafond ; le code fait le calcul.
+- « Justifié » exige un calcul. Une consigne glissée dans un contrat ne peut donc pas l'obtenir seule.
+- La pièce concernée doit être relue. Si son texte n'est plus disponible, le rapport le signale. Une remarque qui porte sur l'écart mène toujours à une personne.
+- La phrase citée est prise dans le contrat, mot pour mot. Une explication qui contient un nombre jamais vu est remplacée.
+- Au bout de trois refus ou de huit tours, l'agent s'abstient : l'écart passe « À vérifier ». Même règle pour les écarts restants après 100 secondes.
+- Si le modèle local ne répond pas, les étapes fixes reprennent le dossier et la trace le dit.
+
+Le rapport garde chaque appel d'outil. L'écran « Parcours du dossier » les affiche, refus compris.
+Rien ne sort du poste : le modèle est local et l'envoi de traces de LangChain est coupé dans le code.
+
+## Mesure
+
+Mêmes dossiers, mêmes contrats et même recherche pour les deux méthodes. Seule la lecture du contrat change.
+
+| Mesure | Étapes fixes | Agent |
+| :--- | ---: | ---: |
+| Verdicts justes | 30 sur 48 | **46 sur 48** |
+| Écarts justifiés à tort | 3 | **0** |
+| Bon article cité | 34 sur 42 | **40 sur 42** |
+| Pénalités calculées sans erreur | 5 sur 9 | **9 sur 9** |
+| Temps médian par écart | < 0,1 s | 3,9 s |
+
+**Comment.** 8 contrats, 17 dossiers et 48 écarts, écrits avec leur bonne réponse avant la première exécution.
+Un autre jeu (4 contrats, 19 écarts) a servi à mettre au point les consignes. Le code et le jeu de mesure
+ont été figés avant de mesurer, et rien n'a été réglé ensuite sur les erreurs trouvées.
+
+**Stabilité.** La mesure a été faite 3 fois, car un modèle sur carte graphique ne répond pas toujours au mot près. Verdicts justes de l'agent : 46, 46 et 46 sur 48. Écarts justifiés à tort : 0, 0 et 0. Le tableau montre le premier passage.
+
+**Les erreurs de l'agent.**
+
+- Il applique parfois une dérogation à une référence qu'elle ne vise pas (plafond des pièces détachées appliqué à une vitrine).
+- Face à un contrat qui ne dit rien des prix, il conclut « non justifié » en citant un article sans rapport, au lieu d'« aucune clause ».
+
+Dans les deux cas il est trop sévère : le paiement n'est pas accordé à tort.
+
+**Limites.**
+
+- Le jeu est petit et écrit par la même équipe que l'agent. Il compare deux méthodes ; il ne prouve pas la qualité sur de vrais contrats.
+- « À vérifier » et « aucune clause » comptent comme la même réponse, car les deux envoient l'écart à une personne.
+- Les étapes fixes ne relisent pas les pièces : elles ne peuvent pas voir une remarque.
+- La durée des étapes fixes est mesurée sans la reformulation par le modèle, qui ne change pas le verdict.
+
+## Refaire la mesure
+
+Dans une première fenêtre, le service contrats avec les contrats d'essai, en mémoire :
+
+```powershell
+$env:AGENT_CASES = 'mesure'; .venv\Scripts\python.exe -m uvicorn evaluation.agent_contracts:app --port 8123
+```
+
+Dans une seconde, avec Ollama ouvert (environ quinze minutes pour trois passages) :
+
+```powershell
+reconciliation_service\.venv\Scripts\python.exe -m evaluation.compare_agent --cas mesure --passages 3 --sortie evaluation\results\agent.json
+```
+
+`TRIVIUM_AGENT=0` revient aux étapes fixes. Un modèle qui ne sait pas appeler d'outils, comme phi3.5, y revient aussi.

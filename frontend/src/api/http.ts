@@ -21,6 +21,7 @@ export type ServiceHealth = {
     mode: 'reelle' | 'simulee' | 'inconnue' | 'aucune'
     modele?: string | null
     embeddings?: string | null
+    agent?: boolean
     tolerances?: {
       rounding_epsilon?: string
       price_tolerance_percent?: string
@@ -69,6 +70,8 @@ export type Reading = {
   by_field_pct: Record<string, number>; by_image_pct: Record<string, number>; by_known_pct: Record<string, number>
 }
 type SearchMode = Record<'recall_at_1_pct' | 'recall_at_3_pct' | 'recall_at_5_pct' | 'mrr' | 'evidence_pct', number>
+type Count = { justes: number; total: number }
+export type AgentScore = { verdict: Count; justifie_a_tort: number; article: Count; penalite: Count; duree_mediane_s: number; familles: Record<string, Count> }
 export type Quality = {
   lecture_depart: { accuracy_pct: number; by_field_pct: Record<string, number> } | null
   lecture: { date: string; documents: number; recall_gain_pct: number; recall_gain_interval_pct: Interval; model_median_seconds: number
@@ -76,6 +79,8 @@ export type Quality = {
   entrainement: { train_documents: number; validation_documents: number; layouts: string[]
     history: { epoch: number; loss: number; exact_pct: number }[] } | null
   recherche: { date: string; questions: number; answerable: number; modes: Record<'vector' | 'keyword' | 'hybrid', SearchMode> } | null
+  agent: { date: string; modele: string; contrats: number; dossiers: number; ecarts: number; scores: Record<'etapes_fixes' | 'agent', AgentScore>
+    passages_agent: { verdict: Count; justifie_a_tort: number }[] } | null
   reponses: { model: string; date: string; scores: { questions: number; answered_with_right_clause_pct: number
     correct_refusals_pct: number; failed_generations: number; median_seconds: number } }[]
 }

@@ -1,0 +1,3 @@
+# Agent d'audit (ia/agent.py), à installer dans reconciliation_service\.venv.
+# Sans ce paquet, l'audit garde ses quatre étapes fixes.
+langgraph==1.3.6

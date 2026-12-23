@@ -306,6 +306,31 @@ def page_image(uid: str, number: int, user: Current, db: Database):
     )
 
 
+def old_invoices(db, d, limit=200):
+    """Factures du même fournisseur dans les autres dossiers : doublons et anciens prix.
+
+    Un dossier rejeté n'est pas compté : sa facture peut être renvoyée corrigée.
+    """
+    refused = select(Decision.dossier_id).where(Decision.decision == "rejeter")
+    q = (
+        select(Document)
+        .join(Dossier, Dossier.id == Document.dossier_id)
+        .where(
+            Dossier.fournisseur == d.fournisseur,
+            Dossier.id != d.id,
+            Dossier.id.not_in(refused),
+            Document.type_document == "invoice",
+        )
+        .order_by(Document.created_at.desc())
+        .limit(limit)
+    )
+    # Une facture remplacée reste en base : seule la dernière de chaque dossier compte.
+    last = {}
+    for doc in db.scalars(q):
+        last.setdefault(doc.dossier_id, doc)
+    return [doc.extraction for doc in last.values() if doc.extraction]
+
+
 @router.post("/dossiers/{uid}/rapprochements")
 def audit(uid: str, user: Writer, db: Database):
     d = access(db, user, uid, True)
@@ -318,7 +343,7 @@ def audit(uid: str, user: Writer, db: Database):
         db.commit()
         return {"id": None, "statut": d.statut, "avertissements": warnings}
     try:
-        raw = svc.reconcile(uid, docs)
+        raw = svc.reconcile(uid, docs, old_invoices(db, d))
         if not raw or raw["dossier_id"] != uid or not isinstance(raw["findings"], list):
             raise ValueError
         status = Statut(raw["functional_status"])

@@ -1,0 +1,25 @@
+<<<PAGE 1>>>
+Contrat de fourniture CTR-M7 - Document synthétique
+CONTRAT DE FOURNITURE
+Entre la société Toubkal Froid SA (le « Fournisseur ») et la société Nordia Industrie SARL (l'« Acheteur »). Contrat synthétique, établi uniquement à des fins de test.
+Article 1 - Objet
+Le Fournisseur livre des équipements de réfrigération et leurs pièces détachées.
+Article 2 - Prix
+2.1 Révision
+La révision annuelle des prix est plafonnée à 6 %.
+2.2 Pièces détachées
+Par dérogation à l'article 2.1, la hausse est plafonnée à 2 % pour les pièces détachées (références commençant par PDT).
+Article 3 - Livraison
+3.1 Tolérance
+Une tolérance de quantité de 5 % est admise.
+3.2 Pénalités
+Le retard de livraison entraîne une pénalité de 0,5 % par jour, plafonnée à 10 %.
+Page 1 sur 2
+<<<PAGE 2>>>
+Contrat de fourniture CTR-M7 - Document synthétique
+Avenant n° 1
+Article 6 - Tolérance de quantité modifiée
+Le présent avenant remplace l'article 3.1 : la tolérance de quantité est ramenée à 2 % pour toutes les références.
+Article 7 - Autres dispositions
+Les autres articles du contrat restent inchangés.
+Page 2 sur 2

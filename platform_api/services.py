@@ -100,7 +100,7 @@ def adapt(result):
     }
 
 
-def reconcile(uid, docs):
+def reconcile(uid, docs, history=()):
     invoice, po, grn = (adapt(docs[t].extraction) for t in TYPES[:3])
     if not all((invoice, po, grn)):
         return None
@@ -114,6 +114,7 @@ def reconcile(uid, docs):
             "purchase_order": po,
             "invoices": [invoice],
             "goods_received_notes": [grn],
+            "historical_invoices": [h for x in history if (h := adapt(x))],
         },
     )
 

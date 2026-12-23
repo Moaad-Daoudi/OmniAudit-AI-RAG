@@ -11,11 +11,11 @@ L'échantillon est petit et la moitié des textes sont courts : il donne une ten
 | Compétence citée | Offres sur 33 | Dans Trivium AI |
 | :--- | :---: | :--- |
 | LLM / IA générative | 25 | Présent, modèles locaux |
-| Agents | 13 | Quatre étapes fixes ; pas encore d'agent qui choisit ses outils |
+| Agents | 13 | Agent LangGraph qui choisit ses outils, mesuré contre les étapes fixes |
 | Python | 12 | Présent |
 | RAG | 9 | Présent, mesuré sur 47 questions |
 | Extraction de documents | 8 | OCR, règles et modèle LiLT entraîné, mesurés |
-| Évaluation des modèles | 4 | Lecture, recherche et réponses mesurées, affichées dans « Qualité de l’IA » |
+| Évaluation des modèles | 4 | Lecture, recherche, agent et réponses mesurés, affichés dans « Qualité de l’IA » |
 
 ## Étapes
 
@@ -57,17 +57,26 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 
 - Limite connue : entraînement et test viennent du même générateur de factures synthétiques. Aucun jeu public de bons de réception ni de factures françaises réelles annotées n'a été trouvé.
 
-### 3. Un agent d'audit qui choisit ses outils
-- LangGraph. Outils : relire une page, chercher une clause, recalculer un écart, comparer à d'anciens dossiers.
+### 3. Un agent d'audit qui choisit ses outils — fait
+- LangGraph, avec quatre outils : relire une pièce, chercher une clause, recalculer un écart, comparer aux anciennes factures.
 - L'agent vérifie sa conclusion et s'abstient si les preuves manquent. Les calculs restent dans le code.
-- Mesure : même liste de dossiers avec les quatre étapes actuelles et avec l'agent.
+- La plateforme transmet les factures déjà reçues du même fournisseur : une facture envoyée deux fois est signalée.
+- Mesure sur 48 écarts de 8 contrats d'essai, le 23 décembre 2026 ([détail et limites](agent.md)) :
+
+| Mesure | Étapes fixes | Agent |
+| :--- | ---: | ---: |
+| Verdicts justes | 30 sur 48 | **46 sur 48** |
+| Écarts justifiés à tort | 3 | **0** |
+| Bon article cité | 34 sur 42 | **40 sur 42** |
+| Pénalités calculées sans erreur | 5 sur 9 | **9 sur 9** |
+| Temps médian par écart | < 0,1 s | 3,9 s |
 
 ### 4. Questions au contrat
 - Un écran où l'on pose une question et où la réponse cite l'article et la page.
 - Reclassement des clauses avec `BAAI/bge-reranker-v2-m3` (Apache-2.0), gardé seulement s'il améliore la mesure.
 
 ### 5. Suivi de la qualité — page faite, avancée au 23 décembre
-- « Qualité de l’IA » : lecture, entraînement, recherche et réponses, avec la date et la limite de chaque mesure.
+- « Qualité de l’IA » : lecture, entraînement, recherche, agent et réponses, avec la date et la limite de chaque mesure.
 - « Parcours du dossier » : ce que chaque étape a produit sur un dossier, avec sa durée.
 - Recherche mesurée avec le vrai modèle (`python -m evaluation.compare_search`), 47 questions dont 40 avec réponse, le 23 décembre 2026 :
 

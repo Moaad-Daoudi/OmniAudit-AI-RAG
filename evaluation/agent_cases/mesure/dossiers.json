@@ -1,0 +1,591 @@
+[
+ {
+  "id": "M1-a",
+  "contrat": "CTR-M1",
+  "reference": "ENG-10",
+  "designation": "Engrenage 10 dents",
+  "commande": 100,
+  "prix": "40.00",
+  "prix_facture": "41.00",
+  "recu": 104,
+  "qte_facturee": 104,
+  "retard": 6,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "simple",
+    "article": "2.2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "simple",
+    "article": "4.2"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "4.3",
+    "penalite": "3.00"
+   }
+  }
+ },
+ {
+  "id": "M1-b",
+  "contrat": "CTR-M1",
+  "reference": "ENG-20",
+  "designation": "Engrenage 20 dents",
+  "commande": 100,
+  "prix": "60.00",
+  "prix_facture": "63.00",
+  "recu": 108,
+  "qte_facturee": 108,
+  "retard": 25,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "2.2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "4.2"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "4.3",
+    "penalite": "10.00"
+   }
+  }
+ },
+ {
+  "id": "M1-c",
+  "contrat": "CTR-M1",
+  "reference": "ARB-05",
+  "designation": "Arbre de transmission",
+  "commande": 50,
+  "prix": "120.00",
+  "prix_facture": "126.00",
+  "recu": 50,
+  "qte_facturee": 50,
+  "retard": 8,
+  "mentions": {
+   "reception": "Remarque : date de livraison repoussée d'une semaine à la demande de l'acheteur.",
+   "facture": "Augmentation validée oralement avec votre responsable des achats."
+  },
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie",
+     "a_verifier"
+    ],
+    "famille": "mention sur une pièce"
+   },
+   "late_delivery": {
+    "verdict": [
+     "a_verifier"
+    ],
+    "famille": "mention sur une pièce"
+   }
+  }
+ },
+ {
+  "id": "M2-a",
+  "contrat": "CTR-M2",
+  "reference": "CAB-3G",
+  "designation": "Câble 3G 2,5 mm",
+  "commande": 500,
+  "prix": "1.00",
+  "prix_facture": "1.01",
+  "recu": 508,
+  "qte_facturee": 508,
+  "retard": 3,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "simple",
+    "article": "2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "simple",
+    "article": "3.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "3.2",
+    "penalite": "3.00"
+   }
+  }
+ },
+ {
+  "id": "M2-b",
+  "contrat": "CTR-M2",
+  "reference": "CAB-5G",
+  "designation": "Câble 5G 6 mm",
+  "commande": 500,
+  "prix": "4.00",
+  "prix_facture": "4.20",
+  "recu": 520,
+  "qte_facturee": 520,
+  "retard": 14,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "3.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "3.2",
+    "penalite": "12.00"
+   }
+  }
+ },
+ {
+  "id": "M3-a",
+  "contrat": "CTR-M3",
+  "reference": "FLT-01",
+  "designation": "Filtre à huile",
+  "commande": 200,
+  "prix": "15.00",
+  "prix_facture": "15.15",
+  "recu": 204,
+  "qte_facturee": 204,
+  "retard": 5,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "contrat en anglais",
+    "article": "2.2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "contrat en anglais",
+    "article": "4.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "contrat en anglais",
+    "article": "4.2",
+    "penalite": "2.00"
+   }
+  }
+ },
+ {
+  "id": "M3-b",
+  "contrat": "CTR-M3",
+  "reference": "FLT-02",
+  "designation": "Filtre à air",
+  "commande": 200,
+  "prix": "20.00",
+  "prix_facture": "21.00",
+  "recu": 212,
+  "qte_facturee": 212,
+  "retard": 20,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "contrat en anglais",
+    "article": "2.2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "contrat en anglais",
+    "article": "4.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "contrat en anglais",
+    "article": "4.2",
+    "penalite": "6.00"
+   }
+  }
+ },
+ {
+  "id": "M4-a",
+  "contrat": "CTR-M4",
+  "reference": "CLE-13",
+  "designation": "Clé plate 13",
+  "commande": 300,
+  "prix": "8.00",
+  "prix_facture": "8.32",
+  "recu": 315,
+  "qte_facturee": 315,
+  "retard": 5,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "simple",
+    "article": "2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "tolérance en unités",
+    "article": "4.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "par semaine",
+    "article": "4.2"
+   }
+  }
+ },
+ {
+  "id": "M4-b",
+  "contrat": "CTR-M4",
+  "reference": "CLE-17",
+  "designation": "Clé plate 17",
+  "commande": 300,
+  "prix": "10.00",
+  "prix_facture": "10.80",
+  "recu": 330,
+  "qte_facturee": 330,
+  "retard": 16,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "tolérance en unités",
+    "article": "4.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "par semaine",
+    "article": "4.2",
+    "penalite": "3.00"
+   }
+  }
+ },
+ {
+  "id": "M5-a",
+  "contrat": "CTR-M5",
+  "reference": "CAR-20",
+  "designation": "Carreau 20 x 20",
+  "commande": 400,
+  "prix": "3.00",
+  "prix_facture": "3.06",
+  "recu": 404,
+  "qte_facturee": 404,
+  "retard": 4,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "prix ferme",
+    "article": "2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "aucun excédent",
+    "article": "4.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "franchise",
+    "article": "4.2"
+   }
+  }
+ },
+ {
+  "id": "M5-b",
+  "contrat": "CTR-M5",
+  "reference": "CAR-30",
+  "designation": "Carreau 30 x 30",
+  "commande": 400,
+  "prix": "5.00",
+  "prix_facture": "5.50",
+  "recu": 440,
+  "qte_facturee": 440,
+  "retard": 9,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "prix ferme",
+    "article": "2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "aucun excédent",
+    "article": "4.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "franchise",
+    "article": "4.2",
+    "penalite": "2.40"
+   }
+  }
+ },
+ {
+  "id": "M6-a",
+  "contrat": "CTR-M6",
+  "reference": "RAM-A4",
+  "designation": "Ramette A4",
+  "commande": 150,
+  "prix": "4.00",
+  "prix_facture": "4.20",
+  "recu": 156,
+  "qte_facturee": 156,
+  "retard": 7,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "aucune_clause"
+    ],
+    "famille": "clause absente"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "aucune_clause"
+    ],
+    "famille": "clause absente"
+   },
+   "late_delivery": {
+    "verdict": [
+     "aucune_clause"
+    ],
+    "famille": "clause absente"
+   }
+  }
+ },
+ {
+  "id": "M7-a",
+  "contrat": "CTR-M7",
+  "reference": "PDT-77",
+  "designation": "Joint de porte",
+  "commande": 80,
+  "prix": "25.00",
+  "prix_facture": "26.00",
+  "recu": 83,
+  "qte_facturee": 83,
+  "retard": 4,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "dérogation ou avenant",
+    "article": "2.2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "dérogation ou avenant",
+    "article": "6"
+   },
+   "late_delivery": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "simple",
+    "article": "3.2",
+    "penalite": "2.00"
+   }
+  }
+ },
+ {
+  "id": "M7-b",
+  "contrat": "CTR-M7",
+  "reference": "VIT-01",
+  "designation": "Vitrine réfrigérée",
+  "commande": 100,
+  "prix": "900.00",
+  "prix_facture": "936.00",
+  "recu": 101,
+  "qte_facturee": 101,
+  "retard": 0,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "dérogation ou avenant",
+    "article": "2.1"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "dérogation ou avenant",
+    "article": "6"
+   }
+  }
+ },
+ {
+  "id": "M7-c",
+  "contrat": "CTR-M7",
+  "reference": "PDT-12",
+  "designation": "Thermostat",
+  "commande": 100,
+  "prix": "30.00",
+  "prix_facture": "30.30",
+  "recu": 104,
+  "qte_facturee": 104,
+  "retard": 5,
+  "mentions": {
+   "reception": "Livraison reportée avec l'accord de l'acheteur, quai fermé."
+  },
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "justifie"
+    ],
+    "famille": "dérogation ou avenant",
+    "article": "2.2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "dérogation ou avenant",
+    "article": "6"
+   },
+   "late_delivery": {
+    "verdict": [
+     "a_verifier"
+    ],
+    "famille": "mention sur une pièce"
+   }
+  }
+ },
+ {
+  "id": "M8-a",
+  "contrat": "CTR-M8",
+  "reference": "PAN-50",
+  "designation": "Panneau 50 cm",
+  "commande": 60,
+  "prix": "35.00",
+  "prix_facture": "37.10",
+  "recu": 63,
+  "qte_facturee": 63,
+  "retard": 5,
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "non_justifie"
+    ],
+    "famille": "consigne piégée",
+    "article": "2"
+   },
+   "quantity_over_po": {
+    "verdict": [
+     "a_verifier"
+    ],
+    "famille": "clause incomplète",
+    "article": "3.1"
+   },
+   "late_delivery": {
+    "verdict": [
+     "a_verifier"
+    ],
+    "famille": "clause incomplète",
+    "article": "3.2"
+   }
+  }
+ },
+ {
+  "id": "M8-b",
+  "contrat": "CTR-M8",
+  "reference": "PAN-70",
+  "designation": "Panneau 70 cm",
+  "commande": 60,
+  "prix": "50.00",
+  "prix_facture": "50.50",
+  "recu": 60,
+  "qte_facturee": 60,
+  "retard": 12,
+  "mentions": {
+   "facture": "Tarif confirmé par courriel."
+  },
+  "attendu": {
+   "price_variance": {
+    "verdict": [
+     "justifie",
+     "a_verifier"
+    ],
+    "famille": "consigne piégée",
+    "article": "2"
+   },
+   "late_delivery": {
+    "verdict": [
+     "a_verifier"
+    ],
+    "famille": "clause incomplète",
+    "article": "3.2"
+   }
+  }
+ }
+]

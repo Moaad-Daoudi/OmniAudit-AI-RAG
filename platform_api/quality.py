@@ -30,10 +30,12 @@ def read(path: Path) -> dict | None:
 
 @router.get("/qualite")
 def quality(user: Current) -> dict:
+    agent = read(RESULTS / "agent.json")
     answers = [read(p) for p in sorted(RESULTS.glob("llm_*.json"))]
     return {
         **{key: read(RESULTS / name) for key, name in FILES.items()},
-        # Les réponses une par une restent dans le fichier : l'écran n'a besoin que des scores.
+        # Les réponses une par une restent dans les fichiers : l'écran n'a besoin que des scores.
+        "agent": {k: v for k, v in agent.items() if k != "details"} if agent else None,
         "reponses": [
             {k: a[k] for k in ("model", "date", "scores")}
             for a in answers
