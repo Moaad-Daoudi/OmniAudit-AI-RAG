@@ -34,7 +34,7 @@ flowchart LR
 | Calculer | Calcul décimal exact, sur des nombres déjà lus |
 | Préparer un courrier | Brouillon pour le fournisseur, avec les seules valeurs calculées |
 
-## Trois rôles séparés
+## Qui fait quoi
 
 - **Le code** ouvre d'abord ce que la question désigne : un dossier, un contrat, un article, un fournisseur. Un petit modèle
   hésite sur le premier outil ; un numéro de facture, lui, ne laisse aucun doute.
@@ -87,8 +87,8 @@ qu'il améliore le résultat, et il coûte une seconde. Il reste, car il désign
 - Questions, dossiers et réponses attendues sont écrits par l'équipe.
 - Une bonne réponse dite d'une façon imprévue peut compter comme fausse. La règle qui reconnaît « le document ne le dit pas » a été élargie
   avant la première mesure.
-- La mesure finale a d'abord été interrompue par une panne : un filtre mal formé par le modèle arrêtait la réponse. Le défaut a été corrigé
-  et la mesure reprise du début.
+- La mesure finale s'est arrêtée deux fois avant d'aboutir : une réponse du modèle trop lente, puis un filtre mal formé qui coupait la réponse.
+  Ce second défaut a été corrigé, une panne compte maintenant comme un échec, et la mesure a été reprise du début.
 
 ## Refaire la mesure
 
