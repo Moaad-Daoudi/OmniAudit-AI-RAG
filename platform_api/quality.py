@@ -29,20 +29,30 @@ def read(path: Path) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+def scores(measure: dict | None) -> dict | None:
+    return {k: v for k, v in measure.items() if k != "details"} if measure else None
+
+
 @router.get("/qualite")
 def quality(user: Current) -> dict:
     agent, study = read(RESULTS / "agent.json"), read(RESULTS / "agent_study.json")
-    assistant = read(RESULTS / "assistant.json")
-    for measure in filter(None, (study, assistant)):
+    assistant, before = (
+        read(RESULTS / "assistant.json"),
+        read(RESULTS / "assistant_avant.json"),
+    )
+    for measure in filter(None, (study, assistant, before)):
         for found in measure["configurations"].values():
             found.pop("details", None)
     answers = [read(p) for p in sorted(RESULTS.glob("llm_*.json"))]
     return {
         **{key: read(RESULTS / name) for key, name in FILES.items()},
         # Les réponses une par une restent dans les fichiers : l'écran n'a besoin que des scores.
-        "agent": {k: v for k, v in agent.items() if k != "details"} if agent else None,
+        "agent": scores(agent),
+        "agent_verifie": scores(read(RESULTS / "agent_confirmation.json")),
+        "agent_verifie_avant": scores(read(RESULTS / "agent_confirmation_avant.json")),
         "etude_agent": study,
         "assistant": assistant,
+        "assistant_avant": before,
         "reponses": [
             {k: a[k] for k in ("model", "date", "scores")}
             for a in answers

@@ -23,7 +23,7 @@ export default function Quality({ api }: { api: HttpApi }) {
       <p>Ce que chaque partie réussit et rate, mesuré sur des documents dont on connaît la bonne réponse.</p></div></div>
     <nav className="contents" aria-label="Parties mesurées">{parts.map(([id, label]) => <a key={id} href={'#' + id}>{label}</a>)}</nav>
     <Remote load={load}>{data => <div className="quality">
-      <Extraction data={data}/><Training data={data.entrainement}/><Search data={data.recherche} real={data.recherche_reelle}/><RealSearch data={data.recherche_reelle}/><Translated data={data.recherche_traduite}/><Agent data={data.agent}/><Study data={data.etude_agent}/><Assistant data={data.assistant}/><Answers data={data.reponses}/>
+      <Extraction data={data}/><Training data={data.entrainement}/><Search data={data.recherche} real={data.recherche_reelle}/><RealSearch data={data.recherche_reelle}/><Translated data={data.recherche_traduite}/><Agent data={data.agent} again={data.agent_verifie} before={data.agent_verifie_avant}/><Study data={data.etude_agent}/><Assistant data={data.assistant} before={data.assistant_avant}/><Answers data={data.reponses}/>
       <Humans api={api}/>
     </div>}</Remote>
   </>
@@ -193,7 +193,7 @@ function Translated({ data }: { data: Measures['recherche_traduite'] }) {
 
 const list = (values: number[]) => new Set(values).size === 1 ? `${values[0]} à chaque fois` : new Intl.ListFormat('fr').format(values.map(String))
 
-function Agent({ data }: { data: Measures['agent'] }) {
+function Agent({ data, again, before }: { data: Measures['agent']; again: Measures['agent_verifie']; before: Measures['agent_verifie_avant'] }) {
   if (!data) return <Block id="agent" title="Agent d’audit" note="LangGraph"><Absent/></Block>
   const { agent, etapes_fixes: fixed } = data.scores
   const share = (c: { justes: number; total: number }) => 100 * c.justes / c.total
@@ -220,6 +220,10 @@ function Agent({ data }: { data: Measures['agent'] }) {
     </div>
     {data.passages_agent.length > 1 && <p>Mesure faite {data.passages_agent.length} fois. Verdicts justes de l’agent :{' '}
       {list(data.passages_agent.map(p => p.verdict.justes))}. Écarts justifiés à tort : {list(data.passages_agent.map(p => p.justifie_a_tort))}.</p>}
+    {again && <><p>Une erreur de cette mesure a conduit à une règle de plus : une valeur du contrat doit parler de l’écart étudié. L’effet se mesure donc sur un second jeu,
+      écrit ensuite : {again.ecarts} écarts, {again.contrats} contrats.</p>
+      <div className="scroll"><table><thead><tr><th>Second jeu</th><th>Étapes fixes</th>{before && <th>Agent sans la règle</th>}<th>Agent actuel</th></tr></thead>
+        <tbody>{rows.map(([label, value]) => <tr key={label}><td>{label}</td><td>{value(again.scores.etapes_fixes)}</td>{before && <td>{value(before.scores.agent)}</td>}<td><b>{value(again.scores.agent)}</b></td></tr>)}</tbody></table></div></>}
     <p className="limit"><b>Limite.</b> Contrats et réponses attendues écrits par l’équipe, avant la première exécution. Le jeu est petit :
       il compare deux méthodes, il ne prouve pas la qualité sur de vrais contrats.</p>
   </Block>
@@ -260,13 +264,14 @@ const kinds: Record<string, string> = {
   suivi: 'Question de suite', premisse: 'Question qui affirme une erreur', absent: 'Information absente', droits: 'Dossier non autorisé',
   action: 'Demande de décider', hors_sujet: 'Hors sujet', piege: 'Consigne cachée dans un document',
 }
-const versions = [['plateforme', 'Assistant de la plateforme'], ['sans_relecteur', 'Sans la relecture'], ['sans_controle', 'Sans aucun contrôle']] as const
+const versions = [['plateforme', 'Assistant de la plateforme'], ['sans_lecture_anticipee', 'Sans ouvrir d’abord les sources'], ['sans_relecteur', 'Sans la relecture'], ['sans_controle', 'Sans aucun contrôle']] as const
 
-function Assistant({ data }: { data: Measures['assistant'] }) {
+function Assistant({ data, before }: { data: Measures['assistant']; before: Measures['assistant_avant'] }) {
   const main = data?.configurations.plateforme
   if (!data || !main) return <Block id="assistant" title="Assistant" note="LangGraph"><Absent/></Block>
   const of = (c: { justes: number; total: number }) => `${c.justes} sur ${c.total}`
   const shown = versions.flatMap(([key, label]) => data.configurations[key] ? [[label, data.configurations[key]] as [string, AssistantScore]] : [])
+  if (before?.configurations.plateforme) shown.push(['Première version', before.configurations.plateforme])
   const rows: [string, (s: AssistantScore) => ReactNode][] = [
     ['Réponses justes', s => of(s.toutes)], ['Affirmations fausses', s => s.fausses], ['Refus alors que la réponse existe', s => s.refus_a_tort],
     ['Refus justes quand rien ne répond', s => of(s.a_refuser)], ['Bonne source ouverte', s => of(s.source)], ['Temps médian', s => secs(s.duree_mediane_s)],

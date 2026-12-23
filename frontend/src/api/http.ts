@@ -81,6 +81,8 @@ export type Reading = {
 type SearchMode = Record<'recall_at_1_pct' | 'recall_at_3_pct' | 'recall_at_5_pct' | 'mrr' | 'evidence_pct', number>
 type Count = { justes: number; total: number }
 export type AgentScore = { verdict: Count; justifie_a_tort: number; article: Count; penalite: Count; duree_mediane_s: number; familles: Record<string, Count> }
+export type AgentMeasure = { date: string; modele: string; contrats: number; dossiers: number; ecarts: number; scores: Record<'etapes_fixes' | 'agent', AgentScore>
+  passages_agent: { verdict: Count; justifie_a_tort: number }[] }
 export type RealMode = Record<'top_1_pct' | 'top_3_pct' | 'top_4_pct' | 'median_seconds', number>
 export type RealAnswers = Record<'right_passage_cited_pct' | 'other_passage_cited_pct' | 'wrongly_refused_pct' | 'rightly_refused_pct' | 'failed' | 'median_seconds', number>
 export type RealSearch = { date: string; model: string; groups: Record<'vrais_contrats_en' | 'vrais_contrats_fr' | 'equipe_fr', {
@@ -93,7 +95,7 @@ export type AgentStudy = { date: string; dossiers: number; ecarts: number; confi
 export type AssistantScore = { toutes: Count; avec_reponse: Count; a_refuser: Count; fausses: number; refus_a_tort: number; source: Count
   duree_mediane_s: number; duree_max_s: number; familles: Record<string, Count>; passages: { toutes: Count; fausses: number; refus_a_tort: number }[] }
 export type AssistantMeasure = { date: string; modele: string; dossiers: number; contrats: number; questions: number
-  configurations: Partial<Record<'plateforme' | 'sans_relecteur' | 'sans_controle', AssistantScore>> }
+  configurations: Partial<Record<'plateforme' | 'sans_lecture_anticipee' | 'sans_relecteur' | 'sans_controle', AssistantScore>> }
 export type Bilingual = { date: string; model: string; contracts: number; questions: number; answered: number
   methods: Record<string, RealMode & { fixes: number; breaks: number; by_topic_pct: Record<'sujets_appris' | 'sujets_reserves', number>; answers: RealAnswers | null }> }
 export type Quality = {
@@ -103,11 +105,14 @@ export type Quality = {
     history: { epoch: number; loss: number; exact_pct: number }[] } | null
   recherche: { date: string; questions: number; answerable: number; modes: Record<'vector' | 'keyword' | 'hybrid', SearchMode> } | null
   recherche_reelle: RealSearch | null
-  agent: { date: string; modele: string; contrats: number; dossiers: number; ecarts: number; scores: Record<'etapes_fixes' | 'agent', AgentScore>
-    passages_agent: { verdict: Count; justifie_a_tort: number }[] } | null
+  agent: AgentMeasure | null
+  /** Un second jeu, écrit après la première mesure : l’agent d’aujourd’hui, puis celui de la première mesure. */
+  agent_verifie?: AgentMeasure | null
+  agent_verifie_avant?: AgentMeasure | null
   etude_agent: AgentStudy | null
   recherche_traduite: Bilingual | null
   assistant: AssistantMeasure | null
+  assistant_avant?: AssistantMeasure | null
   reponses: { model: string; date: string; scores: { questions: number; answered_with_right_clause_pct: number
     correct_refusals_pct: number; failed_generations: number; median_seconds: number } }[]
 }

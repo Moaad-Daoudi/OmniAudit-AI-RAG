@@ -37,6 +37,9 @@ def test_the_measures_of_the_repository_are_complete():
     assert missing <= {
         "etude_agent",
         "assistant",
+        "assistant_avant",
+        "agent_verifie",
+        "agent_verifie_avant",
         "recherche_traduite",
     }  # l'étude se lance à part, voir docs/agent.md
     assert {"rules", "both", "recall_gain_pct"} <= result["lecture"].keys()
