@@ -10,7 +10,7 @@ pytest.importorskip("langgraph", reason="agent : reconciliation_service\\.venv, 
 from evaluation.agent_study import SHORT, compare
 from evaluation.compare_agent import Pages, build
 from ia.agent import MAX_TURNS, ContractInvestigator, run_agent_workflow
-from ia.agent_tools import Clause, printed, written
+from ia.agent_tools import Clause, Toolbox, printed, written
 from reconciliation_service.app.agents.llm_client import FakeLLMClient
 from reconciliation_service.app.clients.supplier_map import (
     SupplierRecord,
@@ -394,3 +394,26 @@ def test_effet_du_controle():
     assert compare(rows(True, True, False), rows(False, True, True)) == {"repares": 1, "abimes": 1}
     with pytest.raises(ValueError, match="mêmes écarts"):
         compare(rows(True), [{"dossier": "X", "type": "0", "juste": True}])
+
+
+@pytest.mark.parametrize(
+    ("text", "row"),
+    [
+        ("Joint torique 40 mm 110 unité 2,35 20 % 258,50", True),
+        ("JOINT-T40 Joint torique 40 mm 110 unité 2,35", True),
+        ("Joint torique 40 mm : 10 unités en plus acceptées par le magasin", False),
+        ("Joint torique 40 mm : reliquat de 10 unités", False),
+        ("10 unités livrées en plus avec accord du magasin", False),
+        ("Joint torique 40 mm", False),
+    ],
+)
+def test_une_ligne_du_tableau_n_est_pas_une_remarque(text, row):
+    """Vu au test complet : l'agent recopiait une ligne d'articles comme une remarque du fournisseur."""
+
+    class Line:
+        reference = type("V", (), {"value": "JOINT-T40"})
+        description = type("V", (), {"value": "Joint torique 40 mm"})
+
+    document = type("D", (), {"document": type("L", (), {"lines": [Line]})})
+    box = type("B", (), {"documents": lambda self: {"facture": document}})()
+    assert Toolbox.is_row(box, text) is row

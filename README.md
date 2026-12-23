@@ -96,12 +96,12 @@ Each part is measured on its own, on documents whose right answer is known. Most
 | Component | Automated Suite | Measured results |
 | :--- | :---: | :--- |
 | **OCR (`doc_service`)** | **2,287 pytest** | **FATURA `dev`:** `92.0%` field accuracy (`2.02s` median) · **FATURA `test`:** `90.7%` field accuracy (`2.39s` median, `0` silent errors) |
-| **Contract RAG (`rag_service`)** | **506 pytest** | **47-question gold set (`FastEmbed`):** Hybrid RRF `Recall@1 = 95.0%`, `Recall@3 = 100%`, `Recall@5 = 100%`, `MRR = 0.975`. **134 questions on real public contracts:** right passage first `42.5%`, then `65.7%` with reranking. **French questions on 57 unseen English contracts:** `60.7%`, then `87.1%` once the question is translated and the reranker fine-tuned with LoRA ([method and limits](./docs/recherche.md)) |
+| **Contract RAG (`rag_service`)** | **507 pytest** | **47-question gold set (`FastEmbed`):** Hybrid RRF `Recall@1 = 95.0%`, `Recall@3 = 100%`, `Recall@5 = 100%`, `MRR = 0.975`. **134 questions on real public contracts:** right passage first `42.5%`, then `65.7%` with reranking. **French questions on 57 unseen English contracts:** `60.7%`, then `87.1%` once the question is translated and the reranker fine-tuned with LoRA ([method and limits](./docs/recherche.md)) |
 | **Agents & Math (`reconciliation_service`)** | **55 pytest** | Full coverage of 7 deterministic edge cases (`case_01`–`case_07`), prompt-injection (`CTR-INJ-001`), and abstention (`CTR-NOANS-001`) |
-| **Audit agent (`ia`)** | **114 pytest, with a scripted model** | 48 hand-labelled discrepancies on 8 synthetic contracts: 46 right verdicts, 1 wrongly accepted, against 30 and 3 for the fixed steps. After one more rule, on 27 new discrepancies: 26 right, 0 wrongly accepted ([limits](./docs/agent.md#mesure)) |
+| **Audit agent (`ia`)** | **201 pytest, with a scripted model** | 48 hand-labelled discrepancies on 8 synthetic contracts: 46 right verdicts, 1 wrongly accepted, against 30 and 3 for the fixed steps. After one more rule, on 27 new discrepancies: 26 right, 0 wrongly accepted ([limits](./docs/agent.md#mesure)) |
 | **Assistant (`ia`)** | same suite | 61 frozen questions: 52 right answers, 6 false statements, against 31 and 9 for its first version ([limits](./docs/assistant.md#mesure)) |
-| **Platform (`platform_api`)** | **51 pytest** | Roles, versions, audit log, access from outside |
-| **Frontend (`frontend`)** | **69 Vitest, strict TypeScript** | No type error |
+| **Platform (`platform_api`)** | **56 pytest** | Roles, versions, audit log, access from outside |
+| **Frontend (`frontend`)** | **71 Vitest, strict TypeScript** | No type error |
 
 ---
 
@@ -121,6 +121,7 @@ Each part is measured on its own, on documents whose right answer is known. Most
 - Python 3.11+ and Node.js 20+
 - Ollama with a local model: `ollama pull qwen2.5:7b` (or `phi3.5:3.8b` on a 4 GB GPU)
 - `.env` copied from `.env.example` and filled in
+- For the optional tools of contract search: `.venv\Scripts\python.exe -m pip install -r rag_service\requirements-optional.txt "semantic-kernel>=1.48"`
 - For the audit agent: `reconciliation_service\.venv\Scripts\python.exe -m pip install -r ia\requirements.txt`
 
 ### 1. Check the Machine

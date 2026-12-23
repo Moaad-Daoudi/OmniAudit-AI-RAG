@@ -85,6 +85,10 @@ face à un contrat écrit autrement, elles renvoient surtout l'écart à une per
 Refaite sur le premier jeu, la mesure donne 45 verdicts justes sur 48 au lieu de 46, et aucun écart justifié à tort au lieu d'un.
 La règle rend donc l'agent plus prudent, pas meilleur partout.
 
+Le test complet a ensuite montré une autre faute : l'agent prenait parfois une ligne du tableau des articles pour une remarque, et renvoyait
+l'écart à une personne sans raison. Le code écarte maintenant ces lignes. Contrôle en un passage sur les deux jeux : 45 sur 48 et 26 sur 27,
+sans écart justifié à tort, donc rien de changé ailleurs.
+
 **Limites.**
 
 - Le jeu est petit et écrit par la même équipe que l'agent. Il compare deux méthodes ; il ne prouve pas la qualité sur de vrais contrats.

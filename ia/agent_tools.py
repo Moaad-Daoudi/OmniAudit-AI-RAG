@@ -487,14 +487,25 @@ class Toolbox:
     def mention(self, conclusion: dict) -> str | None:
         """La remarque recopiée par le modèle, si elle est vraiment écrite sur une pièce relue."""
         text = " ".join(str(conclusion.get("mention") or "").split()).strip(" «»\"'")
-        if printed(text):
+        if printed(text) or self.is_row(text):
             return None
         known = " ".join(self.pieces_text.split()).casefold()
-        rows = [
-            line.reference.value for d in self.documents().values() for line in (d.document.lines if d.document else [])
-        ]
-        is_row = any(r and text.startswith(r) for r in rows)  # une ligne d'articles n'est pas une remarque
-        return text if len(text.split()) >= 4 and not is_row and text.casefold() in known else None
+        return text if len(text.split()) >= 4 and text.casefold() in known else None
+
+    def is_row(self, text: str) -> bool:
+        """Vrai pour une ligne du tableau des articles : une fois l'article et les nombres ôtés, il ne reste rien."""
+        lines = [line for d in self.documents().values() for line in (d.document.lines if d.document else [])]
+        if any(line.reference.value and text.startswith(line.reference.value) for line in lines):
+            return True
+        rest, found = text.casefold(), False
+        for line in lines:
+            for value in (line.reference.value, line.description.value):
+                if value and (value := " ".join(value.split()).casefold()) in rest:
+                    rest, found = rest.replace(value, " "), True
+        rest = re.sub(
+            r"\b(?:unité|unités|pièces?|pcs|units?|kg|lots?|boîtes?|cartons?|heures?|jours?|m|l)\b", " ", rest
+        )
+        return found and bool(re.search(r"\d", rest)) and not re.search(r"[^\W\d_]{2,}", rest)
 
     # ---------------------------------------------------------------- citations
     def citations(self, article: str | None) -> list[ContractCitation]:

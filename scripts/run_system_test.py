@@ -68,6 +68,12 @@ def expect(label: str, found: str, wanted: tuple[str, ...], failures: list[str])
     return "**FAILED**"
 
 
+def doubts(report: dict) -> list[str]:
+    """Why a case went to a person: without it, a failed line does not say what to look at."""
+    found = [(f["type"], f.get("contract_analysis") or {}) for f in report.get("findings", [])]
+    return [f"{kind}: {a.get('reasoning_summary', '')}" for kind, a in found if a.get("status") == "ambiguous"]
+
+
 def run_suite(name: str, exe: str, args: list[str]) -> dict:
     env = os.environ.copy()
     env.pop("DOC_SERVICE_FATURA_ROOT", None)
@@ -205,7 +211,9 @@ def main() -> int:
                     timeout=TIMEOUT,
                 )
                 rec_resp.raise_for_status()
-                expect("Live PDF E2E", rec_resp.json()["functional_status"], ("Écart non justifié détecté",), failures)
+                wanted = ("Écart non justifié détecté",)
+                if "FAILED" in expect("Live PDF E2E", rec_resp.json()["functional_status"], wanted, failures):
+                    failures += doubts(rec_resp.json())
                 pdf_e2e_rows.append(
                     format_reconcile_row(
                         "Live PDF E2E (Demo)", "demo_invoice.pdf + PO + GRN + CTR-FR-001", rec_resp.json()

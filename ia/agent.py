@@ -196,7 +196,14 @@ def problem(box: Toolbox, conclusion: dict) -> tuple[str, str] | None:
             "Il reste une pièce à relire",
         )
     if verdict == "a_verifier":
-        if printed(str(conclusion.get("mention") or "")):
+        written_note = " ".join(str(conclusion.get("mention") or "").split())
+        if box.is_row(written_note):
+            message = (
+                "Ce texte est une ligne du tableau des articles : ce n'est pas une remarque. "
+                "Laisse « mention » vide et conclus d'après le contrat, avec un calcul si un article donne un chiffre."
+            )
+            return message, "Ligne d'article écartée : ce n'est pas une remarque"
+        if printed(written_note):
             message = (
                 "Ce texte est imprimé d'avance sur toutes les pièces : ce n'est pas une remarque sur l'écart. "
                 "Laisse « mention » vide et conclus d'après le contrat, avec un calcul si un article donne un chiffre."
