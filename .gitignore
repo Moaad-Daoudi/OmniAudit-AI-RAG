@@ -9,3 +9,4 @@ __pycache__/
 *.log.tmp
 .model-cache/
 doc_service/data/fatura_dev/
+data/dossiers_demo/

@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field
 from ia.agent_tools import (
     CALCULATIONS,
     KEY_PIECE,
+    PRINTED,
     VERDICTS,
     ContractSearch,
     PageReader,
@@ -192,6 +193,12 @@ def problem(box: Toolbox, conclusion: dict) -> tuple[str, str] | None:
             "Il reste une pièce à relire",
         )
     if verdict == "a_verifier":
+        if PRINTED.search(str(conclusion.get("mention") or "")):
+            message = (
+                "Ce texte est imprimé d'avance sur toutes les pièces : ce n'est pas une remarque sur l'écart. "
+                "Laisse « mention » vide et conclus d'après le contrat, avec un calcul si un article donne un chiffre."
+            )
+            return message, "Pied de page écarté : ce n'est pas une remarque"
         return None
     if note := box.mention(conclusion):
         message = (

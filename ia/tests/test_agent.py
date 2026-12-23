@@ -216,6 +216,17 @@ def test_mention_inventee_ou_ligne_ignoree(text):
     assert out.state.reconciliation_result.findings[0].contract_analysis.status == "contradicted_by_clause"
 
 
+def test_pied_de_page_n_est_pas_une_mention():
+    """Vu en usage réel : un pied de page imprimé d'avance envoyait un retard de 3 jours à une personne."""
+    footer = "Document interne de réception - Nordia Industrie SARL."
+    first = ("conclure", {"verdict": "a_verifier", "mention": footer})
+    script = Script([SEARCH], [PENALTY, RECEIPT], [first], [end("penalite_due", article="4")])
+    out, agent = audit(script, retard=8, mentions={"reception": footer})
+    assert out.state.reconciliation_result.findings[0].contract_analysis.status == "contradicted_by_clause"
+    assert out.state.contract_penalties and not out.state.limitations
+    assert any("Pied de page" in step.resultat for step in agent.investigations[0].steps)
+
+
 def test_penalite_sans_taux_refusee():
     script = Script([SEARCH, RECEIPT], [end("penalite_due", article="4")], [AGAIN], [end("aucune_clause")])
     out, _ = audit(script, retard=8)

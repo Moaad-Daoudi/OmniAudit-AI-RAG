@@ -125,6 +125,9 @@ def _number(description: str) -> dict:
 
 
 PIECES = {"facture": "Facture", "commande": "Bon de commande", "reception": "Bon de réception"}
+# Le pied de page d'un modèle de document est imprimé d'avance : ce n'est pas une remarque sur l'écart.
+PRINTED = re.compile(r"document interne|conditions de paiement|commande passée selon|page \d+ ?/ ?\d+", re.IGNORECASE)
+
 # La pièce qui peut porter une mention sur cet écart : elle doit être relue avant de conclure.
 KEY_PIECE = {"late_delivery": "reception", "price_variance": "facture", "quantity_over_po": "facture"}
 VERDICTS = {
@@ -435,6 +438,8 @@ class Toolbox:
     def mention(self, conclusion: dict) -> str | None:
         """La remarque recopiée par le modèle, si elle est vraiment écrite sur une pièce relue."""
         text = " ".join(str(conclusion.get("mention") or "").split()).strip(" «»\"'")
+        if PRINTED.search(text):
+            return None
         known = " ".join(self.pieces_text.split()).casefold()
         rows = [
             line.reference.value for d in self.documents().values() for line in (d.document.lines if d.document else [])

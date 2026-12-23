@@ -151,8 +151,8 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
 
 ### 5. Load the Test Cases & Run Every Test
 ```powershell
-# Create cases from the synthetic PDF bundles (invoice, order, receipt, contract)
-python scripts\seed_live_dossiers.py --limit 10
+# Twelve coherent fictional cases, one per situation: match, delay, price rise, goods billed but not received, scan…
+doc_service\.venv\Scripts\python.exe scripts\dossiers_demo.py
 
 # Run the test suites of the three services + live end-to-end check
 powershell -ExecutionPolicy Bypass -File scripts\run-all-tests.ps1 -Notify
