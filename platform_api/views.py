@@ -8,10 +8,10 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Response
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from . import services as svc
-from .models import AuditLog, Decision, Dossier, Report, Role, Statut
+from .models import AuditLog, Decision, Dossier, Report, Role, Statut, User
 from .security import Current, Database, dossiers_visibles, refuse
 from .workflow import (
     access,
@@ -311,25 +311,45 @@ def journal(
     debut: date | None = None,
     fin: date | None = None,
 ):
-    q = period(select(AuditLog), AuditLog.created_at, debut, fin)
+    """``dossier_id`` accepte aussi un nom de fournisseur, ``acteur`` une adresse, même incomplets."""
+    q = period(
+        select(AuditLog, Dossier.fournisseur, Dossier.contrat, User.email)
+        .outerjoin(Dossier, Dossier.id == AuditLog.dossier_id)
+        .outerjoin(User, User.id == AuditLog.user_id),
+        AuditLog.created_at,
+        debut,
+        fin,
+    )
     if user.role != Role.ADMIN:
         q = q.where(
             AuditLog.dossier_id.in_(select(Dossier.id).where(dossiers_visibles(user)))
         )
-    for col, value in [
-        (AuditLog.dossier_id, dossier_id),
-        (AuditLog.action, categorie),
-        (AuditLog.user_id, acteur),
+    if categorie:
+        q = q.where(AuditLog.action == categorie)
+    for uid, name, value in [
+        (AuditLog.dossier_id, Dossier.fournisseur, dossier_id),
+        (AuditLog.user_id, User.email, acteur),
     ]:
         if value:
-            q = q.where(col == value)
-    total = db.scalar(select(func.count()).select_from(q.subquery()))
-    items = db.scalars(
+            q = q.where(or_(uid == value, name.icontains(value, autoescape=True)))
+    total = db.scalar(
+        select(func.count()).select_from(q.with_only_columns(AuditLog.id).subquery())
+    )
+    rows = db.execute(
         q.order_by(AuditLog.created_at.desc(), AuditLog.id)
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
-    return {"items": list(items), "total": total, "page": page, "page_size": page_size}
+    items = [
+        {
+            **{c.key: getattr(line, c.key) for c in AuditLog.__table__.columns},
+            "fournisseur": supplier,
+            "contrat": contract,
+            "personne": email,
+        }
+        for line, supplier, contract, email in rows
+    ]
+    return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 
 @router.get("/fournisseurs")

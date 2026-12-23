@@ -21,7 +21,7 @@ export type ServiceHealth = {
   ia: {
     mode: 'reelle' | 'simulee' | 'inconnue' | 'aucune'
     modele?: string | null
-    embeddings?: string | null
+    embeddings?: string | null; reclassement?: boolean; affine?: boolean
     agent?: boolean
     tolerances?: {
       rounding_epsilon?: string
@@ -60,7 +60,7 @@ export type Precedent = { dossier_id: string; fournisseur: string; decision: Rev
 export type Agreement = { decisions: number; comparables: number; suivies: number
   contraires: { dossier_id: string; fournisseur: string; statut: Summary['status']; decision: Review['decision']; motif: string }[] }
 type History = { decisions: (Review & { id: string; report_version: number; created_at: string; user_id: string })[] }
-type Event = { id: string; action: string; dossier_id: string | null; user_id: string; created_at: string }
+type Event = { id: string; action: string; dossier_id: string | null; user_id: string; created_at: string; fournisseur: string | null; contrat: string | null; personne: string | null }
 type Page<T> = { items: T[]; page: number; page_size: number; total: number }
 type Filters = Record<string, string>
 const root = '/api/v1'

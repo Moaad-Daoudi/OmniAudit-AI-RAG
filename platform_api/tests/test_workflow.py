@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from platform_api import services
 from platform_api.main import create_app
-from platform_api.models import Dossier, Statut, User
+from platform_api.models import Dossier, Role, Statut, User
 from platform_api.security import token
 
 
@@ -307,7 +307,14 @@ def test_remplacement_et_droits(api, dossier, upstream, monkeypatch):
         "approbateur",
         409,
     )
-    assert api("journal?page_size=1&categorie=import")["total"] == 5
+    line = api("journal?page_size=1&categorie=import")
+    assert line["total"] == 5
+    name, person = line["items"][0]["fournisseur"], line["items"][0]["personne"]
+    assert name and "@" in person
+    for wanted in (f"dossier_id={name[:4].upper()}", f"acteur={person[:5]}"):
+        assert api(f"journal?categorie=import&{wanted}")["total"] == 5
+    assert not api("journal?dossier_id=%25")["total"]
+    assert not api("journal?acteur=personne")["total"]
 
 
 def test_image_de_page(api, dossier, upstream, monkeypatch):
@@ -354,3 +361,12 @@ def test_minio(monkeypatch):
     monkeypatch.setattr(httpx, "put", put)
     monkeypatch.setattr(services, "call", ingest)
     assert services.ingest("test", data, digest) == "minio"
+
+
+def test_l_approbateur_se_designe_par_son_adresse(api, seeded):
+    with Session(seeded) as db:
+        people = {u.role: u.email for u in db.scalars(select(User))}
+    body = {"fournisseur": "Atlas", "contrat": "CTR-FR-001"}
+    wanted = people[Role.APPROBATEUR].upper()
+    assert api("dossiers", {**body, "affectation_id": wanted}, expected=201)["id"]
+    api("dossiers", {**body, "affectation_id": people[Role.ANALYSTE]}, expected=422)

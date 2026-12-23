@@ -298,8 +298,8 @@ function Filters({ journal = false }: { journal?: boolean }) {
     {journal ? <>
       <label>Action<select name="categorie" defaultValue={params.get('categorie') ?? ''}><option value="">Toutes</option>
         {Object.entries(actions).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-      <label>Dossier<input type="text" name="dossier_id" placeholder="Identifiant complet" defaultValue={params.get('dossier_id') ?? ''}/></label>
-      <label>Personne<input type="text" name="acteur" placeholder="Identifiant complet" defaultValue={params.get('acteur') ?? ''}/></label>
+      <label>Dossier<input type="text" name="dossier_id" placeholder="Fournisseur" defaultValue={params.get('dossier_id') ?? ''}/></label>
+      <label>Personne<input type="text" name="acteur" placeholder="Adresse" defaultValue={params.get('acteur') ?? ''}/></label>
     </> : <>
       <label>Fournisseur<input type="text" name="fournisseur" placeholder="Nom ou début du nom" autoComplete="off" defaultValue={params.get('fournisseur') ?? ''}/></label>
       <label>Risque<select name="risque" defaultValue={params.get('risque') ?? ''}>
@@ -507,6 +507,11 @@ function ContractsView({ api, title }: { api: HttpApi; title: string }) {
   </>
 }
 
+const rights: Record<string, string> = {
+  'dossiers:lecture': 'consulter', 'dossiers:creation': 'créer un dossier', 'dossiers:traitement': 'ajouter les pièces et lancer un contrôle',
+  'dossiers:decision': 'décider', 'utilisateurs:gestion': 'gérer les comptes',
+}
+
 function UsersView({ api, currentId }: { api: HttpApi; currentId: string }) {
   const [refresh, setRefresh] = useState(0)
   const { run, busy, notice } = useAction()
@@ -516,7 +521,7 @@ function UsersView({ api, currentId }: { api: HttpApi; currentId: string }) {
     {notice}
     <Remote load={load}>{data => <div className="sheet scroll">
       <h2>{data.total} compte{data.total > 1 && 's'}</h2>
-      <table><thead><tr><th>E-mail</th><th>Rôle</th><th>Permissions</th><th>Statut</th></tr></thead><tbody>
+      <table><thead><tr><th>E-mail</th><th>Rôle</th><th>Peut</th><th>Statut</th></tr></thead><tbody>
         {data.items.map(u => <tr key={u.id}>
           <td><b>{u.email}</b>{u.id === currentId && <small>Compte en cours</small>}</td>
           <td>
@@ -533,7 +538,7 @@ function UsersView({ api, currentId }: { api: HttpApi; currentId: string }) {
               <option value="admin">admin</option>
             </select>
           </td>
-          <td><small>{u.permissions.join(', ')}</small></td>
+          <td>{u.permissions.map(p => rights[p] ?? p).join(', ')}</td>
           <td>{u.active ? 'Actif' : 'Désactivé'}</td>
         </tr>)}
       </tbody></table>
@@ -566,7 +571,7 @@ function NewCase({ api }: { api: HttpApi }) {
         title="Lettres, chiffres, tirets, sans espace" placeholder="CTR-FR-001" required/></label>
       <datalist id="contrats">{options(known.map(r => r.contrat))}</datalist>
       <details><summary>Choisir l’approbateur</summary>
-        <label>Identifiant de l’approbateur<input name="affectation_id"/>
+        <label>Adresse de l’approbateur<input name="affectation_id" autoComplete="off"/>
           <small>Inutile s’il n’y a qu’un approbateur actif : il est choisi automatiquement.</small></label>
       </details>
       {notice}<button className="primary" disabled={busy}>Créer et ajouter les PDF</button>
@@ -584,9 +589,9 @@ function Journal({ api, title }: { api: HttpApi; title: string }) {
         <div className="flow"><button disabled={page <= 1} onClick={() => go(page - 1)}>Précédent</button>
           <button disabled={page * data.page_size >= data.total} onClick={() => go(page + 1)}>Suivant</button></div>
       </div>
-      <table><thead><tr><th>Date</th><th>Action</th><th>Dossier</th><th>Acteur</th></tr></thead>
+      <table><thead><tr><th>Date</th><th>Action</th><th>Dossier</th><th>Personne</th></tr></thead>
         <tbody>{data.items.map(event => <tr key={event.id}><td className="once">{timestamp(event.created_at)}</td><td>{actions[event.action] ?? event.action}</td>
-          <td>{event.dossier_id ? <Link to={'/dossiers/' + event.dossier_id} title={event.dossier_id}>{'N° ' + event.dossier_id.slice(0, 8)}</Link> : missing}</td>
-          <td title={event.user_id ?? undefined}>{event.user_id?.slice(0, 8) ?? missing}</td></tr>)}</tbody></table>
+          <td>{event.dossier_id ? <Link to={'/dossiers/' + event.dossier_id} title={event.dossier_id}>{event.fournisseur ?? 'N° ' + event.dossier_id.slice(0, 8)}</Link> : missing}{event.contrat && <small>{event.contrat}</small>}</td>
+          <td>{event.personne ?? event.user_id?.slice(0, 8) ?? missing}</td></tr>)}</tbody></table>
     </div>}</Remote></>
 }

@@ -82,6 +82,7 @@ export function HealthView({ api }: { api: HttpApi }) {
             {s.ia.modele && <div><dt>Modèle de langage</dt><dd>{s.ia.modele}</dd></div>}
             {s.ia.agent != null && s.ia.mode === 'reelle' && <div><dt>Lecture du contrat</dt><dd>{s.ia.agent ? 'Agent qui choisit ses outils' : 'Étapes fixes'}</dd></div>}
             {s.ia.embeddings && <div><dt>Modèle de recherche</dt><dd>{s.ia.embeddings.split('/').pop()}</dd></div>}
+            {s.ia.reclassement != null && <div><dt>Relecture des passages</dt><dd>{!s.ia.reclassement ? 'Absente' : s.ia.affine ? 'Modèle affiné sur des contrats' : 'Modèle d’origine'}</dd></div>}
           </dl>}
         </section>
       })}</div>

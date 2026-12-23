@@ -453,7 +453,7 @@ input[type=range] {border:0;padding:0;background:none;accent-color:var(--primary
 .quality svg circle {fill:var(--chart);stroke:var(--paper);stroke-width:2}
 .quality svg .target {fill:transparent;stroke:none}
 .limit {border-left:2px solid var(--line);padding-left:14px;margin-top:16px}
-.services {display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 40px}
+.services {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 48px}
 .services .sheet {background:none;border:0;border-top:1px solid var(--line);padding:20px 0}
 .facts {margin-top:14px}
 .facts div {display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--line)}

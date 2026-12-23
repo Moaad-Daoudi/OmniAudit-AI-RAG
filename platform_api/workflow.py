@@ -11,7 +11,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, Form, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from . import services as svc
@@ -131,7 +131,14 @@ def failure(db, user, d, message):
 @router.post("/dossiers", status_code=201)
 def create(body: Creation, user: Writer, db: Database):
     if body.affectation_id:
-        reviewer = db.get(User, body.affectation_id)
+        reviewer = db.scalar(
+            select(User).where(
+                or_(
+                    User.id == body.affectation_id,
+                    User.email == body.affectation_id.lower(),
+                )
+            )
+        )
     else:
         reviewers = db.scalars(
             select(User).where(User.active, User.role == Role.APPROBATEUR).limit(2)
