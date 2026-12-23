@@ -33,6 +33,9 @@ jobs:
             paquets: -r platform_api/requirements.txt
             tests: platform_api
             lecture: true
+          - nom: Connecteur MCP
+            paquets: -r connecteur_mcp/requirements.txt
+            tests: connecteur_mcp
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
