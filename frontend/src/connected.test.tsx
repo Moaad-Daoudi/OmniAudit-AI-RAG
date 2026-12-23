@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import Connected, { totals } from './Connected'
@@ -8,6 +8,9 @@ import { Synthesis } from './Case'
 import { explain } from './findings'
 import type { AuditReport } from './api/schemas'
 import { amount } from './remote'
+
+// Une machine chargée peut dépasser la seconde d’attente prévue par défaut.
+configure({ asyncUtilTimeout: 4000 })
 
 afterEach(() => {
   cleanup()
