@@ -500,3 +500,5 @@ input[type=range] {border:0;padding:0;background:none;accent-color:var(--primary
   .parcours>li::after {display:none}
   .sheet {padding:18px 16px}
 }
+form.sheet.flow>label {flex:1 1 130px;min-width:0;max-width:240px}
+form.sheet.flow>label>:is(input,select) {width:100%;min-width:0}
