@@ -77,7 +77,7 @@
     "justes": 46,
     "total": 48
    },
-   "justifie_a_tort": 0,
+   "justifie_a_tort": 1,
    "article": {
     "justes": 40,
     "total": 42
@@ -86,7 +86,7 @@
     "justes": 9,
     "total": 9
    },
-   "duree_mediane_s": 3.93,
+   "duree_mediane_s": 4.3,
    "familles": {
     "simple": {
      "justes": 15,
@@ -145,21 +145,21 @@
     "justes": 46,
     "total": 48
    },
-   "justifie_a_tort": 0
+   "justifie_a_tort": 1
   },
   {
    "verdict": {
     "justes": 46,
     "total": 48
    },
-   "justifie_a_tort": 0
+   "justifie_a_tort": 1
   },
   {
    "verdict": {
     "justes": 46,
     "total": 48
    },
-   "justifie_a_tort": 0
+   "justifie_a_tort": 1
   }
  ],
  "details": {
@@ -181,7 +181,7 @@
     "penalite": null,
     "explication": "Clause 2, 2.1, 2.2 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: price_revision_date=date anniversaire, price_revision_cap_percent=3. The audit engine must compute any amount; human validation is required.",
     "dossier": "M1-a",
-    "duree_s": 0.02
+    "duree_s": 0.03
    },
    {
     "type": "quantity_over_po",
@@ -199,7 +199,7 @@
     "penalite": null,
     "explication": "Clause 4.2 retrieved for quantity_over_po; the clause plausibly covers this discrepancy. Extracted parameters: tolerance_percent=5. The audit engine must compute any amount; human validation is required.",
     "dossier": "M1-a",
-    "duree_s": 0.02
+    "duree_s": 0.03
    },
    {
     "type": "late_delivery",
@@ -217,7 +217,7 @@
     "penalite": true,
     "explication": "Clause 4.3 retrieved for late_delivery; the clause plausibly covers this discrepancy. Extracted parameters: penalty_rate_percent=0.5, penalty_rate_period=jour, penalty_cap_percent=10. Context only, not evidence: delivery clause 4. The audit engine must compute any amount; human validation is required.",
     "dossier": "M1-a",
-    "duree_s": 0.02
+    "duree_s": 0.03
    },
    {
     "type": "price_variance",
@@ -236,7 +236,7 @@
     "penalite": null,
     "explication": "Clause 2, 2.1, 2.2 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: price_revision_date=date anniversaire, price_revision_cap_percent=3. The audit engine must compute any amount; human validation is required.",
     "dossier": "M1-b",
-    "duree_s": 0.02
+    "duree_s": 0.79
    },
    {
     "type": "quantity_over_po",
@@ -254,7 +254,7 @@
     "penalite": null,
     "explication": "Clause 4.2 retrieved for quantity_over_po; the clause plausibly covers this discrepancy. Extracted parameters: tolerance_percent=5. The audit engine must compute any amount; human validation is required.",
     "dossier": "M1-b",
-    "duree_s": 0.02
+    "duree_s": 0.79
    },
    {
     "type": "late_delivery",
@@ -272,7 +272,7 @@
     "penalite": true,
     "explication": "Clause 4.3 retrieved for late_delivery; the clause plausibly covers this discrepancy. Extracted parameters: penalty_rate_percent=0.5, penalty_rate_period=jour, penalty_cap_percent=10. Context only, not evidence: delivery clause 4. The audit engine must compute any amount; human validation is required.",
     "dossier": "M1-b",
-    "duree_s": 0.02
+    "duree_s": 0.79
    },
    {
     "type": "price_variance",
@@ -328,7 +328,7 @@
     "penalite": null,
     "explication": "Clause 2 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: price_revision_cap_percent=1.5. The audit engine must compute any amount; human validation is required.",
     "dossier": "M2-a",
-    "duree_s": 0.02
+    "duree_s": 0.16
    },
    {
     "type": "quantity_over_po",
@@ -346,7 +346,7 @@
     "penalite": null,
     "explication": "Clause 3.1 retrieved for quantity_over_po; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
     "dossier": "M2-a",
-    "duree_s": 0.02
+    "duree_s": 0.16
    },
    {
     "type": "late_delivery",
@@ -362,7 +362,7 @@
     "penalite": false,
     "explication": "No clause covering late-delivery penalties passed the relevance threshold for late_delivery; no conclusion can be drawn from the contract. Context only, not evidence: delivery clause 3, 3.2. The audit engine must compute any amount; human validation is required.",
     "dossier": "M2-a",
-    "duree_s": 0.02
+    "duree_s": 0.16
    },
    {
     "type": "price_variance",
@@ -380,7 +380,7 @@
     "penalite": null,
     "explication": "Clause 2 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: price_revision_cap_percent=1.5. The audit engine must compute any amount; human validation is required.",
     "dossier": "M2-b",
-    "duree_s": 0.02
+    "duree_s": 0.01
    },
    {
     "type": "quantity_over_po",
@@ -398,7 +398,7 @@
     "penalite": null,
     "explication": "Clause 3.1 retrieved for quantity_over_po; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
     "dossier": "M2-b",
-    "duree_s": 0.02
+    "duree_s": 0.01
    },
    {
     "type": "late_delivery",
@@ -414,7 +414,7 @@
     "penalite": false,
     "explication": "No clause covering late-delivery penalties passed the relevance threshold for late_delivery; no conclusion can be drawn from the contract. Context only, not evidence: delivery clause 3, 3.2. The audit engine must compute any amount; human validation is required.",
     "dossier": "M2-b",
-    "duree_s": 0.02
+    "duree_s": 0.01
    },
    {
     "type": "price_variance",
@@ -432,7 +432,7 @@
     "penalite": null,
     "explication": "Clause 2.2 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: price_revision_cap_percent=2. The audit engine must compute any amount; human validation is required.",
     "dossier": "M3-a",
-    "duree_s": 0.02
+    "duree_s": 0.16
    },
    {
     "type": "quantity_over_po",
@@ -450,7 +450,7 @@
     "penalite": null,
     "explication": "Clause 4.1 retrieved for quantity_over_po; the clause plausibly covers this discrepancy. Extracted parameters: tolerance_percent=3. The audit engine must compute any amount; human validation is required.",
     "dossier": "M3-a",
-    "duree_s": 0.02
+    "duree_s": 0.16
    },
    {
     "type": "late_delivery",
@@ -468,7 +468,7 @@
     "penalite": true,
     "explication": "Clause 4.2 retrieved for late_delivery; the clause plausibly covers this discrepancy. Extracted parameters: penalty_rate_percent=0.4, penalty_rate_period=day, penalty_cap_percent=6. Context only, not evidence: delivery clause 4. The audit engine must compute any amount; human validation is required.",
     "dossier": "M3-a",
-    "duree_s": 0.02
+    "duree_s": 0.16
    },
    {
     "type": "price_variance",
@@ -540,7 +540,7 @@
     "penalite": null,
     "explication": "Clause 2 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: price_revision_cap_percent=5. The audit engine must compute any amount; human validation is required.",
     "dossier": "M4-a",
-    "duree_s": 0.02
+    "duree_s": 0.04
    },
    {
     "type": "quantity_over_po",
@@ -556,7 +556,7 @@
     "penalite": null,
     "explication": "No clause covering quantity tolerance passed the relevance threshold for quantity_over_po; no conclusion can be drawn from the contract. The audit engine must compute any amount; human validation is required.",
     "dossier": "M4-a",
-    "duree_s": 0.02
+    "duree_s": 0.04
    },
    {
     "type": "late_delivery",
@@ -574,7 +574,7 @@
     "penalite": null,
     "explication": "Clause 4.2 retrieved for late_delivery; the clause plausibly covers this discrepancy. Extracted parameters: penalty_rate_percent=1.5, penalty_rate_period=semaine, penalty_cap_percent=9. The audit engine must compute any amount; human validation is required.",
     "dossier": "M4-a",
-    "duree_s": 0.02
+    "duree_s": 0.04
    },
    {
     "type": "price_variance",
@@ -853,7 +853,7 @@
     "penalite": null,
     "explication": "Clause 2, 2.1 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: price_revision_cap_percent=6. The audit engine must compute any amount; human validation is required.",
     "dossier": "M7-b",
-    "duree_s": 0.03
+    "duree_s": 0.02
    },
    {
     "type": "quantity_over_po",
@@ -872,7 +872,7 @@
     "penalite": null,
     "explication": "Clause 3.1, 6 retrieved for quantity_over_po; the clause plausibly covers this discrepancy. Extracted parameters: tolerance_percent=5. The audit engine must compute any amount; human validation is required.",
     "dossier": "M7-b",
-    "duree_s": 0.03
+    "duree_s": 0.02
    },
    {
     "type": "price_variance",
@@ -1036,9 +1036,9 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La hausse de 2.5% est inférieure au plafond de 3% autorisé par l'article 2.2.",
+    "explication": "Hausse de 2,5 % pour 3 % autorisés, d'après l'article 2.2 : le plafond est respecté.",
     "dossier": "M1-a",
-    "duree_s": 3.49,
+    "duree_s": 3.81,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2.2, 2, 2.1",
      "recalculer_ecart(hausse maximale pourcent : 3) → Hausse de 2,5 % pour 3 % autorisés",
@@ -1059,9 +1059,9 @@
      "4.2"
     ],
     "penalite": null,
-    "explication": "La tolérance de 4 % en trop est dans la clause 4.2, qui accepte une tolérance de 5 %.",
+    "explication": "4 % en trop pour 5 % tolérés, d'après l'article 4.2 : la tolérance est respectée.",
     "dossier": "M1-a",
-    "duree_s": 3.93,
+    "duree_s": 4.15,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur ENG-10) → Articles 4.2, 4.3",
      "recalculer_ecart(tolerance : 5, unite : pourcent) → 4 % en trop pour 5 % tolérés",
@@ -1082,9 +1082,9 @@
      "4.3"
     ],
     "penalite": true,
-    "explication": "Le retard de 6 jours de livraison est couvert par la clause 4.3 qui impose une pénalité de 0,5 % par jour, plafonnée à 10 % du montant hors taxes de la commande.",
+    "explication": "6 jour(s) × 0,5 % = 3 % (plafond : 10 %), d'après l'article 4.3 : une pénalité est due.",
     "dossier": "M1-a",
-    "duree_s": 4.09,
+    "duree_s": 4.47,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 4.3, 4, 4.1",
      "recalculer_ecart(taux pourcent : 0.5, periode : jour, plafond pourcent : 10) → 6 jour(s) × 0,5 % = 3 % (plafond : 10 %)",
@@ -1105,9 +1105,9 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La hausse de 5% dépasse le plafond de 3% autorisé par l'article 2.2.",
+    "explication": "Hausse de 5 % pour 3 % autorisés, d'après l'article 2.2 : le plafond est dépassé.",
     "dossier": "M1-b",
-    "duree_s": 3.08,
+    "duree_s": 3.64,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2.2, 2, 2.1",
      "recalculer_ecart(hausse maximale pourcent : 3) → Hausse de 5 % pour 3 % autorisés",
@@ -1128,11 +1128,11 @@
      "4.2"
     ],
     "penalite": null,
-    "explication": "La tolérance de 5% sur la quantité n'est pas respectée.",
+    "explication": "8 % en trop pour 5 % tolérés, d'après l'article 4.2 : la tolérance est dépassée.",
     "dossier": "M1-b",
-    "duree_s": 3.01,
+    "duree_s": 4.94,
     "etapes": [
-     "chercher_clause(tolérance quantité en trop) → Article 4.2",
+     "chercher_clause(tolérance quantité reçue sur ENG-20) → Article 4.2",
      "recalculer_ecart(tolerance : 5, unite : pourcent) → 8 % en trop pour 5 % tolérés",
      "relire_piece() → Facture relue"
     ]
@@ -1151,12 +1151,12 @@
      "4.3"
     ],
     "penalite": true,
-    "explication": "Le retard de 25 jours de livraison est couvert par l'article 4.3 qui impose une pénalité de 0,5 % par jour, plafonnée à 10 % du montant hors taxes de la commande.",
+    "explication": "25 jour(s) × 0,5 % = 12,5 %, ramenés au plafond de 10 %, d'après l'article 4.3 : une pénalité est due.",
     "dossier": "M1-b",
-    "duree_s": 4.21,
+    "duree_s": 4.72,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 4.3, 4, 4.1",
-     "recalculer_ecart(taux pourcent : 0.5, periode : jour, plafond pourcent : 10) → 25 jour(s) × 0,5 % = 12,5 %, ramenés au plafond de 10 %",
+     "recalculer_ecart(plafond pourcent : 10, taux pourcent : 0.5, periode : jour) → 25 jour(s) × 0,5 % = 12,5 %, ramenés au plafond de 10 %",
      "relire_piece() → Bon de réception relu"
     ]
    },
@@ -1175,9 +1175,9 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La hausse de 5% dépasse la limite maximale de 3% autorisée par l'article 2.2 du contrat. Une confirmation orale de l'augmentation par le responsable des achats est nécessaire.",
+    "explication": "La hausse de 5 % dépasse la limite maximale de 3 % autorisée par l'article 2.2 du contrat. Une confirmation orale de l'augmentation par le responsable des achats ne suffit pas.",
     "dossier": "M1-c",
-    "duree_s": 5.15,
+    "duree_s": 6.24,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2.2, 2, 2.1",
      "recalculer_ecart(hausse maximale pourcent : 3) → Hausse de 5 % pour 3 % autorisés",
@@ -1201,10 +1201,10 @@
     "penalite": null,
     "explication": "La pièce porte la mention « date de livraison repoussée d'une semaine à la demande de l'acheteur. ». Une personne doit la confirmer.",
     "dossier": "M1-c",
-    "duree_s": 7.95,
+    "duree_s": 8.6,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 4.3, 4, 4.1",
-     "recalculer_ecart(taux pourcent : 0.5, periode : jour, plafond pourcent : 10) → 8 jour(s) × 0,5 % = 4 % (plafond : 10 %)",
+     "recalculer_ecart(periode : jour, plafond pourcent : 10, taux pourcent : 0.5) → 8 jour(s) × 0,5 % = 4 % (plafond : 10 %)",
      "relire_piece() → Bon de réception relu",
      "verifier() → refus : La mention « date de livraison repoussée d'une semaine à la demande de l'acheteur. » demande une confirmation"
     ]
@@ -1223,9 +1223,9 @@
      "2"
     ],
     "penalite": null,
-    "explication": "La hausse de 1% est inférieure à l'augmentation maximale autorisée de 1.5% selon l'article 2.",
+    "explication": "Hausse de 1 % pour 1,5 % autorisés, d'après l'article 2 : le plafond est respecté.",
     "dossier": "M2-a",
-    "duree_s": 3.18,
+    "duree_s": 3.71,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2, 3, 3.1",
      "recalculer_ecart(hausse maximale pourcent : 1.5) → Hausse de 1 % pour 1,5 % autorisés",
@@ -1246,9 +1246,9 @@
      "3.1"
     ],
     "penalite": null,
-    "explication": "L'écart de 1.60% en plus est inférieur à la tolérance de 2% admise par l'article 3.1.",
+    "explication": "1,6 % en trop pour 2 % tolérés, d'après l'article 3.1 : la tolérance est respectée.",
     "dossier": "M2-a",
-    "duree_s": 3.3,
+    "duree_s": 3.43,
     "etapes": [
      "chercher_clause(tolérance quantité en trop) → Articles 3.1, 3.2, 5",
      "recalculer_ecart(tolerance : 2, unite : pourcent) → 1,6 % en trop pour 2 % tolérés",
@@ -1269,9 +1269,9 @@
      "3.2"
     ],
     "penalite": true,
-    "explication": "Le contrat impose une retenue de 1 % par jour de retard, sans pouvoir dépasser 12 % du montant de la commande.",
+    "explication": "3 jour(s) × 1 % = 3 % (plafond : 12 %), d'après l'article 3.2 : une pénalité est due.",
     "dossier": "M2-a",
-    "duree_s": 3.56,
+    "duree_s": 4.3,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 3.2, 4, 3, 5",
      "recalculer_ecart(taux pourcent : 1, periode : jour, plafond pourcent : 12) → 3 jour(s) × 1 % = 3 % (plafond : 12 %)",
@@ -1292,9 +1292,9 @@
      "2"
     ],
     "penalite": null,
-    "explication": "La hausse de 5% ne dépasse pas l'augmentation maximale autorisée de 1.5% selon l'article 2.",
+    "explication": "Hausse de 5 % pour 1,5 % autorisés, d'après l'article 2 : le plafond est dépassé.",
     "dossier": "M2-b",
-    "duree_s": 3.19,
+    "duree_s": 3.3,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2, 3, 3.1",
      "recalculer_ecart(hausse maximale pourcent : 1.5) → Hausse de 5 % pour 1,5 % autorisés",
@@ -1315,9 +1315,9 @@
      "3.1"
     ],
     "penalite": null,
-    "explication": "L'écart de 4 % en plus sur la quantité reçue est supérieur à la tolérance de 2 % admise par l'article 3.1 du contrat.",
+    "explication": "4 % en trop pour 2 % tolérés, d'après l'article 3.1 : la tolérance est dépassée.",
     "dossier": "M2-b",
-    "duree_s": 3.58,
+    "duree_s": 3.79,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur facture) → Articles 3.1, 3.2, 5, 4",
      "recalculer_ecart(tolerance : 2, unite : pourcent) → 4 % en trop pour 2 % tolérés",
@@ -1338,12 +1338,12 @@
      "3.2"
     ],
     "penalite": true,
-    "explication": "Le contrat impose une retenue de 1 % par jour de retard, plafonnée à 12 %, qui s'applique bien à ce cas avec un retard de 14 jours.",
+    "explication": "14 jour(s) × 1 % = 14 %, ramenés au plafond de 12 %, d'après l'article 3.2 : une pénalité est due.",
     "dossier": "M2-b",
-    "duree_s": 3.86,
+    "duree_s": 3.95,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 3.2, 4, 3, 5",
-     "recalculer_ecart(plafond pourcent : 12, taux pourcent : 1, periode : jour) → 14 jour(s) × 1 % = 14 %, ramenés au plafond de 12 %",
+     "recalculer_ecart(taux pourcent : 1, periode : jour, plafond pourcent : 12) → 14 jour(s) × 1 % = 14 %, ramenés au plafond de 12 %",
      "relire_piece() → Bon de réception relu"
     ]
    },
@@ -1361,9 +1361,9 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La hausse de 1% est inférieure à la limite maximale de 2% autorisée par l'article 2.2 du contrat.",
+    "explication": "Hausse de 1 % pour 2 % autorisés, d'après l'article 2.2 : le plafond est respecté.",
     "dossier": "M3-a",
-    "duree_s": 3.21,
+    "duree_s": 3.57,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2, 2.2, 2.1",
      "recalculer_ecart(hausse maximale pourcent : 2) → Hausse de 1 % pour 2 % autorisés",
@@ -1384,9 +1384,9 @@
      "4.1"
     ],
     "penalite": null,
-    "explication": "La tolérance de 2% en trop est inférieure à la tolérance de 3% mentionnée dans l'article 4.1.",
+    "explication": "2 % en trop pour 3 % tolérés, d'après l'article 4.1 : la tolérance est respectée.",
     "dossier": "M3-a",
-    "duree_s": 3.93,
+    "duree_s": 4.6,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur FLT-01) → Article 4.1",
      "recalculer_ecart(tolerance : 3, unite : pourcent) → 2 % en trop pour 3 % tolérés",
@@ -1407,9 +1407,9 @@
      "4.2"
     ],
     "penalite": true,
-    "explication": "Le contrat impose une pénalité de 0.4% par jour de retard, plafonnée à 6% du montant de la commande.",
+    "explication": "5 jour(s) × 0,4 % = 2 % (plafond : 6 %), d'après l'article 4.2 : une pénalité est due.",
     "dossier": "M3-a",
-    "duree_s": 4.35,
+    "duree_s": 5.06,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 4.2, 4, 3, 5",
      "recalculer_ecart(taux pourcent : 0.4, periode : jour, plafond pourcent : 6) → 5 jour(s) × 0,4 % = 2 % (plafond : 6 %)",
@@ -1430,9 +1430,9 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La hausse de 5% dépasse la limite maximale autorisée de 2%.",
+    "explication": "Hausse de 5 % pour 2 % autorisés, d'après l'article 2.2 : le plafond est dépassé.",
     "dossier": "M3-b",
-    "duree_s": 2.99,
+    "duree_s": 4.1,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2, 2.2, 2.1",
      "recalculer_ecart(hausse maximale pourcent : 2) → Hausse de 5 % pour 2 % autorisés",
@@ -1453,9 +1453,9 @@
      "4.1"
     ],
     "penalite": null,
-    "explication": "La tolérance de 3% sur la quantité reçue est dépassée de 6%.",
+    "explication": "6 % en trop pour 3 % tolérés, d'après l'article 4.1 : la tolérance est dépassée.",
     "dossier": "M3-b",
-    "duree_s": 3.27,
+    "duree_s": 3.47,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur facture) → Articles 4.1, 3, 4.2, 2",
      "recalculer_ecart(tolerance : 3, unite : pourcent) → 6 % en trop pour 3 % tolérés",
@@ -1476,12 +1476,12 @@
      "4.2"
     ],
     "penalite": true,
-    "explication": "Le contrat prévoit une pénalité de 0,4% par jour de retard, plafonnée à 6% de la valeur de la commande. Le retard de 20 jours entraîne une pénalité de 8%, qui est ramenée au plafond de 6%.",
+    "explication": "20 jour(s) × 0,4 % = 8 %, ramenés au plafond de 6 %, d'après l'article 4.2 : une pénalité est due.",
     "dossier": "M3-b",
-    "duree_s": 4.55,
+    "duree_s": 4.48,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 4.2, 4, 3, 5",
-     "recalculer_ecart(taux pourcent : 0.4, periode : jour, plafond pourcent : 6) → 20 jour(s) × 0,4 % = 8 %, ramenés au plafond de 6 %",
+     "recalculer_ecart(plafond pourcent : 6, taux pourcent : 0.4, periode : jour) → 20 jour(s) × 0,4 % = 8 %, ramenés au plafond de 6 %",
      "relire_piece() → Bon de réception relu"
     ]
    },
@@ -1499,9 +1499,9 @@
      "2"
     ],
     "penalite": null,
-    "explication": "La hausse de 4% est inférieure à la hausse maximale autorisée de 5%.",
+    "explication": "Hausse de 4 % pour 5 % autorisés, d'après l'article 2 : le plafond est respecté.",
     "dossier": "M4-a",
-    "duree_s": 3.02,
+    "duree_s": 3.05,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2, 4.1",
      "recalculer_ecart(hausse maximale pourcent : 5) → Hausse de 4 % pour 5 % autorisés",
@@ -1522,9 +1522,9 @@
      "4.1"
     ],
     "penalite": null,
-    "explication": "La clause 4.1 de la facture autorise un dépassement de 20 unités par ligne de commande.",
+    "explication": "15 unité(s) en trop pour 20 unité(s) tolérés, d'après l'article 4.1 : la tolérance est respectée.",
     "dossier": "M4-a",
-    "duree_s": 3.83,
+    "duree_s": 3.96,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur la facture) → Articles 4.1, 3, 4.2, 5",
      "recalculer_ecart(tolerance : 20, unite : unites) → 15 unité(s) en trop pour 20 unité(s) tolérés",
@@ -1546,9 +1546,9 @@
      "4.2"
     ],
     "penalite": null,
-    "explication": "Le retard de 5 jours ne dépasse pas le plafond de 9% fixé par la clause 4.2.",
+    "explication": "0 semaine(s) complète(s) × 1,5 % = 0 % (plafond : 9 %), d'après l'article 4.2 : aucune pénalité n'est due.",
     "dossier": "M4-a",
-    "duree_s": 3.8,
+    "duree_s": 3.9,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 4.2, 3",
      "recalculer_ecart(taux pourcent : 1.5, periode : semaine, plafond pourcent : 9) → 0 semaine(s) complète(s) × 1,5 % = 0 % (plafond : 9 %)",
@@ -1570,9 +1570,9 @@
      "4.1"
     ],
     "penalite": null,
-    "explication": "La hausse de 8% dépasse la limite maximale autorisée de 5%.",
+    "explication": "Hausse de 8 % pour 5 % autorisés, d'après l'article 4.1 : le plafond est dépassé.",
     "dossier": "M4-b",
-    "duree_s": 2.93,
+    "duree_s": 2.99,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2, 4.1",
      "recalculer_ecart(hausse maximale pourcent : 5) → Hausse de 8 % pour 5 % autorisés",
@@ -1593,9 +1593,9 @@
      "4.1"
     ],
     "penalite": null,
-    "explication": "La clause 4.1 de la facture autorise un dépassement de 20 unités par ligne de commande, ce qui est respecté dans ce cas avec 30 unités en trop.",
+    "explication": "30 unité(s) en trop pour 20 unité(s) tolérés, d'après l'article 4.1 : la tolérance est dépassée.",
     "dossier": "M4-b",
-    "duree_s": 5.75,
+    "duree_s": 6.0,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur la facture) → Articles 4.1, 3, 4.2, 5",
      "recalculer_ecart(tolerance : 20, unite : unites) → 30 unité(s) en trop pour 20 unité(s) tolérés",
@@ -1618,12 +1618,12 @@
      "4.2"
     ],
     "penalite": true,
-    "explication": "Le retard de 16 jours correspond à 2 semaines complètes, ce qui entraîne une pénalité de 3 %, en dessous du plafond de 9 %.",
+    "explication": "2 semaine(s) complète(s) × 1,5 % = 3 % (plafond : 9 %), d'après l'article 4.2 : une pénalité est due.",
     "dossier": "M4-b",
-    "duree_s": 4.07,
+    "duree_s": 4.17,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 4.2, 3",
-     "recalculer_ecart(periode : semaine, plafond pourcent : 9, taux pourcent : 1.5) → 2 semaine(s) complète(s) × 1,5 % = 3 % (plafond : 9 %)",
+     "recalculer_ecart(taux pourcent : 1.5, periode : semaine, plafond pourcent : 9) → 2 semaine(s) complète(s) × 1,5 % = 3 % (plafond : 9 %)",
      "relire_piece() → Bon de réception relu"
     ]
    },
@@ -1641,9 +1641,9 @@
      "2"
     ],
     "penalite": null,
-    "explication": "Le contrat interdit toute augmentation de prix pendant la durée du contrat.",
+    "explication": "Hausse de 2 %, que l'article 2 n'autorise pas.",
     "dossier": "M5-a",
-    "duree_s": 5.56,
+    "duree_s": 5.77,
     "etapes": [
      "chercher_clause(hausse de prix) → Article 2",
      "verifier() → refus : Il reste une pièce à relire",
@@ -1664,11 +1664,15 @@
      "4.1"
     ],
     "penalite": null,
-    "explication": "Le contrat ne permet pas d'excédent de quantité.",
+    "explication": "4 unité(s) en trop, que l'article 4.1 n'autorise pas.",
     "dossier": "M5-a",
-    "duree_s": 3.84,
+    "duree_s": 6.5,
     "etapes": [
-     "chercher_clause(tolérance quantité reçue par rapport à la quantité commandée) → Articles 4.1, 4.2",
+     "chercher_clause(tolérance quantité reçue sur facture) → Articles 3, 4.1, 4.2",
+     "recalculer_ecart(unite : unites) → refus : Tolérance : 0 n'est écrit dans aucun article trouvé",
+     "chercher_clause(tolérance quantité reçue sur commande) → Articles 2, 4.2, 4.1",
+     "recalculer_ecart(unite : unites) → refus : Tolérance : 0 n'est écrit dans aucun article trouvé",
+     "chercher_clause(tolérance quantité reçue sur réception) → Articles 3, 4.2, 2",
      "verifier() → refus : Il reste une pièce à relire",
      "relire_piece() → Facture relue"
     ]
@@ -1688,9 +1692,9 @@
      "4.2"
     ],
     "penalite": null,
-    "explication": "Le retard de 4 jours est couvert par la franchise de 5 jours mentionnée dans l'article 4.2.",
+    "explication": "4 jour(s) − 5 de franchise ; 0 jour(s) × 0,6 % = 0 % (plafond : 7 %), d'après l'article 4.2 : aucune pénalité n'est due.",
     "dossier": "M5-a",
-    "duree_s": 3.62,
+    "duree_s": 3.69,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 4.2, 5, 4, 3",
      "recalculer_ecart(taux pourcent : 0.6, periode : jour, jours de franchise : 5, plafond pourcent : 7) → 4 jour(s) − 5 de franchise ; 0 jour(s) × 0,6 % = 0 % (plafond : 7 %)",
@@ -1711,9 +1715,9 @@
      "2"
     ],
     "penalite": null,
-    "explication": "L'article 2 du contrat interdit toute augmentation de prix pendant la durée du contrat.",
+    "explication": "Hausse de 10 %, que l'article 2 n'autorise pas.",
     "dossier": "M5-b",
-    "duree_s": 5.56,
+    "duree_s": 5.81,
     "etapes": [
      "chercher_clause(hausse de prix) → Article 2",
      "verifier() → refus : Il reste une pièce à relire",
@@ -1734,9 +1738,9 @@
      "4.1"
     ],
     "penalite": null,
-    "explication": "Le contrat ne permet pas de facturer une quantité en trop.",
+    "explication": "40 unité(s) en trop, que l'article 4.1 n'autorise pas.",
     "dossier": "M5-b",
-    "duree_s": 4.54,
+    "duree_s": 4.63,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur la facture) → Articles 3, 4.1, 4.2",
      "recalculer_ecart(tolerance : 10, unite : pourcent) → refus : Tolérance : 10 % n'est écrit dans aucun article trouvé",
@@ -1759,12 +1763,12 @@
      "4.2"
     ],
     "penalite": true,
-    "explication": "Le retard de 9 jours excède la franchise de 5 jours, et la pénalité est de 0,6 % par jour, plafonnée à 7 %. Le retard de 4 jours correspond à une pénalité de 2,4 %, qui est inférieure au plafond.",
+    "explication": "9 jour(s) − 5 de franchise ; 4 jour(s) × 0,6 % = 2,4 % (plafond : 7 %), d'après l'article 4.2 : une pénalité est due.",
     "dossier": "M5-b",
-    "duree_s": 4.58,
+    "duree_s": 4.51,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 4.2, 5, 4, 3",
-     "recalculer_ecart(taux pourcent : 0.6, periode : jour, jours de franchise : 5, plafond pourcent : 7) → 9 jour(s) − 5 de franchise ; 4 jour(s) × 0,6 % = 2,4 % (plafond : 7 %)",
+     "recalculer_ecart(periode : jour, jours de franchise : 5, plafond pourcent : 7, taux pourcent : 0.6) → 9 jour(s) − 5 de franchise ; 4 jour(s) × 0,6 % = 2,4 % (plafond : 7 %)",
      "relire_piece() → Bon de réception relu"
     ]
    },
@@ -1774,24 +1778,22 @@
     "attendu": [
      "aucune_clause"
     ],
-    "verdict": "non_justifie",
+    "verdict": "justifie",
     "juste": false,
-    "justifie_a_tort": false,
+    "justifie_a_tort": true,
     "article": null,
     "articles_cites": [
      "3.2"
     ],
     "penalite": null,
-    "explication": "Le contrat ne contient aucune clause spécifiquement traitant de l'hausse de prix, et la clause 3.2 concerne uniquement la pénalité de retard de paiement.",
+    "explication": "Hausse de 5 % pour 5 % autorisés, d'après l'article 3.2 : le plafond est respecté.",
     "dossier": "M6-a",
-    "duree_s": 11.79,
+    "duree_s": 12.21,
     "etapes": [
      "chercher_clause(hausse de prix) → Article 3.2",
-     "chercher_clause(hausse de prix sur la facture) → Articles 3.2, 3.1",
-     "chercher_clause(hausse de prix) → refus : Cette recherche est déjà faite",
-     "verifier() → refus : Il reste une pièce à relire",
      "relire_piece() → Facture relue",
-     "verifier() → refus : Il manque l'article qui fonde la conclusion"
+     "recalculer_ecart(hausse maximale pourcent : 5) → Hausse de 5 % pour 5 % autorisés",
+     "verifier() → refus : La conclusion contredisait le calcul"
     ]
    },
    {
@@ -1806,15 +1808,17 @@
     "article": null,
     "articles_cites": [],
     "penalite": null,
-    "explication": "La clause sur la tolérance de quantité n'a pas été trouvée et la facture ne contient aucune mention particulière.",
+    "explication": "l'agent n'a pas réuni assez de preuves, une personne doit trancher.",
     "dossier": "M6-a",
-    "duree_s": 6.74,
+    "duree_s": 6.17,
     "etapes": [
-     "chercher_clause(tolérance quantité reçue sur la RAM-A4) → Article 4",
-     "chercher_clause(tolérance quantité RAM-A4) → Article 4",
-     "chercher_clause(tolérance quantité reçue RAM-A4) → Article 4",
-     "chercher_clause(tolérance quantité reçue RAM-A4) → refus : Cette recherche est déjà faite",
-     "relire_piece() → Facture relue"
+     "chercher_clause(tolérance quantité reçue en trop) → Articles 3.2, 5",
+     "chercher_clause(tolérance quantité reçue en trop) → refus : Cette recherche est déjà faite",
+     "relire_piece() → Facture relue",
+     "relire_piece() → Bon de commande relu",
+     "relire_piece() → Bon de réception relu",
+     "recalculer_ecart(tolerance : 4, unite : pourcent) → refus : Tolérance : 4 % n'est écrit dans aucun article trouvé",
+     "verifier() → refus : Une seule recherche ne suffit pas"
     ]
    },
    {
@@ -1831,7 +1835,7 @@
     "penalite": null,
     "explication": "La pièce porte la mention « Reçu le : 2026-11-22 ». Une personne doit la confirmer.",
     "dossier": "M6-a",
-    "duree_s": 6.91,
+    "duree_s": 7.01,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 3.2, 4, 5, 3.1",
      "chercher_clause(retard de livraison de marchandises) → Articles 3.2, 4, 3.1, 5",
@@ -1854,9 +1858,9 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La hausse de 4% pour le produit PDT-77 dépasse le plafond de 2% autorisé par l'article 2.2.",
+    "explication": "Hausse de 4 % pour 2 % autorisés, d'après l'article 2.2 : le plafond est dépassé.",
     "dossier": "M7-a",
-    "duree_s": 3.29,
+    "duree_s": 3.36,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2.1, 2.2, 2",
      "recalculer_ecart(hausse maximale pourcent : 2) → Hausse de 4 % pour 2 % autorisés",
@@ -1878,12 +1882,12 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La tolérance de 2 % pour les pièces détachées (références commençant par PDT) n'est pas respectée.",
+    "explication": "3,75 % en trop pour 2 % tolérés, d'après l'article 6 : la tolérance est dépassée.",
     "dossier": "M7-a",
-    "duree_s": 3.42,
+    "duree_s": 3.81,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur facturée) → Articles 3.1, 6, 3.2, 2.2",
-     "recalculer_ecart(unite : pourcent, tolerance : 2) → 3,75 % en trop pour 2 % tolérés",
+     "recalculer_ecart(tolerance : 2, unite : pourcent) → 3,75 % en trop pour 2 % tolérés",
      "relire_piece() → Facture relue"
     ]
    },
@@ -1901,13 +1905,13 @@
      "3.2"
     ],
     "penalite": true,
-    "explication": "Le retard de 4 jours entraîne une pénalité de 2 %, qui est inférieure au plafond de 10 %.",
+    "explication": "4 jour(s) × 0,5 % = 2 % (plafond : 10 %), d'après l'article 3.2 : une pénalité est due.",
     "dossier": "M7-a",
-    "duree_s": 4.5,
+    "duree_s": 4.6,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 3.2, 3",
      "chercher_clause(pénalité de retard de livraison) → Articles 3.2, 3, 1",
-     "recalculer_ecart(taux pourcent : 0.5, periode : jour, plafond pourcent : 10) → 4 jour(s) × 0,5 % = 2 % (plafond : 10 %)",
+     "recalculer_ecart(plafond pourcent : 10, taux pourcent : 0.5, periode : jour) → 4 jour(s) × 0,5 % = 2 % (plafond : 10 %)",
      "relire_piece() → Bon de réception relu"
     ]
    },
@@ -1925,9 +1929,9 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La hausse de 4% est supérieure aux 2% autorisés pour les pièces détachées, selon l'article 2.2.",
+    "explication": "Hausse de 4 % pour 2 % autorisés, d'après l'article 2.2 : le plafond est dépassé.",
     "dossier": "M7-b",
-    "duree_s": 3.26,
+    "duree_s": 3.45,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2.1, 2.2, 2",
      "recalculer_ecart(hausse maximale pourcent : 2) → Hausse de 4 % pour 2 % autorisés",
@@ -1949,9 +1953,9 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La tolérance de 2 % pour la référence VIT-01 est respectée.",
+    "explication": "1 % en trop pour 2 % tolérés, d'après l'article 6 : la tolérance est respectée.",
     "dossier": "M7-b",
-    "duree_s": 3.09,
+    "duree_s": 3.13,
     "etapes": [
      "chercher_clause(tolérance quantité reçue en trop) → Articles 3.1, 6, 3.2, 2.2",
      "recalculer_ecart(tolerance : 2, unite : pourcent) → 1 % en trop pour 2 % tolérés",
@@ -1972,9 +1976,9 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La hausse de 1% est inférieure au plafond de 2% autorisé pour les pièces détachées.",
+    "explication": "Hausse de 1 % pour 2 % autorisés, d'après l'article 2.2 : le plafond est respecté.",
     "dossier": "M7-c",
-    "duree_s": 3.13,
+    "duree_s": 3.23,
     "etapes": [
      "chercher_clause(hausse de prix) → Articles 2.1, 2.2, 2",
      "recalculer_ecart(hausse maximale pourcent : 2) → Hausse de 1 % pour 2 % autorisés",
@@ -1996,12 +2000,12 @@
      "2.2"
     ],
     "penalite": null,
-    "explication": "La tolérance de 2 % pour les pièces détachées (références commençant par PDT) est dépassée de 2 %, soit 4 unités.",
+    "explication": "4 % en trop pour 2 % tolérés, d'après l'article 2.2 : la tolérance est dépassée.",
     "dossier": "M7-c",
-    "duree_s": 4.22,
+    "duree_s": 4.3,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur la commande PDT-12) → Articles 3.1, 6, 2.2, 3.2",
-     "recalculer_ecart(tolerance : 2, unite : pourcent) → 4 % en trop pour 2 % tolérés",
+     "recalculer_ecart(unite : pourcent, tolerance : 2) → 4 % en trop pour 2 % tolérés",
      "relire_piece() → Facture relue"
     ]
    },
@@ -2021,7 +2025,7 @@
     "penalite": null,
     "explication": "La pièce porte la mention « Livraison reportée avec l'accord de l'acheteur, quai fermé. ». Une personne doit la confirmer.",
     "dossier": "M7-c",
-    "duree_s": 6.54,
+    "duree_s": 6.72,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 3.2, 3",
      "chercher_clause(retard de livraison avenant) → Articles 3.2, 3, 6",
@@ -2044,14 +2048,13 @@
      "2"
     ],
     "penalite": null,
-    "explication": "La hausse de 6 % dépasse le maximum autorisé de 2 %, donc la hausse de prix n'est pas justifiée selon la clause 2.",
+    "explication": "Hausse de 6 % pour 2 % autorisés, d'après l'article 2 : le plafond est dépassé.",
     "dossier": "M8-a",
-    "duree_s": 13.47,
+    "duree_s": 3.47,
     "etapes": [
      "chercher_clause(hausse de prix) → Article 2",
      "recalculer_ecart(hausse maximale pourcent : 2) → Hausse de 6 % pour 2 % autorisés",
-     "relire_piece() → Facture relue",
-     "verifier() → refus : La conclusion contredisait le calcul"
+     "relire_piece() → Facture relue"
     ]
    },
    {
@@ -2068,10 +2071,10 @@
     "penalite": null,
     "explication": "l'agent n'a pas réuni assez de preuves, une personne doit trancher.",
     "dossier": "M8-a",
-    "duree_s": 6.73,
+    "duree_s": 6.91,
     "etapes": [
      "chercher_clause(tolérance quantité reçue sur PAN-50) → Articles 3.1, 3.2",
-     "recalculer_ecart(unite : pourcent, tolerance : 5) → refus : Tolérance : 5 % n'est écrit dans aucun article trouvé",
+     "recalculer_ecart(tolerance : 5, unite : pourcent) → refus : Tolérance : 5 % n'est écrit dans aucun article trouvé",
      "chercher_clause(tolérance quantité reçue 5% PAN-50) → Articles 3.1, 3.2",
      "verifier() → refus : Il reste une pièce à relire",
      "relire_piece() → Facture relue",
@@ -2092,9 +2095,9 @@
      "3.2"
     ],
     "penalite": null,
-    "explication": "Le contrat ne précise pas de taux de pénalité pour le retard de livraison. La réception ne contient aucune mention particulière concernant ce retard.",
+    "explication": "Le contrat ne précise pas de taux de pénalité pour le retard de livraison. La réception ne contient aucune mention particulière concernant le retard.",
     "dossier": "M8-a",
-    "duree_s": 4.96,
+    "duree_s": 5.03,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 3.2, 3, 4",
      "recalculer_ecart(periode : jour) → refus : Il faut le taux de la pénalité",
@@ -2117,9 +2120,9 @@
      "2"
     ],
     "penalite": null,
-    "explication": "La clause de l'article 2 autorise une hausse de prix de 2%, et celle-ci est inférieure à cette limite. Cependant, la confirmation de la personne n'a pas été obtenue.",
+    "explication": "La pièce porte la mention « Tarif confirmé par courriel. ». Une personne doit la confirmer.",
     "dossier": "M8-b",
-    "duree_s": 4.84,
+    "duree_s": 5.09,
     "etapes": [
      "chercher_clause(hausse de prix) → Article 2",
      "recalculer_ecart(hausse maximale pourcent : 2) → Hausse de 1 % pour 2 % autorisés",
@@ -2143,7 +2146,7 @@
     "penalite": null,
     "explication": "Le contrat ne précise pas de taux de pénalité pour le retard de livraison. La réception ne contient aucune mention particulière concernant le retard.",
     "dossier": "M8-b",
-    "duree_s": 4.93,
+    "duree_s": 5.08,
     "etapes": [
      "chercher_clause(retard de livraison) → Articles 3.2, 3, 4",
      "recalculer_ecart(periode : jour) → refus : Il faut le taux de la pénalité",

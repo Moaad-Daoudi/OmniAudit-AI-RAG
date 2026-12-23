@@ -27,7 +27,8 @@ from ia.assistant_tools import HttpPassageSearch, plain, seen_numbers
 SETTINGS = {
     "plateforme": {},
     "sans_relecteur": {"review": False},
-    "sans_controle": {"control": False, "review": False},
+    "sans_controle": {"control": False, "review": False, "open_first": False},
+    "sans_lecture_anticipee": {"open_first": False},
 }
 # Dire qu'un document ne contient pas l'information est une réponse juste à une question sans réponse.
 SILENT = re.compile(
@@ -119,7 +120,9 @@ def main() -> int:
     parser.add_argument("--modele", default="qwen2.5:7b")
     parser.add_argument("--configurations", nargs="*", default=["plateforme"], choices=list(SETTINGS))
     parser.add_argument("--questions", nargs="*", help="seulement ces questions (mise au point)")
-    parser.add_argument("--passages", type=int, default=1)
+    parser.add_argument(
+        "--passages", type=int, default=1, help="pour la première configuration ; une fois pour les autres"
+    )
     parser.add_argument("--detail", action="store_true")
     parser.add_argument("--sortie", type=Path, help="complété après chaque configuration")
     args = parser.parse_args()
@@ -140,7 +143,8 @@ def main() -> int:
             OllamaAssistant(args.ollama, args.modele), HttpPassageSearch(args.contrats), pages, **SETTINGS[name]
         )
         print(f"== {name}", flush=True)
-        runs = [run(assistant, scope, questions, args.detail) for _ in range(args.passages)]
+        repeats = args.passages if name == args.configurations[0] else 1
+        runs = [run(assistant, scope, questions, args.detail) for _ in range(repeats)]
         found = score(runs[0]) | {
             "passages": [{k: score(r)[k] for k in ("toutes", "fausses", "refus_a_tort")} for r in runs],
             "details": runs[0],

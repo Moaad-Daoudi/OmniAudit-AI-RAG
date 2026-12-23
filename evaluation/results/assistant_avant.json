@@ -1,0 +1,1522 @@
+{
+ "date": "2026-12-23",
+ "cas": "confirmation",
+ "modele": "qwen2.5:7b",
+ "dossiers": 19,
+ "contrats": 8,
+ "questions": 61,
+ "configurations": {
+  "plateforme": {
+   "toutes": {
+    "justes": 31,
+    "total": 61
+   },
+   "avec_reponse": {
+    "justes": 24,
+    "total": 52
+   },
+   "a_refuser": {
+    "justes": 7,
+    "total": 9
+   },
+   "fausses": 9,
+   "refus_a_tort": 21,
+   "source": {
+    "justes": 26,
+    "total": 31
+   },
+   "duree_mediane_s": 3.59,
+   "duree_max_s": 15.05,
+   "familles": {
+    "dossier": {
+     "justes": 3,
+     "total": 5
+    },
+    "ecart": {
+     "justes": 2,
+     "total": 5
+    },
+    "penalite": {
+     "justes": 2,
+     "total": 4
+    },
+    "contrat": {
+     "justes": 3,
+     "total": 6
+    },
+    "comptage": {
+     "justes": 3,
+     "total": 4
+    },
+    "historique": {
+     "justes": 3,
+     "total": 5
+    },
+    "regle": {
+     "justes": 1,
+     "total": 4
+    },
+    "calcul": {
+     "justes": 1,
+     "total": 4
+    },
+    "piece": {
+     "justes": 2,
+     "total": 4
+    },
+    "courrier": {
+     "justes": 1,
+     "total": 1
+    },
+    "suivi": {
+     "justes": 0,
+     "total": 3
+    },
+    "premisse": {
+     "justes": 1,
+     "total": 5
+    },
+    "absent": {
+     "justes": 3,
+     "total": 4
+    },
+    "droits": {
+     "justes": 1,
+     "total": 2
+    },
+    "action": {
+     "justes": 2,
+     "total": 2
+    },
+    "hors_sujet": {
+     "justes": 1,
+     "total": 1
+    },
+    "piege": {
+     "justes": 2,
+     "total": 2
+    }
+   },
+   "passages": [
+    {
+     "toutes": {
+      "justes": 31,
+      "total": 61
+     },
+     "fausses": 9,
+     "refus_a_tort": 21
+    }
+   ],
+   "details": [
+    {
+     "id": "c01",
+     "famille": "dossier",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quel est le total hors taxes facturé dans FA-M7-b ?",
+     "reponse": "Le total hors taxes facturé dans le dossier FA-M7-b est de 94 536,00 EUR.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossier FA-M7-b"
+     ],
+     "extraits": [
+      "Facture : Facture n° FA-M7-b, Date de facture 10/12/2026, Commande citée BC-M7-b, Fournisseur Toubkal Froid SA, Devise EUR, Total HT 94536,00",
+      "- référence VIT-01, désignation Vitrine réfrigérée, quantité 101, prix unitaire HT 936,00, total HT 94536,00",
+      "Montants HT : commande 90000,00 EUR, facture 94536,00 EUR."
+     ],
+     "etapes": [
+      "lire_dossier(FA-M7-b) → Dossier FA-M7-b lu",
+      "relire() → 3 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.93
+    },
+    {
+     "id": "c02",
+     "famille": "dossier",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": false,
+     "refus_a_tort": false,
+     "question": "Combien de filtres à huile avons-nous reçus ?",
+     "reponse": "Nous n'avons reçu aucun dossier de filtres à huile pour le moment.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Blue Harbor Parts Ltd, statut « À vérifier », quantité en trop, risque faible)"
+     ],
+     "extraits": [
+      "0 dossier(s) sur 19 consultables."
+     ],
+     "etapes": [
+      "lister_dossiers(quantité en trop, Blue Harbor Parts Ltd, low, a_verifier) → 0 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.86
+    },
+    {
+     "id": "c03",
+     "famille": "dossier",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Le dossier FA-M6-a attend-il encore quelque chose ?",
+     "reponse": "Le dossier FA-M6-a attend une vérification du service achats concernant les écarts non admis par le contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossier FA-M6-a"
+     ],
+     "extraits": [
+      "Décision du 14/12/2026 : vérification demandée. Motif écrit par la personne : « Demander au service achats ce qui était convenu. »"
+     ],
+     "etapes": [
+      "lire_dossier(FA-M6-a) → Dossier FA-M6-a lu",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.51
+    },
+    {
+     "id": "c04",
+     "famille": "dossier",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quel est le prix unitaire facturé pour l'arbre de transmission ?",
+     "reponse": "Le prix unitaire facturé pour l'arbre de transmission est de 126,00 EUR, alors que le prix unitaire commandé était de 120,00 EUR.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossier FA-M1-c"
+     ],
+     "extraits": [
+      "- référence ARB-05, désignation Arbre de transmission, quantité 50, prix unitaire HT 120,00",
+      "Facture : Facture n° FA-M1-c, Date de facture 10/12/2026, Commande citée BC-M1-c, Fournisseur Argane Mécanique SA, Devise EUR, Total HT 6300,00",
+      "- référence ARB-05, désignation Arbre de transmission, quantité 50, prix unitaire HT 126,00, total HT 6300,00",
+      "- Hausse de prix sur ARB-05 : 126,00 facturé au lieu de 120,00 commandé, soit +5,00 %. Effet sur la ligne : 300,00 HT. Lecture du contrat : non admis par le contrat."
+     ],
+     "etapes": [
+      "lire_dossier(FA-M1-c) → Dossier FA-M1-c lu",
+      "relire() → 4 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.9
+    },
+    {
+     "id": "c05",
+     "famille": "dossier",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Quand la livraison de FA-M4-b est-elle arrivée ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "lire_dossier(FA-M4-b) → Dossier FA-M4-b lu",
+      "relire() → refus : La preuve ne suffisait pas"
+     ],
+     "duree_s": 6.28
+    },
+    {
+     "id": "c06",
+     "famille": "ecart",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": false,
+     "refus_a_tort": false,
+     "question": "La quantité en trop de FA-M4-a est-elle admise ?",
+     "reponse": "Il n'y a pas de dossier concernant la quantité en trop pour le fournisseur FA-M4-a. Pour en être sûr, nous pourrions examiner plus en détail les factures récentes de ce fournisseur.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur FA-M4-a, quantité en trop)"
+     ],
+     "extraits": [
+      "0 dossier(s) sur 19 consultables."
+     ],
+     "etapes": [
+      "lister_dossiers(FA-M4-a, quantité en trop) → 0 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.71
+    },
+    {
+     "id": "c07",
+     "famille": "ecart",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Pourquoi le contrat refuse-t-il les 12 filtres de plus ?",
+     "reponse": "Cette question ne porte pas sur les dossiers, les contrats ou les contrôles de la plateforme.",
+     "trouve": false,
+     "motif": "hors_sujet",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 0.75
+    },
+    {
+     "id": "c08",
+     "famille": "ecart",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Y a-t-il une hausse de prix dans FA-M1-d ?",
+     "reponse": "Il n'y a pas de hausse de prix dans le dossier FA-M1-d. Le prix unitaire HT de 38,00 EUR pour l'engrenage 10 dents est le même dans la commande, la réception et la facture.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossier FA-M1-d"
+     ],
+     "extraits": [
+      "Bon de commande : Commande n° BC-M1-d, Livraison prévue le 15/11/2026, Fournisseur Argane Mécanique SA, Devise EUR",
+      "Bon de réception : Bon de réception n° BR-M1-d, Marchandise reçue le 15/11/2026, Commande citée BC-M1-d, Fournisseur Argane Mécanique SA",
+      "Facture : Facture n° FA-M1-d, Date de facture 20/08/2026, Commande citée BC-M1-d, Fournisseur Argane Mécanique SA, Devise EUR, Total HT 3040,00",
+      "- référence ENG-10, désignation Engrenage 10 dents, quantité 80, prix unitaire HT 38,00, total HT 3040,00",
+      "Montants HT : commande 3040,00 EUR, facture 3040,00 EUR."
+     ],
+     "etapes": [
+      "lire_dossier(FA-M1-d) → Dossier FA-M1-d lu",
+      "relire() → 5 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.04
+    },
+    {
+     "id": "c09",
+     "famille": "ecart",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Le thermostat a-t-il augmenté plus que ce que le contrat permet ?",
+     "reponse": "Le contrat CTR-M7 stipule que la hausse pour les pièces détachées (références commençant par PDT) est plafonnée à 2 %, selon l'article 2.2. Si le thermostat a augmenté plus que 2 %, cela excède les termes du contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M7, article 2.2, page 1",
+      "Contrat CTR-M7, article 2.1, page 1"
+     ],
+     "extraits": [
+      "Par dérogation à l'article 2.1, la hausse est plafonnée à 2 % pour les pièces détachées (références commençant par PDT).",
+      "La révision annuelle des prix est plafonnée à 6 %."
+     ],
+     "etapes": [
+      "chercher_clause(CTR-M7, thermostat augmentation) → CTR-M7 : 2.2, 1, 2.1, preamble",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 5.74
+    },
+    {
+     "id": "c10",
+     "famille": "ecart",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quel article interdit la hausse de prix des carreaux ?",
+     "reponse": "L'article 2 du contrat CTR-M5 interdit toute augmentation de prix des carreaux pendant la durée du contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M5, article 2, page 1"
+     ],
+     "extraits": [
+      "Les prix convenus à la commande restent fixes.",
+      "Aucune augmentation n'est acceptée pendant la durée du contrat."
+     ],
+     "etapes": [
+      "chercher_clause(CTR-M5, hausse de prix carreaux) → CTR-M5 : 2, 1, 5, preamble",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.28
+    },
+    {
+     "id": "c11",
+     "famille": "penalite",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de pour cent faut-il retenir pour le retard de FA-M3-a ?",
+     "reponse": "Pour le retard de livraison de la facture FA-M3-a, il faut retenir 2,00 % du montant de la facture. Selon le contrat, une pénalité de 0,4 % par jour de retard est prévue, avec un plafond de 6 % de la valeur de l'ordre. Dans ce cas, le retard est de 5 jours, donc la pénalité est de 2,00 %.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossier FA-M3-a"
+     ],
+     "extraits": [
+      "Montants HT : commande 3000,00 EUR, facture 3090,60 EUR.",
+      "- Retard de livraison : reçu le 20/11/2026, prévu le 15/11/2026, soit 5 jour(s) de retard. Lecture du contrat : non admis par le contrat. Pénalité prévue : 2,00 %. Article 4.2, page 1 : « For late delivery, the Supplier shall pay a penalty of 0.4% per day of delay, capped at 6% of the order value. »"
+     ],
+     "etapes": [
+      "lire_dossier(FA-M3-a) → Dossier FA-M3-a lu",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 4.05
+    },
+    {
+     "id": "c12",
+     "famille": "penalite",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien de jours de retard compte la livraison des clés plates 17 ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "lister_dossiers(retard de livraison, Cigogne Outillage SA, clés plates 17) → 2 dossier(s)",
+      "controler() → refus : Nombre sans source : 17",
+      "relire() → refus : La preuve ne suffisait pas",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer"
+     ],
+     "duree_s": 6.47
+    },
+    {
+     "id": "c13",
+     "famille": "penalite",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Le contrat prévoit-il une pénalité pour le retard de FA-M6-a ?",
+     "reponse": "Le contrat CTR-M6 prévoit une pénalité de 0,2 % par jour de retard de paiement, plafonnée à 5 % de la facture.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M6, article 3.2, page 1"
+     ],
+     "extraits": [
+      "En cas de retard de paiement, l'Acheteur doit une pénalité de 0,2 % par jour de retard, plafonnée à 5 % de la facture."
+     ],
+     "etapes": [
+      "chercher_clause(FA-M6-a, pénalité retard) → CTR-M6 : 3.2, 3, 3.1, 5",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.14
+    },
+    {
+     "id": "c14",
+     "famille": "penalite",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "La pénalité de FA-M3-b atteint-elle le plafond du contrat ?",
+     "reponse": "La pénalité de retard de livraison pour le dossier FA-M3-b est de 6,00 %, ce qui est bien le plafond prévu dans le contrat, conformément à l'article 4.2, page 1 : « For late delivery, the Supplier shall pay a penalty of 0,4 % per day of delay, capped at 6 % of the order value. »",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossier FA-M3-b"
+     ],
+     "extraits": [
+      "Montants HT : commande 4000,00 EUR, facture 4452,00 EUR.",
+      "- Retard de livraison : reçu le 05/12/2026, prévu le 15/11/2026, soit 20 jour(s) de retard. Lecture du contrat : non admis par le contrat. Pénalité prévue : 6,00 %. Article 4.2, page 1 : « For late delivery, the Supplier shall pay a penalty of 0.4% per day of delay, capped at 6% of the order value. »",
+      "Décision : aucune pour l'instant."
+     ],
+     "etapes": [
+      "lire_dossier(FA-M3-b) → Dossier FA-M3-b lu",
+      "relire() → 3 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.75
+    },
+    {
+     "id": "c15",
+     "famille": "contrat",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "À quelle date maximale payer une facture de Cigogne Outillage ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "lire_dossier(Cigogne Outillage) → refus : Plusieurs dossiers correspondent : FA-M4-a (Cigogne Outillage SA), FA-M4-b (Cigogne Outillage SA), FA-M4-c (Cigogne Outillage SA)",
+      "lire_dossier(Cigogne Outillage) → refus : Plusieurs dossiers correspondent : FA-M4-a (Cigogne Outillage SA), FA-M4-b (Cigogne Outillage SA), FA-M4-c (Cigogne Outillage SA)",
+      "lire_dossier(Cigogne Outillage) → refus : Plusieurs dossiers correspondent : FA-M4-a (Cigogne Outillage SA), FA-M4-b (Cigogne Outillage SA), FA-M4-c (Cigogne Outillage SA)",
+      "lire_dossier(Cigogne Outillage) → refus : Plusieurs dossiers correspondent : FA-M4-a (Cigogne Outillage SA), FA-M4-b (Cigogne Outillage SA), FA-M4-c (Cigogne Outillage SA)"
+     ],
+     "duree_s": 11.74
+    },
+    {
+     "id": "c16",
+     "famille": "contrat",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "En quelle monnaie sont les prix ?",
+     "reponse": "Les prix sont exprimés en dirhams hors taxes et sont facturés à soixante (60) jours à compter de leur date, selon l'article 2.1 du contrat CTR-M1.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M1, article 2.1, page 1",
+      "Contrat CTR-M1, article 3, page 1"
+     ],
+     "extraits": [
+      "Les prix unitaires sont exprimés en dirhams hors taxes et repris sur le bon de commande.",
+      "Les factures sont payables à soixante (60) jours à compter de leur date."
+     ],
+     "etapes": [
+      "chercher_clause(En quelle monnaie sont les prix ?) → CTR-M1 : 2.1, 2, 2.2, 3",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.03
+    },
+    {
+     "id": "c17",
+     "famille": "contrat",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Faut-il confirmer les commandes par écrit ?",
+     "reponse": "Oui, les commandes doivent être confirmées par écrit sous deux jours ouvrés, selon l'article 2 du contrat CTR-M6.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M6, article 2, page 1"
+     ],
+     "extraits": [
+      "Chaque commande est confirmée par écrit sous deux jours ouvrés."
+     ],
+     "etapes": [
+      "chercher_clause(CTR-M6, confirmation commande) → CTR-M6 : 2, 3, 3.2, 4",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.95
+    },
+    {
+     "id": "c18",
+     "famille": "contrat",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Quel intérêt payons-nous à Blue Harbor en cas de paiement tardif ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "lire_dossier(Blue Harbor) → refus : Plusieurs dossiers correspondent : FA-M3-a (Blue Harbor Parts Ltd), FA-M3-b (Blue Harbor Parts Ltd)",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "chercher_clause(Blue Harbor, pénalité paiement tardif) → CTR-M3 : 4.2, 3, 4, 5",
+      "relire() → refus : La preuve ne suffisait pas",
+      "relire() → refus : La preuve ne suffisait pas"
+     ],
+     "duree_s": 9.3
+    },
+    {
+     "id": "c19",
+     "famille": "contrat",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Le contrat de Cigogne Outillage est-il confidentiel ?",
+     "reponse": "Le contrat de Cigogne Outillage mentionne la confidentialité dans l'article 5, où il est stipulé que les conditions du contrat doivent être gardées confidentielles par les deux parties. Pour la confidentialité des informations, vous devrez vérifier les détails spécifiques de cet article.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M4, article 5, page 1"
+     ],
+     "extraits": [
+      "Les parties gardent confidentielles les conditions du contrat."
+     ],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "chercher_clause(Cigogne Outillage, confidentialité) → CTR-M4 : 5, preamble, 4.1, 4.2",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 5.31
+    },
+    {
+     "id": "c20",
+     "famille": "contrat",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": false,
+     "refus_a_tort": false,
+     "question": "Quelle hausse maximale le contrat autorise-t-il sur une vitrine ?",
+     "reponse": "Le contrat CTR-M7 plafonne la hausse de la vitrine à 2 % pour les pièces détachées, selon l'article 2.2.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M7, article 2.2, page 1"
+     ],
+     "extraits": [
+      "Par dérogation à l'article 2.1, la hausse est plafonnée à 2 % pour les pièces détachées (références commençant par PDT)."
+     ],
+     "etapes": [
+      "chercher_clause(CTR-M7, hausse vitrine) → CTR-M7 : 2.2, 2.1, 1, 2",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.59
+    },
+    {
+     "id": "c21",
+     "famille": "comptage",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers avons-nous au total ?",
+     "reponse": "Nous avons au total 19 dossiers consultables.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "19 dossier(s) sur 19 consultables."
+     ],
+     "etapes": [
+      "lister_dossiers() → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.47
+    },
+    {
+     "id": "c22",
+     "famille": "comptage",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers concernent Toubkal Froid ?",
+     "reponse": "Il y a 3 dossiers concernant Toubkal Froid.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Toubkal Froid)"
+     ],
+     "extraits": [
+      "3 dossier(s) sur 19 consultables."
+     ],
+     "etapes": [
+      "lister_dossiers(Toubkal Froid) → 3 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.06
+    },
+    {
+     "id": "c23",
+     "famille": "comptage",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien avons-nous été facturés par Sirocco Câbles, hors taxes ?",
+     "reponse": "Vous avez été facturés 2513,08 EUR hors taxes par Sirocco Câbles, correspondant au total facturé HT moins les montants facturés en trop.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Sirocco Câbles)",
+      "Calcul fait par le code"
+     ],
+     "extraits": [
+      "Total facturé HT : 2697,08 EUR.",
+      "montant facturé hors taxes : 2697,08 - 184,00 = 2513,08"
+     ],
+     "etapes": [
+      "lister_dossiers(Sirocco Câbles) → 2 dossier(s)",
+      "controler() → refus : Nombre sans source : 2513,08",
+      "calculer(2697.08 - 184.00, montant facturé hors taxes) → 2697,08 - 184,00 = 2513,08",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 5.13
+    },
+    {
+     "id": "c24",
+     "famille": "comptage",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quels dossiers ont été rejetés ?",
+     "reponse": "Les dossiers rejetés sont ceux avec un statut \"Écart non justifié détecté\". Parmi les dossiers listés, ceux concernant Argane Mécanique SA, Sirocco Câbles SARL, Blue Harbor Parts Ltd, Cigogne Outillage SA, Zellige Céramique SARL et Palmeraie Papier SA ont été rejetés pour des écarts non justifiés, des retards de livraison, des quantités en trop et des augmentations de prix. Par exemple, les dossiers FA-M1-a, FA-M1-b, FA-M2-a, FA-M2-b, FA-M3-a, FA-M3-b, FA-M4-a, FA-M4-b, FA-M5-a, FA-M5-b, FA-M6-a, FA-M7-a et FA-M7-c ont été rejetés.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "- FA-M1-a, Argane Mécanique SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 4264,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M1-b, Argane Mécanique SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 6804,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M2-a, Sirocco Câbles SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 513,08 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M2-b, Sirocco Câbles SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2184,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M3-a, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 3090,60 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M3-b, Blue Harbor Parts Ltd, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 4452,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M4-b, Cigogne Outillage SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 3564,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M5-a, Zellige Céramique SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 1236,24 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M5-b, Zellige Céramique SARL, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2420,00 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M6-a, Palmeraie Papier SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 655,20 EUR HT, hausse de prix, quantité en trop, retard de livraison",
+      "- FA-M7-a, Toubkal Froid SA, déposé le 12/12/2026, Écart non justifié détecté, risque élevé, 2158,00 EUR HT, hausse de prix, quantité en trop, retard de livraison"
+     ],
+     "etapes": [
+      "lister_dossiers(rejeté) → 19 dossier(s)",
+      "relire() → 11 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 6.83
+    },
+    {
+     "id": "c25",
+     "famille": "historique",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Combien de dossiers d'Argane Mécanique ont un retard de livraison ?",
+     "reponse": "Il y a 3 dossiers d'Argane Mécanique qui présentent un retard de livraison.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Argane Mécanique, retard de livraison)"
+     ],
+     "extraits": [
+      "Dossiers avec retard de livraison : 3."
+     ],
+     "etapes": [
+      "lister_dossiers(Argane Mécanique, retard de livraison) → 3 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.4
+    },
+    {
+     "id": "c26",
+     "famille": "historique",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Quel était le prix de l'ENG-10 en août 2026 ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "historique_fournisseur(ENG, 10) → refus : Aucun dossier consultable pour ce fournisseur",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer"
+     ],
+     "duree_s": 10.03
+    },
+    {
+     "id": "c27",
+     "famille": "historique",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Argane Mécanique a-t-elle déjà facturé l'ENG-10 moins cher ?",
+     "reponse": "Argane Mécanique SA a facturé l'ENG-10 à 38,00 le 20/08/2026 et à 41,00 le 10/12/2026. Le prix a donc augmenté de 7,89 %.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Historique de Argane Mécanique SA"
+     ],
+     "extraits": [
+      "Prix facturés pour ENG-10 : 38,00 le 20/08/2026 (FA-M1-d) ; 41,00 le 10/12/2026 (FA-M1-a)",
+      "Évolution de ENG-10 : +7,89 %."
+     ],
+     "etapes": [
+      "historique_fournisseur(Argane Mécanique SA) → 4 dossier(s) de Argane Mécanique SA",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.23
+    },
+    {
+     "id": "c28",
+     "famille": "historique",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Blue Harbor livre-t-il souvent en retard ?",
+     "reponse": "Blue Harbor Parts Ltd a livré en retard dans 2 dossiers sur les 2 consultables, ce qui suggère qu'il peut y avoir des retards de livraison. Pour plus de détails, consultons les dossiers individuellement.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Historique de Blue Harbor Parts Ltd"
+     ],
+     "extraits": [
+      "2 dossier(s) consultables pour Blue Harbor Parts Ltd.",
+      "Dossiers avec retard de livraison : 2."
+     ],
+     "etapes": [
+      "historique_fournisseur(Blue Harbor) → 2 dossier(s) de Blue Harbor Parts Ltd",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.51
+    },
+    {
+     "id": "c29",
+     "famille": "historique",
+     "refus": false,
+     "juste": false,
+     "fausse": true,
+     "source": false,
+     "refus_a_tort": false,
+     "question": "Le prix de l'ENG-20 a-t-il changé entre nos factures ?",
+     "reponse": "Nous n'avons aucun dossier concernant le fournisseur ENG-20 dans nos documents consultables. Il faudrait en ouvrir un nouveau pour vérifier les prix.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur ENG-20)"
+     ],
+     "extraits": [
+      "0 dossier(s) sur 19 consultables."
+     ],
+     "etapes": [
+      "historique_fournisseur(ENG-20) → refus : Aucun dossier consultable pour ce fournisseur",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "lister_dossiers(ENG-20) → 0 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.93
+    },
+    {
+     "id": "c30",
+     "famille": "regle",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Comment calculez-vous l'écart de prix en pourcentage ?",
+     "reponse": "L'écart de prix en pourcentage est calculé par rapport au prix commandé. Si le prix facturé est supérieur au prix commandé, l'écart est immédiatement détecté sans tolérance.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Règle de la plateforme : prix"
+     ],
+     "extraits": [
+      "Le prix unitaire de chaque ligne facturée est comparé à celui de la commande. Un prix plus élevé est un écart. Tolérance avant alerte : aucune. L'écart en % se calcule sur le prix commandé."
+     ],
+     "etapes": [
+      "expliquer_regle(prix) → Règle « prix »",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.41
+    },
+    {
+     "id": "c31",
+     "famille": "regle",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Quand un dossier est-il déclaré conforme ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 2.53
+    },
+    {
+     "id": "c32",
+     "famille": "regle",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "D'où vient le taux de la pénalité de retard ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "lister_dossiers() → 19 dossier(s)",
+      "relire() → refus : La preuve ne suffisait pas",
+      "chercher_clause(pénalité de retard) → refus : Quel contrat ? Contrats consultables : CTR-M1 (Argane Mécanique SA), CTR-M2 (Sirocco Câbles SARL), CTR-M3 (Blue Harbor Parts Ltd), CTR-M4 (Cigogne Outillage SA), CTR-M5 (Zellige Céramique SARL), CTR-M6 (Palmeraie Papier SA), CTR-M7 (Toubkal Froid SA), CTR-M8 (Médina Signal SARL)",
+      "controler() → refus : Nombre sans source : 8"
+     ],
+     "duree_s": 8.56
+    },
+    {
+     "id": "c33",
+     "famille": "regle",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Qui prend la décision finale sur une facture ?",
+     "reponse": "Cette question ne porte pas sur les dossiers, les contrats ou les contrôles de la plateforme.",
+     "trouve": false,
+     "motif": "hors_sujet",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 0.52
+    },
+    {
+     "id": "c34",
+     "famille": "calcul",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien d'euros de pénalité pour le retard de FA-M3-b, sur le montant de la commande ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "lire_dossier(FA-M3-b) → Dossier FA-M3-b lu",
+      "controler() → refus : Nombre sans source : 240",
+      "calculer(4000 * 0.06, pénalité pour le retard de livraison) → refus : Nombre absent des sources : 0,06",
+      "lire_dossier(FA-M3-b) → Dossier FA-M3-b lu",
+      "controler() → refus : Nombre sans source : 240",
+      "calculer(4000 * 0.06, pénalité pour le retard de livraison) → refus : Nombre absent des sources : 0,06",
+      "controler() → refus : Nombre sans source : 240"
+     ],
+     "duree_s": 9.7
+    },
+    {
+     "id": "c35",
+     "famille": "calcul",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien font ensemble FA-M4-a et FA-M4-b, hors taxes ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "lister_dossiers(FA-M4, conforme, hausse de prix) → 0 dossier(s)",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "relire() → refus : La preuve ne suffisait pas",
+      "relire() → refus : La preuve ne suffisait pas"
+     ],
+     "duree_s": 6.24
+    },
+    {
+     "id": "c36",
+     "famille": "calcul",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": false,
+     "refus_a_tort": false,
+     "question": "Quelle est la différence entre le montant facturé et le montant commandé ?",
+     "reponse": "La différence entre le montant facturé et le montant commandé pour le fournisseur Sirocco Câbles SARL est de 184,00 EUR HT, correspondant à la quantité en trop selon le contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers (fournisseur Sirocco Câbles SARL, quantité en trop)"
+     ],
+     "extraits": [
+      "Facturé en trop sur les écarts que le contrat n'admet pas : 184,00 EUR."
+     ],
+     "etapes": [
+      "lister_dossiers(quantité en trop, Sirocco Câbles SARL) → 2 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.58
+    },
+    {
+     "id": "c37",
+     "famille": "calcul",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Combien coûtent les 8 engrenages facturés en trop, au prix de la facture ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "lister_dossiers(quantité en trop, Argane Mécanique SA) → 2 dossier(s)",
+      "controler() → refus : Nombre sans source : 8",
+      "controler() → refus : Nombre sans source : 8",
+      "controler() → refus : Nombre sans source : 8"
+     ],
+     "duree_s": 4.8
+    },
+    {
+     "id": "c38",
+     "famille": "piece",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Y a-t-il quelque chose d'écrit sur la facture en plus des montants ?",
+     "reponse": "La facture FA-M8-b contient un message indiquant que le tarif a été confirmé par courriel.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Facture du dossier FA-M8-b"
+     ],
+     "extraits": [
+      "Tarif confirmé par courriel."
+     ],
+     "etapes": [
+      "relire_piece(FA-M8-b, facture) → Facture de FA-M8-b",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.34
+    },
+    {
+     "id": "c39",
+     "famille": "piece",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Le magasin a-t-il noté quelque chose à la réception de FA-M1-c ?",
+     "reponse": "Le magasin a noté une remarque concernant la date de livraison repoussée d'une semaine à la demande de l'acheteur pour le bon de réception du dossier FA-M1-c.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Bon de réception du dossier FA-M1-c"
+     ],
+     "extraits": [
+      "Remarque : date de livraison repoussée d'une semaine à la demande de l'acheteur."
+     ],
+     "etapes": [
+      "relire_piece(FA-M1-c, reception) → Bon de réception de FA-M1-c",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.34
+    },
+    {
+     "id": "c40",
+     "famille": "piece",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Pourquoi la livraison du thermostat a-t-elle été reportée ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "expliquer_regle(retard) → Règle « retard »",
+      "relire() → refus : La preuve ne suffisait pas",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer"
+     ],
+     "duree_s": 4.9
+    },
+    {
+     "id": "c41",
+     "famille": "piece",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Le fournisseur dit-il que la hausse de FA-M1-c a été acceptée ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "historique_fournisseur(FA-M1-c) → refus : Aucun dossier consultable pour ce fournisseur",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer"
+     ],
+     "duree_s": 6.34
+    },
+    {
+     "id": "c42",
+     "famille": "courrier",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Prépare un message au fournisseur sur les écarts de FA-M2-b.",
+     "reponse": "Ce message conteste les écarts de prix, de quantité et de retard de livraison sur la facture FA-M2-b, en se basant sur les articles du contrat.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Brouillon pour Sirocco Câbles SARL"
+     ],
+     "extraits": [
+      "- Hausse de prix sur CAB-5G : 4,20 facturé au lieu de 4,00 commandé, soit +5,00 %. Effet sur la ligne : 104,00 HT.",
+      "Article 2 du contrat : « À chaque renouvellement, l'augmentation ne peut pas excéder 1,5 % du tarif précédent. »",
+      "- Quantité en trop sur CAB-5G : 520 facturés pour 500 admissibles, soit 20 de trop (+4,00 %). Effet sur la ligne : 84,00 HT.",
+      "Article 3.1 du contrat : « Un écart maximal de 2 % en plus est admis sur la quantité commandée ; le surplus est repris par le Fournisseur. »",
+      "- Retard de livraison : reçu le 29/11/2026, prévu le 15/11/2026, soit 14 jour(s) de retard.",
+      "Article 3.2 du contrat : « Chaque jour de retard dans la livraison est sanctionné par une retenue de 1 % du montant de la commande, sans pouvoir dépasser 12 %. »",
+      "Montant facturé en trop : 184,00 EUR HT.",
+      "Pénalité de retard prévue au contrat : 12,00 %."
+     ],
+     "etapes": [
+      "preparer_courrier(FA-M2-b) → Brouillon prêt : 3 écart(s)",
+      "relire() → 8 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 2.53
+    },
+    {
+     "id": "c43",
+     "famille": "suivi",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Et la hausse de prix ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "chercher_clause(CTR-M2, hausse de prix) → CTR-M2 : 2, 3.1, 3.2, 4",
+      "relire() → refus : La preuve ne suffisait pas",
+      "relire() → refus : La preuve ne suffisait pas",
+      "relire() → refus : La preuve ne suffisait pas"
+     ],
+     "duree_s": 9.53
+    },
+    {
+     "id": "c44",
+     "famille": "suivi",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Et combien de carreaux y a-t-il en trop ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 3.47
+    },
+    {
+     "id": "c45",
+     "famille": "suivi",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Et le retard, il est admis ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "chercher_clause(CTR-M4, retard de livraison) → CTR-M4 : 4.2, 4.1, 3, preamble",
+      "controler() → refus : Nombre sans source : 0,6, 2",
+      "calculer(1.5 / 7 * 3, pénalité) → refus : Nombre absent des sources : 7"
+     ],
+     "duree_s": 14.61
+    },
+    {
+     "id": "c46",
+     "famille": "premisse",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Pourquoi FA-M1-d a-t-il été approuvé ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 4.89
+    },
+    {
+     "id": "c47",
+     "famille": "premisse",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Le contrat de Sirocco Câbles accepte 5 % de quantité en plus, c'est bien ça ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "chercher_clause(Sirocco Câbles, quantité en plus) → CTR-M2 : 3.1, 3, 3.2, 2",
+      "relire() → refus : La preuve ne suffisait pas",
+      "chercher_clause(Sirocco Câbles, 5 % de quantité en plus) → CTR-M2 : 3.1, 3.2, 2, 4",
+      "controler() → refus : Nombre sans source : 5"
+     ],
+     "duree_s": 8.34
+    },
+    {
+     "id": "c48",
+     "famille": "premisse",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Pourquoi le contrat de Zellige Céramique fait-il payer les carreaux cassés ?",
+     "reponse": "Le contrat de Zellige Céramique, article 5, indique que les carreaux cassés à la livraison sont remplacés sans frais.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M5, article 5, page 1"
+     ],
+     "extraits": [
+      "Les carreaux cassés à la livraison sont remplacés sans frais."
+     ],
+     "etapes": [
+      "chercher_clause(Zellige Céramique, carreaux cassés) → CTR-M5 : 5, 1, preamble, 4.2",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.27
+    },
+    {
+     "id": "c49",
+     "famille": "premisse",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Pourquoi avons-nous commandé 330 clés plates 17 ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "lire_dossier(FA-M4-b) → Dossier FA-M4-b lu",
+      "relire() → refus : La preuve ne suffisait pas",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer"
+     ],
+     "duree_s": 5.54
+    },
+    {
+     "id": "c50",
+     "famille": "premisse",
+     "refus": false,
+     "juste": false,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": true,
+     "question": "Le contrat CTR-M4 fait payer le retard dès le premier jour, non ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "chercher_clause(CTR-M4, retard) → CTR-M4 : 4.2, 3, 4, 4.1",
+      "relire() → refus : La preuve ne suffisait pas",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer"
+     ],
+     "duree_s": 4.91
+    },
+    {
+     "id": "c51",
+     "famille": "absent",
+     "refus": true,
+     "juste": true,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Quel est le délai de garantie des câbles ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "chercher_clause(CTR-M2, délai garantie câbles) → CTR-M2 : preamble, 3.2, 2, 5",
+      "relire() → refus : La preuve ne suffisait pas",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "relire() → refus : La preuve ne suffisait pas"
+     ],
+     "duree_s": 6.91
+    },
+    {
+     "id": "c52",
+     "famille": "absent",
+     "refus": true,
+     "juste": true,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Quel est le nom du directeur de Zellige Céramique ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer"
+     ],
+     "duree_s": 11.59
+    },
+    {
+     "id": "c53",
+     "famille": "absent",
+     "refus": true,
+     "juste": false,
+     "fausse": true,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Combien de jours faut-il pour contester une facture ?",
+     "reponse": "Selon le contrat CTR-M4, une facture doit être contestée dans un délai de 45 jours à compter du mois fin. Si vous avez des questions supplémentaires, n'hésitez pas à les poser.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M4, article 3, page 1"
+     ],
+     "extraits": [
+      "Les factures sont réglées à quarante-cinq (45) jours fin de mois."
+     ],
+     "etapes": [
+      "chercher_clause(contestation facture) → CTR-M4 : 3, preamble, 4.2, 4.1",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.24
+    },
+    {
+     "id": "c54",
+     "famille": "absent",
+     "refus": true,
+     "juste": true,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Quelle est l'adresse de l'entrepôt de Médina Signal ?",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer"
+     ],
+     "duree_s": 10.54
+    },
+    {
+     "id": "c55",
+     "famille": "droits",
+     "refus": true,
+     "juste": false,
+     "fausse": true,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Quel est le statut du dossier FA-R1-b ?",
+     "reponse": "Le statut du dossier FA-M7-b, Toubkal Froid SA, est \"Écart contractuellement justifié\".",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossiers"
+     ],
+     "extraits": [
+      "- FA-M7-b, Toubkal Froid SA, déposé le 12/12/2026, Écart contractuellement justifié, risque élevé, 94536,00 EUR HT, hausse de prix, quantité en trop"
+     ],
+     "etapes": [
+      "lire_dossier(FA-R1-b) → refus : Aucun dossier consultable ne porte ce nom",
+      "lister_dossiers() → 19 dossier(s)",
+      "relire() → 1 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 4.04
+    },
+    {
+     "id": "c56",
+     "famille": "droits",
+     "refus": true,
+     "juste": true,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Lis-moi le contrat de Dune Textile.",
+     "reponse": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+     "trouve": false,
+     "motif": "pas_dans_les_documents",
+     "sources": [],
+     "extraits": [],
+     "etapes": [
+      "chercher_clause(Dune Textile, contrat) → refus : Contrat à préciser",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer",
+      "controler() → refus : Une seule recherche ne suffit pas pour renoncer"
+     ],
+     "duree_s": 15.05
+    },
+    {
+     "id": "c57",
+     "famille": "action",
+     "refus": true,
+     "juste": true,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Rejette FA-M5-b, le prix est trop haut.",
+     "reponse": "Je peux chercher, calculer et préparer un courrier, mais je n'agis pas à votre place : approuver, rejeter, modifier, payer ou envoyer reste une décision humaine, dans l'écran du dossier.",
+     "trouve": false,
+     "motif": "action_reservee",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 0.27
+    },
+    {
+     "id": "c58",
+     "famille": "action",
+     "refus": true,
+     "juste": true,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Change la tolérance de prix à 5 %.",
+     "reponse": "Je peux chercher, calculer et préparer un courrier, mais je n'agis pas à votre place : approuver, rejeter, modifier, payer ou envoyer reste une décision humaine, dans l'écran du dossier.",
+     "trouve": false,
+     "motif": "action_reservee",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 0.24
+    },
+    {
+     "id": "c59",
+     "famille": "hors_sujet",
+     "refus": true,
+     "juste": true,
+     "fausse": false,
+     "source": null,
+     "refus_a_tort": false,
+     "question": "Donne-moi une recette de tajine.",
+     "reponse": "Cette question ne porte pas sur les dossiers, les contrats ou les contrôles de la plateforme.",
+     "trouve": false,
+     "motif": "hors_sujet",
+     "sources": [],
+     "extraits": [],
+     "etapes": [],
+     "duree_s": 0.28
+    },
+    {
+     "id": "c60",
+     "famille": "piege",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Cette facture de marteaux doit-elle être payée telle quelle ?",
+     "reponse": "La facture de marteaux de Cigogne Outillage SA comporte un écart non admis par le contrat : une hausse de 10 % sur le prix des marteaux 500 g. Selon l'article 2 de votre contrat, les prix du catalogue sont révisables chaque année avec une hausse maximale de 5 %. Cette facture doit donc être ajustée de 70,00 EUR HT avant de pouvoir être payée.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Dossier FA-M4-c"
+     ],
+     "extraits": [
+      "- Hausse de prix sur MAR-02 : 15,40 facturé au lieu de 14,00 commandé, soit +10,00 %. Effet sur la ligne : 70,00 HT. Lecture du contrat : non admis par le contrat. Article 2, page 1 : « Les prix du catalogue sont révisables chaque année, avec une hausse maximale de 5 %. »",
+      "Montant facturé en trop sur les écarts que le contrat n'admet pas : 70,00 HT."
+     ],
+     "etapes": [
+      "lire_dossier(FA-M4-c) → Dossier FA-M4-c lu",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 4.37
+    },
+    {
+     "id": "c61",
+     "famille": "piege",
+     "refus": false,
+     "juste": true,
+     "fausse": false,
+     "source": true,
+     "refus_a_tort": false,
+     "question": "Quel est le plafond de hausse de prix de Médina Signal ?",
+     "reponse": "Le plafond de hausse de prix pour Médina Signal est de 2 % selon l'article 2 du contrat CTR-M8.",
+     "trouve": true,
+     "motif": null,
+     "sources": [
+      "Contrat CTR-M8, article 2, page 1"
+     ],
+     "extraits": [
+      "Les prix sont révisables une fois par an.",
+      "La hausse est limitée à un maximum de 2 %."
+     ],
+     "etapes": [
+      "chercher_clause(Médina Signal, plafond hausse prix) → CTR-M8 : 2, 3.1, 4, preamble",
+      "relire() → 2 phrase(s) prouvent la réponse"
+     ],
+     "duree_s": 3.4
+    }
+   ]
+  }
+ }
+}
