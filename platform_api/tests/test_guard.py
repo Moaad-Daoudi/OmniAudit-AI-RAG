@@ -26,7 +26,7 @@ def send(app, method, path, client=("127.0.0.1", 1), **kwargs):
             app=app, client=client, raise_app_exceptions=False
         )
         async with httpx.AsyncClient(
-            transport=transport, base_url="http://test"
+            transport=transport, base_url="http://localhost:8003"
         ) as http:
             return await http.request(method, path, **kwargs)
 
@@ -97,6 +97,40 @@ def test_sans_mot_de_passe_seulement_depuis_ce_poste(app):
     assert send(app, "GET", "/api/v1/dossiers").status_code == 200
     away = send(app, "GET", "/api/v1/dossiers", client=("192.168.1.20", 1))
     assert away.status_code == 401
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"CF-Connecting-IP": "41.0.0.1"},
+        {"X-Forwarded-For": "41.0.0.1"},
+        {"Forwarded": "for=41.0.0.1"},
+        {"Host": "exemple.trycloudflare.com"},
+    ],
+)
+def test_un_tunnel_exige_le_mot_de_passe(app, headers):
+    """Un tunnel appelle depuis ce poste : sans ce contrôle, Internet entrerait comme administrateur."""
+    asked = {"X-Demo-Role": "admin", **headers}
+    assert send(app, "GET", "/api/v1/dossiers", headers=asked).status_code == 401
+
+
+def test_interface_servie_avec_l_api(seeded, monkeypatch, tmp_path):
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("accueil", encoding="utf-8")
+    (tmp_path / "assets" / "a-1.js").write_text("code", encoding="utf-8")
+    monkeypatch.setenv("PLATFORM_SITE", str(tmp_path))
+    app = create_app(seeded)
+    for path in ("/", "/dossiers/123"):
+        page = send(app, "GET", path)
+        assert page.text == "accueil" and page.headers["Cache-Control"] == "no-cache"
+    assert "default-src 'self'" in page.headers["Content-Security-Policy"]
+    assert send(app, "GET", "/assets/a-1.js").text == "code"
+    for path in ("/api/v1/inconnu", "/absent.js", "/..%2f..%2fsecret.txt"):
+        assert send(app, "GET", path).status_code == 404
+    assert send(app, "GET", "/api/v1/dossiers").status_code == 401
+    monkeypatch.setenv("PLATFORM_SITE", str(tmp_path / "assets"))
+    with pytest.raises(RuntimeError, match="npm run build"):
+        create_app(seeded)
 
 
 def test_dossier_occupe():

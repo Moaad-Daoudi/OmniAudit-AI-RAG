@@ -18,6 +18,16 @@ from .models import Dossier, Role, User, utcnow
 HASHER = PasswordHasher()
 TTL = timedelta(minutes=15)
 LOCAL = {"127.0.0.1", "::1"}
+LOCAL_NAMES = {"127.0.0.1", "::1", "localhost"}
+# Un tunnel ou un relais appelle depuis ce poste, mais ajoute toujours l'un de ces en-têtes.
+RELAYED = (
+    "forwarded",
+    "x-forwarded-for",
+    "x-forwarded-host",
+    "x-real-ip",
+    "cf-connecting-ip",
+    "cf-ray",
+)
 PERMISSIONS = {
     Role.ANALYSTE: ["dossiers:lecture", "dossiers:creation", "dossiers:traitement"],
     Role.APPROBATEUR: ["dossiers:lecture", "dossiers:decision"],
@@ -67,6 +77,20 @@ def token(user: User, secret: str) -> str:
     )
 
 
+def direct(request: Request) -> bool:
+    """La requête vient-elle vraiment d'un navigateur ouvert sur ce poste ?
+
+    L'adresse 127.0.0.1 ne suffit pas : un tunnel qui expose la plateforme sur Internet appelle lui
+    aussi depuis ce poste. L'adresse demandée doit être locale, sans aucune trace de relais.
+    """
+    return (
+        request.client is not None
+        and request.client.host in LOCAL
+        and request.url.hostname in LOCAL_NAMES
+        and not any(name in request.headers for name in RELAYED)
+    )
+
+
 def authenticated(
     request: Request,
     db: Database,
@@ -76,9 +100,7 @@ def authenticated(
 ) -> User:
     error = refuse(401, "authentification_requise", "Jeton absent, invalide ou expiré.")
     if credentials is None:
-        # Sans mot de passe : jamais pour une requête venue d'une autre machine.
-        local = request.client is not None and request.client.host in LOCAL
-        if os.getenv("PLATFORM_NO_AUTH") == "1" and local:
+        if os.getenv("PLATFORM_NO_AUTH") == "1" and direct(request):
             wanted = (request.headers.get("X-Demo-Role") or "analyste").strip().lower()
             if wanted not in {r.value for r in Role}:
                 wanted = "analyste"

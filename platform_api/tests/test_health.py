@@ -10,7 +10,7 @@ from platform_api.main import create_app
 def get(app, headers=None):
     async def run():
         async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://test"
+            transport=httpx.ASGITransport(app=app), base_url="http://localhost:8003"
         ) as client:
             return await client.get("/api/v1/sante", headers=headers)
 
