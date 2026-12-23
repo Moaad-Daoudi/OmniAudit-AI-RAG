@@ -93,7 +93,7 @@ Each part is measured on its own, on documents whose right answer is known. Most
 | **Contract RAG (`rag_service`)** | **506 pytest passed** | **47-question gold set (`FastEmbed`):** Hybrid RRF `Recall@1 = 95.0%`, `Recall@3 = 100%`, `Recall@5 = 100%`, `MRR = 0.975`. **134 questions on real public contracts:** right passage first `42.5%`, then `65.7%` with reranking ([method](./docs/recherche.md)) |
 | **Agents & Math (`reconciliation_service`)** | **55 pytest passed** | Full coverage of 7 deterministic edge cases (`case_01`–`case_07`), prompt-injection (`CTR-INJ-001`), and abstention (`CTR-NOANS-001`) |
 | **Audit agent (`ia`)** | **pytest with a scripted model** | 48 hand-labelled discrepancies on 8 synthetic contracts: 46 right verdicts, against 30 for the fixed steps ([limits](./docs/agent.md#mesure)) |
-| **Frontend (`frontend`)** | **TypeScript strict (`tsc`) + Vitest** | No type error; the built site is also checked page by page in Chrome (`frontend/scripts/check_browser.mjs`) |
+| **Frontend (`frontend`)** | **TypeScript strict (`tsc`) + Vitest** | No type error |
 
 ---
 
@@ -139,9 +139,9 @@ Open **http://localhost:5173**. The bottom-left corner always says whether the A
 powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
 ```
 
-### 4. Seed Real Company PDFs & Run Unified System Tests
+### 4. Load the Test Cases & Run Every Test
 ```powershell
-# Organize & process real company PDF bundles (Invoice + PO + GRN + Contract)
+# Create cases from the synthetic PDF bundles (invoice, order, receipt, contract)
 python scripts\seed_live_dossiers.py --limit 10
 
 # Run the test suites of the three services + live end-to-end check
@@ -158,7 +158,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run-all-tests.ps1 -Notify
 | **`rag_service`** | `:8000` | [`rag_service/README.md`](./rag_service/README.md) · [`docs/01–06`](./rag_service/docs/) — ADRs, chunking, hybrid RRF, security & benchmarks |
 | **`reconciliation_service`** | `:8002` | [`reconciliation_service/README.md`](./reconciliation_service/README.md) — `Decimal` engine, A1–A4 state machine, fixtures |
 | **`platform_api`** | `:8003` | [`platform_api/README.md`](./platform_api/README.md) — Auth/RBAC, Alembic migrations, audit triggers |
-| **`frontend`** | `:5173` | [`frontend/README.md`](./frontend/README.md) — React 19 UI, 3D dossier view, connected & demo modes |
+| **`frontend`** | `:5173` | [`frontend/README.md`](./frontend/README.md) — React 19 UI, 3D dossier view |
 
 ---
 

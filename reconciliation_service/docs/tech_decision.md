@@ -8,14 +8,14 @@
 ## 1. Architecture Decision: Separate Service (`reconciliation_service`, port `8002`)
 
 - **Decision:** Build Engineer 3 as a standalone FastAPI service (`reconciliation_service/`, port `8002`) that communicates with `doc_service` (`:8001`) and `rag_service` (`:8000`) over HTTP/JSON.
-- **Why:** Matches the parallel 3-lane architecture in `OmniAudit_AI_Team_Sprint_Plan (1).pdf`, avoids duplicating Engineer 1's OCR/PII pipeline or Engineer 2's RAG pipeline, and allows mock-first testing with local JSON fixtures.
+- **Why:** Matches the parallel 3-lane architecture in the team plan, avoids duplicating Engineer 1's OCR/PII pipeline or Engineer 2's RAG pipeline, and allows mock-first testing with local JSON fixtures.
 
 ---
 
 ## 2. Deterministic Engine First (`Decimal`, Zero LLM Math)
 
 - **Decision:** Implement all 3-way matching, arithmetic recalculation, duplicate detection, and tolerance/penalty math in pure Python using `decimal.Decimal` and Pydantic v2 before adding any LLM agents.
-- **Why:** Meets the 100% deterministic accuracy requirement in `Cahier_des_charges_OmniAudit_AI (1).pdf` (Section 1.4 & 3.2) and prevents LLM hallucination on financial amounts.
+- **Why:** Meets the 100% deterministic accuracy requirement in the project specification (Section 1.4 & 3.2) and prevents LLM hallucination on financial amounts.
 
 ---
 
@@ -23,7 +23,7 @@
 
 - **Decision:** Use **Semantic Kernel** (Python) backed by local **Ollama (`phi3.5:3.8b` 4-bit quantized)** for agent orchestration (A1 validation summary, A3 contract integration, A4 synthesis & dispute drafting), with a sequential generation lock and bounded context.
 - **Why:**
-  - Directly aligns with the target stack (`Cahier_des_charges_OmniAudit_AI`, Section 4) and Engineer 2's Semantic Kernel plugin (`rag_service/app/agent/sk_plugin.py`).
+  - Directly aligns with the target stack (project specification, Section 4) and Engineer 2's Semantic Kernel plugin (`rag_service/app/agent/sk_plugin.py`).
   - Respects the hardware ceiling (**4 GB VRAM, 16 GB RAM**) and **100% offline** production requirement (zero external AI API calls).
   - Supports a `local`/mock mode without Ollama so all unit & integration tests run fast on CPU in CI.
 

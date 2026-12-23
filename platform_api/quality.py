@@ -13,7 +13,6 @@ from .security import Current
 router = APIRouter(prefix="/api/v1")
 RESULTS = Path(__file__).resolve().parents[1] / "evaluation" / "results"
 FILES = {
-    "lecture_depart": "extraction_rules_fr.json",
     "lecture": "extraction_layout_fr.json",
     "entrainement": "training_lilt_fr.json",
     "recherche": "search_modes.json",

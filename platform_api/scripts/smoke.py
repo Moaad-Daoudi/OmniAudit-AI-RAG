@@ -129,7 +129,7 @@ def run():
                 "/auth/login",
                 "POST",
                 json={
-                    "email": role + "@omniaudit.local",
+                    "email": role + "@trivium.local",
                     "password": env["PLATFORM_SEED_PASSWORD"],
                 },
             )

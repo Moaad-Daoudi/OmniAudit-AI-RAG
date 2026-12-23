@@ -86,7 +86,6 @@ export type AgentVariant = { modele: string; raisonnement: boolean; avec_control
   effet_du_controle: { repares: number; abimes: number } }
 export type AgentStudy = { date: string; dossiers: number; ecarts: number; configurations: Record<string, AgentVariant> }
 export type Quality = {
-  lecture_depart: { accuracy_pct: number; by_field_pct: Record<string, number> } | null
   lecture: { date: string; documents: number; recall_gain_pct: number; recall_gain_interval_pct: Interval; model_median_seconds: number
     rules: Reading; both: Reading } | null
   entrainement: { train_documents: number; validation_documents: number; layouts: string[]

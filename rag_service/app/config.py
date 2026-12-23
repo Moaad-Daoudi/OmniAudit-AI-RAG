@@ -98,7 +98,7 @@ class Settings:
     LLM_TIMEOUT_S: int = 120
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_ALLOWED_HOSTS: str = "localhost,127.0.0.1,::1,ollama"
-    PG_DSN: str = "postgresql://localhost/omniaudit"
+    PG_DSN: str = "postgresql://localhost/trivium"
     FTS_CONFIG_FR: str = "french"
     FTS_CONFIG_EN: str = "english"
     FTS_CONFIG_DEFAULT: str = "simple"

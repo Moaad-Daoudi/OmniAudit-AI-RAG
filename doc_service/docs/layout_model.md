@@ -58,14 +58,14 @@ plupart des désignations d'articles se retrouvent dans l'entraînement ; le mod
 160 factures françaises, 1 413 valeurs, le 23 décembre 2026
 (`evaluation/results/extraction_layout_fr.json`).
 
-| | Règles au départ | Règles corrigées | Modèle seul | **Double lecture** |
+| | Première version des règles | Règles corrigées | Modèle seul | **Double lecture** |
 | :--- | :---: | :---: | :---: | :---: |
 | Valeurs justes | 58,5 % | 76,2 % | 81,5 % (91,9 % sur ses neuf champs) | **93,5 %** |
 | Fausses sans être signalées | 108 | 30 | 8 | **9** |
 | Non lues | 438 | 276 | 233 | **60** |
 | Mises en page cachées (`artisan`, `banner`) | – | 77,4 % | 81,1 % | **94,2 %** |
 
-| Champ | Règles au départ | Règles corrigées | Double lecture |
+| Champ | Première version des règles | Règles corrigées | Double lecture |
 | :--- | :---: | :---: | :---: |
 | Numéro de facture | 21,9 % | 87,5 % | 95,0 % |
 | Fournisseur | 23,8 % | 30,0 % | 91,2 % |

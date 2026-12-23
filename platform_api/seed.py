@@ -15,7 +15,7 @@ def seed(engine: Engine) -> None:
         raise RuntimeError("PLATFORM_SEED_PASSWORD dépasse 1024 caractères")
     with Session(engine) as db, db.begin():
         for role in Role:
-            email = f"{role.value}@omniaudit.local"
+            email = f"{role.value}@trivium.local"
             if db.scalar(select(User.id).where(User.email == email)) is None:
                 db.add(
                     User(email=email, role=role, password_hash=HASHER.hash(password))

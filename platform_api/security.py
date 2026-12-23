@@ -83,7 +83,7 @@ def authenticated(
             if wanted not in {r.value for r in Role}:
                 wanted = "analyste"
             user = db.scalar(
-                select(User).where(User.email == f"{wanted}@omniaudit.local")
+                select(User).where(User.email == f"{wanted}@trivium.local")
             )
             if user and user.active:
                 return user

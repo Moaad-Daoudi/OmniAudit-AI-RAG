@@ -26,7 +26,7 @@ def test_openapi_schema_is_published(client):
     response = client.get("/openapi.json")
 
     assert response.status_code == 200
-    assert response.json()["info"]["title"] == "OmniAudit doc_service"
+    assert response.json()["info"]["title"] == "Trivium AI doc_service"
 
 
 @pytest.mark.parametrize(

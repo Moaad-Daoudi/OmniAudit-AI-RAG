@@ -199,7 +199,7 @@ def seed_platform(bundles: list[dict], base_url: str) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Organize ALL company PDFs and seed live OmniAudit dossiers")
+    parser = argparse.ArgumentParser(description="Create Trivium AI cases from the synthetic PDF bundles")
     parser.add_argument("--copy-only", action="store_true", help="Only organize data/dossiers/ without calling platform_api")
     parser.add_argument("--all", action="store_true", help="Seed ALL discovered dossiers into platform_api")
     parser.add_argument("--skip-presentation", action="store_true", help="Skip the 10 reserved presentation cases so you can upload them live")

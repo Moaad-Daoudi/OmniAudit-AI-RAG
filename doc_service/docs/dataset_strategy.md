@@ -4,7 +4,7 @@ This project separates **development** data from **testing** data to prevent ove
 
 ## 1. Development Dataset — External FATURA (`10,000` invoices)
 
-- **Local Path:** `C:\Users\Moaad\Desktop\Projects\FATURA\invoices_dataset_final` (configured via `DOC_SERVICE_FATURA_ROOT`)
+- **Local Path:** set with `DOC_SERVICE_FATURA_ROOT`, outside the repository
 - **Splits:**
   - `strat1_train.csv` — 7,500 invoices across 50 templates
   - `strat1_dev.csv` — 1,250 invoices across 50 templates

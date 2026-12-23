@@ -101,8 +101,7 @@ export default function Landing({ data, home, tools }: { data: Portfolio; home: 
     {chapter(4, <>
       <h2>La plateforme prépare, une personne décide</h2>
       <p>Le rapport réunit les écarts, les calculs et les preuves. Aucun paiement et aucun courrier ne partent seuls.</p>
-      <div className="calls"><Link className="primary" to={home}>Ouvrir la plateforme <ArrowRight size={18}/></Link>
-        <Link to="/digitalisation">Avant et après, en détail</Link></div>
+      <div className="calls"><Link className="primary" to={home}>Ouvrir la plateforme <ArrowRight size={18}/></Link></div>
       <small>Dossier de démonstration {data.report.dossier_id}, documents fictifs.</small>
     </>)}
 

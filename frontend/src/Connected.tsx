@@ -4,24 +4,21 @@ import {
   Activity, ArrowRight, BookOpen, ChartNoAxesColumn, CircleCheckBig, FolderOpen, FolderPlus, History,
   LayoutDashboard, MessageCircleQuestionMark, Scale, Users,
 } from 'lucide-react'
-import { api as demoApi, type Portfolio, type Role, type Row } from './api'
+import { demoPortfolio, type Portfolio, type Row } from './api'
 import { HttpApi, type Account, type Summary } from './api/http'
 import { date, metrics, risks } from './model'
 import { amount, missing, Remote, timestamp, useAction } from './remote'
-import { visions, type Command } from './commands'
+import type { Command } from './commands'
 import Tools from './Tools'
 import { Brand } from './Brand'
 import Landing from './Landing'
 import { AiStatus, HealthView, RulesView } from './System'
 import Case from './Case'
 import { Pieces } from './Pieces'
-import type { Proposal } from './Vision'
 import './experience.css'
 import './controls.css'
 import './connected.css'
 
-const Story = lazy(() => import('./Story'))
-const Vision = lazy(() => import('./Vision'))
 const Charts = lazy(() => import('./Charts'))
 const Parcours = lazy(() => import('./Parcours'))
 const Quality = lazy(() => import('./Quality'))
@@ -46,10 +43,6 @@ const qualite: Entry = ['/qualite', 'Qualité de l’IA', ChartNoAxesColumn]
 const sante: Entry = ['/sante', 'État du système', Activity]
 
 /** Un groupe par question que se pose l'utilisateur ; chaque page n'apparaît qu'une fois. */
-/** Maquettes devenues de vrais écrans. */
-const built: Record<string, [string, string]> = {
-  import: ['/nouveau', 'Nouveau dossier'],
-}
 const roleMenus: Record<Account['role'], readonly (readonly [string, readonly Entry[]])[]> = {
   analyste: [
     ['Audits', [audits, dossiers]],
@@ -110,15 +103,13 @@ export default function Connected() {
   })
   const [account, setAccount] = useState<Account>()
   const [landingData, setLandingData] = useState<Portfolio>()
-  const [proposals, setProposals] = useState<Proposal[]>([])
-  const [edits, setEdits] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const navigate = useNavigate()
   const [api] = useState(() => new HttpApi(setError))
 
   useEffect(() => {
-    demoApi.portfolio().then(setLandingData).catch(() => {})
+    demoPortfolio().then(setLandingData).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -139,28 +130,20 @@ export default function Connected() {
     }
   }
 
-  const displayRole: Role = role === 'admin' ? 'Admin' : role === 'approbateur' ? 'Approbateur' : 'Analyste'
   const items = useMemo(() => roleMenus[role].flatMap(([, entries]) => entries), [role])
 
   const commands: Command[] = useMemo(() => [
     ...items.map(([path, label]) => [path, label] as const),
     ...(role === 'approbateur' ? [] : [['/nouveau', 'Nouveau dossier'] as const]),
     ...(role === 'admin' ? [] : [['/sante', 'État du système'] as const]),
-    ['/', 'Accueil · jumeau numérique'],
-    ['/digitalisation', 'Présentation · avant / après'],
-    // « Demander au contrat » n’est plus une maquette : l’écran existe.
-    ...visions.filter(([key]) => key !== 'contrat').map(([key, name]) => ['/vision/' + key, 'Maquette · ' + name] as const),
+    ['/', 'Présentation en 3D'],
   ], [items, role])
 
   const pageTitle = pathname === '/'
     ? 'Accueil'
-    : pathname === '/digitalisation'
-      ? 'Digitalisation'
-      : pathname.startsWith('/vision/')
-        ? 'Maquettes'
-        : pathname.startsWith('/dossiers/') || pathname.startsWith('/atelier')
-          ? pathname.endsWith('/parcours') ? 'Parcours du dossier' : 'Dossier'
-          : commands.find(([p]) => p === pathname)?.[1] ?? 'Tableau de bord'
+    : pathname.startsWith('/dossiers/') || pathname.startsWith('/atelier')
+      ? pathname.endsWith('/parcours') ? 'Parcours du dossier' : 'Dossier'
+      : commands.find(([p]) => p === pathname)?.[1] ?? 'Tableau de bord'
 
   useEffect(() => {
     document.title = pageTitle + ' · Trivium AI'
@@ -199,12 +182,7 @@ export default function Connected() {
             ))}
           </section>)}
         </nav>
-        <details className="explore">
-          <summary>Présentation du projet</summary>
-          <Link to="/">Accueil en 3D</Link>
-          <Link to="/digitalisation">Avant / après</Link>
-          <Link className="vision-link" to="/vision/import">Maquettes des évolutions</Link>
-        </details>
+        <Link className="explore" to="/">Présentation en 3D</Link>
         <AiStatus api={api}/>
       </aside>
       <div className="workspace">
@@ -237,9 +215,6 @@ export default function Connected() {
           <Route path="/qualite" element={<Quality api={api}/>}/>
           <Route path="/questions" element={<Questions key={role} api={api}/>}/>
           <Route path="/journal" element={<Journal key={role} api={api} title="Journal"/>}/>
-          <Route path="/digitalisation" element={landingData ? <Story data={landingData}/> : <p role="status">Chargement…</p>}/>
-          <Route path="/vision/contrat" element={<Navigate to="/questions" replace/>}/>
-          <Route path="/vision/:page" element={landingData ? <Vision built={built} data={landingData} role={displayRole} proposals={proposals} setProposals={setProposals} edits={edits} setEdits={setEdits}/> : <p role="status">Chargement…</p>}/>
           <Route path="*" element={<Navigate to="/cockpit" replace/>}/>
         </Routes></Suspense></Boundary></main>
       </div>

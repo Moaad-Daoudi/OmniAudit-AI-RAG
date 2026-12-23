@@ -173,12 +173,6 @@ export type Finding = {
   contract_analysis: ContractAnalysisItem | null
   explanation: string
 }
-export type Investigation = {
-  discrepancy_id: string
-  steps: Array<{ outil: string; demande: string; resultat: string; refus: boolean; duree_ms: number }>
-  abstention: boolean
-  duree_ms: number
-}
 export type AuditReport = {
   schema_version: string
   dossier_id: string
@@ -199,4 +193,10 @@ export type AuditReport = {
   trace: Array<AgentTraceEntry>
   metadata: AuditMetadata
   investigations?: Array<Investigation>
+}
+export type Investigation = {
+  discrepancy_id: string
+  steps: Array<{ outil: string; demande: string; resultat: string; refus: boolean; duree_ms: number }>
+  abstention: boolean
+  duree_ms: number
 }

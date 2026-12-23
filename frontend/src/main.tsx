@@ -10,19 +10,10 @@ import '@fontsource/jetbrains-mono/latin-400.css'
 import '@fontsource/jetbrains-mono/latin-500.css'
 import '@fontsource/jetbrains-mono/latin-600.css'
 import './style.css'
-import Demo from './App'
 import { lazy, Suspense } from 'react'
 
 const Connected = lazy(() => import('./Connected'))
 
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
-    {import.meta.env.VITE_API_MODE !== 'mock' ? (
-      <Suspense fallback="Chargement…">
-        <Connected />
-      </Suspense>
-    ) : (
-      <Demo />
-    )}
-  </BrowserRouter>,
+  <BrowserRouter><Suspense fallback="Chargement…"><Connected/></Suspense></BrowserRouter>,
 )

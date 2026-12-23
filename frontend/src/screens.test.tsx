@@ -3,7 +3,6 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import extraction from '../../evaluation/results/extraction_layout_fr.json'
 import agent from '../../evaluation/results/agent.json'
-import start from '../../evaluation/results/extraction_rules_fr.json'
 import real from '../../evaluation/results/search_real_contracts.json'
 import search from '../../evaluation/results/search_modes.json'
 import training from '../../evaluation/results/training_lilt_fr.json'
@@ -21,20 +20,20 @@ const show = (api: unknown, screenOf: (api: HttpApi) => React.ReactNode, path = 
 
 it('affiche les mesures du dépôt sans les modifier', async () => {
   const model = { model: 'qwen2.5:7b', date: '2026-12-22', scores: { questions: 47, answered_with_right_clause_pct: 97.5, correct_refusals_pct: 100, failed_generations: 0, median_seconds: 2 } }
-  const quality = async () => ({ lecture: extraction, lecture_depart: start, entrainement: training, recherche: search, recherche_reelle: real, agent, etude_agent: study ?? null, reponses: [model] })
+  const quality = async () => ({ lecture: extraction, entrainement: training, recherche: search, recherche_reelle: real, agent, etude_agent: study ?? null, reponses: [model] })
   show({ quality }, api => <Quality api={api}/>)
   const fr = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'
   expect((await screen.findAllByText(fr(extraction.both.recall_pct))).length).toBeGreaterThan(0)
-  expect(screen.getByText(new RegExp('contre ' + fr(start.accuracy_pct)))).toBeTruthy()
+  expect(screen.getByText(new RegExp('contre ' + fr(extraction.rules.recall_pct)))).toBeTruthy()
   expect(screen.getAllByText(fr(search.modes.hybrid.recall_at_1_pct)).length).toBeGreaterThan(0)
   expect(screen.getAllByText(fr(real.groups.vrais_contrats_fr.modes.reranked.top_1_pct)).length).toBeGreaterThan(0)
-  expect(screen.getByText('qwen2.5:7b')).toBeTruthy()
+  expect(screen.getAllByText('qwen2.5:7b').length).toBeGreaterThan(0)
   expect(screen.getByRole('heading', { name: 'Étude de l’agent' })).toBeTruthy()
   const { verdict } = agent.scores.agent
   expect(screen.getAllByText(`${verdict.justes} sur ${verdict.total}`).length).toBeGreaterThan(0)
 })
 it('dit qu’une mesure manque au lieu d’inventer un chiffre', async () => {
-  const quality = async () => ({ lecture: null, lecture_depart: null, entrainement: null, recherche: null, recherche_reelle: null, agent: null, etude_agent: null, reponses: [] })
+  const quality = async () => ({ lecture: null, entrainement: null, recherche: null, recherche_reelle: null, agent: null, etude_agent: null, reponses: [] })
   const { container } = show({ quality }, api => <Quality api={api}/>)
   expect(await screen.findAllByText('Mesure absente de ce poste.')).toHaveLength(7)
   expect(container.textContent).not.toMatch(/\d\s%/)

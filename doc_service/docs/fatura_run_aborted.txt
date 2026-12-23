@@ -51,21 +51,21 @@ Au caractère Ligne:1 : 383
  
   File "<frozen runpy>", line 198, in _run_module_as_main
   File "<frozen runpy>", line 88, in _run_code
-  File "C:\Users\MSI PC\projects\OmniAudit-AI-RAG\doc_service\tools\evaluate_fatura.py", line 117, in <module>
+  File "doc_service\tools\evaluate_fatura.py", line 117, in <module>
     main()
-  File "C:\Users\MSI PC\projects\OmniAudit-AI-RAG\doc_service\tools\evaluate_fatura.py", line 64, in main
+  File "doc_service\tools\evaluate_fatura.py", line 64, in main
     result = run_pipeline(pdf, doc["document_id"]).result
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MSI PC\projects\OmniAudit-AI-RAG\doc_service\app\pipeline.py", line 38, in run_pipeline
+  File "doc_service\app\pipeline.py", line 38, in run_pipeline
     extraction = extract_fields(content, classification)
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MSI PC\projects\OmniAudit-AI-RAG\doc_service\app\fields\extract.py", line 516, in extract_fields
+  File "doc_service\app\fields\extract.py", line 516, in extract_fields
     table_end = builder.table()
                 ^^^^^^^^^^^^^^^
-  File "C:\Users\MSI PC\projects\OmniAudit-AI-RAG\doc_service\app\fields\extract.py", line 398, in table
+  File "doc_service\app\fields\extract.py", line 398, in table
     index, read_end, table_open = self._read_rows(rows[start:], header, pitch, top, index)
                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MSI PC\projects\OmniAudit-AI-RAG\doc_service\app\fields\extract.py", line 430, in _read_rows
+  File "doc_service\app\fields\extract.py", line 430, in _read_rows
     last_item["description"].extend(cells["description"])
     ~~~~~~~~~^^^^^^^^^^^^^^^
 KeyError: 'description'

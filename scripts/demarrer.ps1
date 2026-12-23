@@ -161,7 +161,7 @@ foreach ($s in $services) {
     }
 }
 foreach ($s in $services) {
-    $line = "`$Host.UI.RawUI.WindowTitle = 'OmniAudit - $($s.Nom)'; $($s.Commande)"
+    $line = "`$Host.UI.RawUI.WindowTitle = 'Trivium AI - $($s.Nom)'; $($s.Commande)"
     Start-Process powershell -WindowStyle Minimized -WorkingDirectory $root -ArgumentList '-NoExit', '-ExecutionPolicy', 'Bypass', '-Command', $line
 }
 $limit = (Get-Date).AddSeconds(90)

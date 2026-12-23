@@ -29,7 +29,7 @@ Ne jamais préfixer de secret par `VITE_`.
 
 | Variable | Usage |
 | --- | --- |
-| `PLATFORM_DATABASE_URL` | URL PostgreSQL au format `postgresql` ou `postgresql+psycopg`, base `omniaudit` sur `127.0.0.1:5433`. Le pilote est psycopg 3. |
+| `PLATFORM_DATABASE_URL` | URL PostgreSQL au format `postgresql` ou `postgresql+psycopg`, base `trivium` sur `127.0.0.1:5433`. Le pilote est psycopg 3. |
 | `PLATFORM_JWT_SECRET` | Secret aléatoire indépendant de 32 octets au minimum. L’API refuse de démarrer sans ce secret. |
 | `PLATFORM_SEED_PASSWORD` | Mot de passe des comptes de démonstration, requis uniquement par le seed. Maximum de 1 024 caractères. |
 
@@ -42,7 +42,7 @@ Une fois PostgreSQL démarré et les variables chargées, exécuter chaque comma
 ```
 
 Le seed crée uniquement les comptes absents. Les adresses sont
-`analyste@omniaudit.local`, `approbateur@omniaudit.local` et `admin@omniaudit.local`.
+`analyste@trivium.local`, `approbateur@trivium.local` et `admin@trivium.local`.
 Chaque compte reçoit un hachage Argon2id avec son propre sel. Relancer le seed ne réinitialise aucun compte.
 Réserver ces identifiants partagés à la démonstration et retirer la variable de seed avant le lancement de l’API.
 

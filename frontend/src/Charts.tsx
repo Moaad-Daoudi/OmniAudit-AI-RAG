@@ -1,6 +1,8 @@
 import { Area, AreaChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import type { ChartProps } from './Dashboard'
+import type { Row } from './api'
 import { kinds, metrics, month } from './model'
+
+type ChartProps = { rows: Row[]; period: string; choose: (period: string) => void }
 
 export default function Charts({rows,period,choose}:ChartProps) {
   const types = metrics(rows).types.map((value,i)=>({name:kinds[i],value,fill:`var(--chart${['','-2','-3'][i]})`}))

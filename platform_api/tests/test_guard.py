@@ -67,7 +67,7 @@ def test_les_champs_fautifs_sont_nommes_sans_leur_contenu(app):
 
 def test_les_essais_de_connexion_sont_limites(app):
     def login(password):
-        body = {"email": "analyste@omniaudit.local", "password": password}
+        body = {"email": "analyste@trivium.local", "password": password}
         return send(app, "POST", "/auth/login", json=body).status_code
 
     right = os.environ["PLATFORM_SEED_PASSWORD"]
@@ -75,10 +75,10 @@ def test_les_essais_de_connexion_sont_limites(app):
     assert login(right) == 200  # une réussite remet le compte à zéro
     assert [login("faux") for _ in range(5)] == [401] * 5
     assert login(right) == 429
-    body = {"email": "analyste@omniaudit.local", "password": right}
+    body = {"email": "analyste@trivium.local", "password": right}
     refused = send(app, "POST", "/auth/login", json=body)
     assert 0 < int(refused.headers["Retry-After"]) <= 300
-    other = {"email": "admin@omniaudit.local", "password": right}
+    other = {"email": "admin@trivium.local", "password": right}
     assert send(app, "POST", "/auth/login", json=other).status_code == 200
 
 

@@ -27,13 +27,13 @@ const Block = ({ title, note, children }: { title: string; note: string; childre
 const Absent = () => <p role="status">Mesure absente de ce poste.</p>
 
 function Extraction({ data }: { data: Measures }) {
-  const { lecture, lecture_depart: start } = data
+  const { lecture } = data
   if (!lecture) return <Block title="Lecture des factures" note="Règles et modèle LiLT"><Absent/></Block>
   const { rules, both } = lecture
   const fields = Object.entries(both.by_field_pct).sort((a, b) => b[1] - a[1])
   const name = (path: string) => names[path.replace('document.', '')] ?? path
   return <Block title="Lecture des factures" note={`${lecture.documents} factures françaises synthétiques, jamais utilisées pour l’entraînement. Mesure du ${date(lecture.date)}.`}>
-    <div className="headline"><div><strong>{pct(both.recall_pct)}</strong><span>des valeurs imprimées sont lues juste{start && <>, contre {pct(start.accuracy_pct)} au départ</>}.</span></div>
+    <div className="headline"><div><strong>{pct(both.recall_pct)}</strong><span>des valeurs imprimées sont lues juste avec le modèle entraîné, contre {pct(rules.recall_pct)} avec les règles seules.</span></div>
       <dl>
         <div><dt>Valeurs données qui sont justes</dt><dd>{pct(both.precision_pct)}</dd></div>
         <div><dt>Factures dont tous les champs sont justes</dt><dd>{pct(both.whole_invoice_pct)}</dd></div>
@@ -42,11 +42,11 @@ function Extraction({ data }: { data: Measures }) {
       </dl></div>
     <div className="pair">
       <figure><figcaption><b>Valeurs justes par champ</b>
-        {start && <span className="legend"><span><i className="before"/>Règles au départ</span><span><i className="after"/>Règles et modèle</span></span>}</figcaption>
+        <span className="legend"><span><i className="before"/>Règles seules</span><span><i className="after"/>Règles et modèle</span></span></figcaption>
         {fields.map(([path, value]) => <div className="bar-row" key={path}
-          title={`${name(path)} : ${start ? pct(start.by_field_pct[path]) + ' au départ, ' : ''}${pct(value)} maintenant`}>
+          title={`${name(path)} : ${pct(rules.by_field_pct[path])} avec les règles seules, ${pct(value)} avec le modèle`}>
           <span>{name(path)}</span>
-          <div>{start && <i className="before" style={{ width: start.by_field_pct[path] + '%' }}/>}<i className="after" style={{ width: value + '%' }}/></div>
+          <div><i className="before" style={{ width: rules.by_field_pct[path] + '%' }}/><i className="after" style={{ width: value + '%' }}/></div>
           <b>{pct(value)}</b></div>)}
       </figure>
       <figure><figcaption><b>Selon l’état de l’image</b></figcaption>

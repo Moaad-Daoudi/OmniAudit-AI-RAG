@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router-dom'
 import { matches, type Command } from './commands'
 
 function useTheme(landing: boolean) {
-  const [choice,setChoice]=useState(()=>localStorage.getItem('omniaudit.theme'))
+  const [choice,setChoice]=useState(()=>localStorage.getItem('trivium.theme'))
   const dark=choice ? choice==='dark' : landing
   const changeTheme=()=>{
     const next=dark?'light':'dark'
-    localStorage.setItem('omniaudit.theme',next)
+    localStorage.setItem('trivium.theme',next)
     setChoice(next)
   }
   useEffect(()=>{

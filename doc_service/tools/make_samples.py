@@ -234,7 +234,7 @@ class Sheet:
         self.doc.set_metadata(
             {
                 "title": title,
-                "author": "OmniAudit doc_service samples",
+                "author": "TriviumAI doc_service samples",
                 "creator": "doc_service.tools.make_samples",
                 "producer": "PyMuPDF",
                 "creationDate": FIXED_PDF_DATE,

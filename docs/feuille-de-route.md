@@ -37,11 +37,11 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 - Modèle LiLT entraîné sur 1 912 factures françaises synthétiques, puis comparé aux règles sur 160 factures
   gelées avant l'entraînement ([détail](../doc_service/docs/layout_model.md)) :
 
-| | Règles au départ | Règles corrigées | Règles + modèle |
-| :--- | :---: | :---: | :---: |
-| Valeurs justes | 58,5 % | 76,2 % | **93,5 %** |
-| Fausses sans être signalées | 108 | 30 | **9** |
-| Deux mises en page jamais vues par le modèle | – | 77,4 % | **94,2 %** |
+| | Règles seules | Règles + modèle |
+| :--- | :---: | :---: |
+| Valeurs justes | 76,2 % | **93,5 %** |
+| Fausses sans être signalées | 30 | **9** |
+| Deux mises en page jamais vues par le modèle | 77,4 % | **94,2 %** |
 
 - Dans l'interface, « Voir la lecture » montre la page, chaque valeur à sa place et les désaccords entre les
   deux lectures.

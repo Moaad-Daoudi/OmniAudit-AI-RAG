@@ -1,4 +1,4 @@
-# OmniAudit AI - Unified System Test Report
+# Trivium AI - Unified System Test Report
 
 - **Updated:** `2026-12-20 19:01:20 UTC` *(overwritten automatically on every run)*
 - **Overall Status:** **FAILED (5 live error(s))**

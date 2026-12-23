@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
-import { MockApi } from './api'
+import { demoPortfolio } from './api'
 import { demoLiasse, order } from './liasse'
 
-const demo = async () => demoLiasse(await new MockApi().portfolio())
+const demo = async () => demoLiasse(await demoPortfolio())
 
 it('garde la place imprimée de la quantité facturée', async () => {
   const { threads } = await demo()

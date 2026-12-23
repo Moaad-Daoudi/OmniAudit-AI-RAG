@@ -5,11 +5,6 @@ export const kinds = ['Prix', 'Quantité', 'Retard']
 export const money = (cents: number) => (cents / 100).toLocaleString('fr-FR', {style:'currency', currency:'EUR'})
 export const date = (iso: string) => new Date(iso + 'T12:00').toLocaleDateString('fr-FR')
 export const month = (iso: string) => new Date(iso + '-01T12:00').toLocaleDateString('fr-FR',{month:'short',year:'numeric'})
-export const initial = { period:'', status:'', risk:'', origin:'' }
-export function filterRows(rows: Row[], f: typeof initial) {
-  return rows.filter(r => r.date.startsWith(f.period) && (!f.status || r.status === f.status)
-    && (!f.risk || r.risk === f.risk) && (!f.origin || (f.origin === 'sim' ? r.simulated : !r.simulated)))
-}
 
 export function metrics(rows: Row[]) {
   const sum = (get: (r: Row) => number) => rows.reduce((s,r) => s + get(r),0)

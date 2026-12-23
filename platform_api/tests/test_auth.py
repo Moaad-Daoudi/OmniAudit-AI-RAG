@@ -36,7 +36,7 @@ def login(send, role, path="/auth/login"):
     response = send(
         path,
         body={
-            "email": f"{role}@omniaudit.local",
+            "email": f"{role}@trivium.local",
             "password": os.environ["PLATFORM_SEED_PASSWORD"],
         },
         method="POST",
@@ -57,7 +57,7 @@ def test_secret_obligatoire(engine, monkeypatch):
 
 def test_identifiants(request_api):
     bad = secrets.token_urlsafe()
-    for email in ("admin@omniaudit.local", "inconnu@local"):
+    for email in ("admin@trivium.local", "inconnu@local"):
         response = request_api(
             "/auth/login", body={"email": email, "password": bad}, method="POST"
         )
@@ -94,7 +94,7 @@ def test_jwt(request_api, seeded):
         send(
             "/auth/login",
             body={
-                "email": "analyste@omniaudit.local",
+                "email": "analyste@trivium.local",
                 "password": os.environ["PLATFORM_SEED_PASSWORD"],
             },
             method="POST",

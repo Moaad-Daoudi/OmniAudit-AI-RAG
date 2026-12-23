@@ -12,7 +12,7 @@ anglais. Aucun des deux ne dit si la plateforme lit une facture française qu'el
 | `fr` | 160 factures synthétiques, 20 pour chacune des 8 mises en page (propre, scan, photo, fax) | 1 413 |
 | `pt` | 100 photos et scans de factures et reçus portugais | 474 |
 
-## Point de départ : les règles avant l'entraînement
+## Première mesure : les règles, avant tout entraînement
 
 | Champ (échantillon `fr`) | Juste |
 | :--- | :---: |
@@ -43,7 +43,7 @@ La double lecture (règles et modèle LiLT) lit juste **93,5 %** des mêmes vale
 au lieu de 108 : [layout_model.md](layout_model.md).
 
 Pour un futur entraînement avec FATURA, les 100 documents de `data/fatura/manifest.json` devront être
-retirés, sinon cette ancienne mesure ne vaudrait plus rien.
+retirés, sinon la mesure sur FATURA ne vaudrait plus rien.
 
 ## Limites
 - Les factures `fr` sont synthétiques. Un bon score ne prouve pas la qualité sur de vraies factures.

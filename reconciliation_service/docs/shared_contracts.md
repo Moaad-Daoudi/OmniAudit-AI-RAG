@@ -1,7 +1,7 @@
 # E3-S0-03 — Shared Data Contracts & Service Interfaces
 
 > **Ticket:** `E3-S0-03` (Sprint 0 — Research, Scope, and Shared Contracts)  
-> **Aligned with:** `doc_service/docs/document_contract.md`, `doc_service/docs/integration.md`, and `ENGINEER2_RAG_GUIDE.md` (Section 7).
+> **Aligned with:** `doc_service/docs/document_contract.md`, `doc_service/docs/integration.md`, and `rag_service/docs/04_api_contracts.md`.
 
 ---
 
