@@ -86,6 +86,14 @@ if (-not $Simule) {
     }
 }
 
+# Ollama garde en memoire vive les textes deja lus, jusqu'a 8 Go : on repart d'un modele neuf.
+if ($models -and -not $Verifier) {
+    foreach ($m in @((Invoke-RestMethod "$ollama/api/ps" -TimeoutSec 5).models)) {
+        if ($m.name) { $null = Invoke-RestMethod "$ollama/api/generate" -Method Post -TimeoutSec 60 -Body (@{ model = $m.name; keep_alive = 0 } | ConvertTo-Json) }
+    }
+    Start-Sleep 2
+}
+
 $free = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)
 if ($free -lt 4) {
     Write-Host "  [ALERTE]  Memoire libre : $free Go. Ferme des onglets : en dessous de 4 Go, tout sera lent." -ForegroundColor Yellow
@@ -170,6 +178,13 @@ foreach ($s in $services) {
     while (-not (Test-Port $s.Port) -and (Get-Date) -lt $limit) { Start-Sleep -Milliseconds 500 }
     if (Test-Port $s.Port) { Write-Host "  [OK]      $($s.Nom)" -ForegroundColor Green }
     else { Write-Host "  [ECHEC]   $($s.Nom) : regarde sa fenetre dans la barre des taches." -ForegroundColor Red }
+}
+if (-not $Simule) {
+    # Le modele se charge maintenant, pas pendant la premiere question.
+    try {
+        $null = Invoke-RestMethod "$ollama/api/generate" -Method Post -TimeoutSec 90 -Body (@{ model = $Modele; keep_alive = '30m'; options = @{ num_ctx = 8192 } } | ConvertTo-Json)
+        Write-Host '  [OK]      modele charge' -ForegroundColor Green
+    } catch { Write-Host '  [INFO]    Le modele se chargera a la premiere question.' -ForegroundColor Yellow }
 }
 $mode = if ($Simule) { 'IA simulee' } else { "IA reelle ($Modele)" }
 Write-Host "`n$mode. Ouvre http://localhost:5173 - l'ecran Etat du systeme confirme le mode." -ForegroundColor Cyan
