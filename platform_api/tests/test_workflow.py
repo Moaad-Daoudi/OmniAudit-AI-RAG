@@ -20,10 +20,15 @@ from platform_api.security import token
 
 @pytest.fixture(scope="module")
 def real():
+    # Les vraies pièces sont lues par doc_service, dans son propre environnement.
+    places = ("doc_service/.venv/Scripts/python.exe", "doc_service/.venv/bin/python")
+    reader = next((p for p in map(Path, places) if p.exists()), None)
+    if reader is None:
+        pytest.skip("environnement de doc_service absent")
     return json.loads(
         subprocess.check_output(
             [
-                str(Path("doc_service/.venv/Scripts/python.exe")),
+                str(reader),
                 "-B",
                 "-m",
                 "platform_api.tests.real_cases",

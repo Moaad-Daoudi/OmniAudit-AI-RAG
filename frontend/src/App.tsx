@@ -72,7 +72,7 @@ export default function App() {
     Promise.all([api.portfolio(),api.journal()]).then(([p,l])=>{setData(p);setLog(l)})
       .catch(e => setError(e instanceof Error ? e.message : 'Données indisponibles'))
   },[])
-  const title = pathname==='/' ? 'Jumeau numérique' : pathname==='/digitalisation' ? 'Digitalisation' :
+  const title = pathname==='/' ? 'Accueil' : pathname==='/digitalisation' ? 'Digitalisation' :
     pathname.startsWith('/vision/')?'Vision':menus[role].find(([path])=>path===pathname)?.[1] ?? 'Atelier d’audit'
   useEffect(()=>{
     const screen=visions.find(([key])=>pathname==='/vision/'+key)
@@ -83,7 +83,7 @@ export default function App() {
   const home = menus[role][0][0]
   const commands:Command[]=[
     ...menus[role].map(([path,name])=>[path,name] as const),
-    ['/','Jumeau numérique'],['/digitalisation','Digitalisation · avant / après'],
+    ['/','Accueil en 3D'],['/digitalisation','Digitalisation · avant / après'],
     ...visions.map(([key,name])=>['/vision/'+key,'Vision · '+name] as const)
   ]
   if(data&&role!=='Admin'){
@@ -106,7 +106,7 @@ export default function App() {
       <div className="cockpit-signature">Innovation &amp; Digitalisation</div>
       <small>Espace {role.toLowerCase()}</small>
       <Navigation role={role} close={()=>setOpen(false)}/>
-      <div className="explore" onClick={()=>setOpen(false)}><Link to="/">Jumeau numérique</Link><Link to="/digitalisation">Digitalisation · avant / après</Link>
+      <div className="explore" onClick={()=>setOpen(false)}><Link to="/">Accueil en 3D</Link><Link to="/digitalisation">Digitalisation · avant / après</Link>
         <Link className="vision-link" to="/vision/import">Vision · parcours futurs</Link></div>
       <div className="local"><ShieldCheck/><div>Traitement local<p>Données sur cet appareil</p></div></div>
     </aside>

@@ -4,7 +4,7 @@
 ![Hardware Budget](https://img.shields.io/badge/Hardware-4%20GB%20VRAM%20%7C%2016%20GB%20RAM-2563EB?style=flat-square)
 ![Python](https://img.shields.io/badge/Backend-Python%20%7C%20FastAPI%20%7C%20PostgreSQL%20pgvector-16A34A?style=flat-square)
 ![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%7C%20TypeScript%20%7C%20Three.js-0284C7?style=flat-square)
-![Tests](https://img.shields.io/badge/Automated%20Tests-2%2C764%20Passing-15803D?style=flat-square)
+![Tests](https://img.shields.io/badge/Automated%20Tests-GitHub%20Actions-15803D?style=flat-square)
 
 **Trivium AI** is an enterprise-grade, **100% local and sovereign** Accounts Payable (AP) auditing and contract verification platform. It automates three-way matching (**Invoice ↔ Purchase Order ↔ Goods Received Note**) and verifies every financial discrepancy directly against supplier contracts with verbatim, page-level citations — without sending a single byte of sensitive financial data to external cloud AI APIs.
 
@@ -36,7 +36,7 @@ Finance teams can miss unit-price overbilling, quantity discrepancies against wa
 
 ```mermaid
 flowchart TB
-    UI["frontend (:5173)<br/>React 19 · TypeScript · Tailwind · Three.js 3D Twin<br/>Role-Based Views: Analyste · Approbateur · Admin"]
+    UI["frontend (:5173)<br/>React 19 · TypeScript · Tailwind · 3D dossier view (Three.js)<br/>Role-Based Views: Analyste · Approbateur · Admin"]
     API["platform_api (:8003)<br/>FastAPI · Argon2id + HS256 JWT · RBAC · Report Versioning · Immutable Audit Log"]
     DOC["doc_service (:8001)<br/>PyMuPDF · RapidOCR ONNX (CPU) · Layout Parser · Presidio PII Masking"]
     RAG["rag_service (:8000)<br/>FastEmbed CPU · pgvector + BM25 + RRF · Ollama · Quote Verifier"]
@@ -87,13 +87,13 @@ flowchart TB
 
 Each part is measured on its own, on documents whose right answer is known. Most are synthetic; the source and the limits of every dataset are in the linked pages.
 
-| Component | Automated Suite | Measured Production Metrics |
+| Component | Automated Suite | Measured results |
 | :--- | :---: | :--- |
 | **OCR (`doc_service`)** | **2,203 pytest passed** | **FATURA `dev`:** `92.0%` field accuracy (`2.02s` median) · **FATURA `test`:** `90.7%` field accuracy (`2.39s` median, `0` silent errors) |
-| **Contract RAG (`rag_service`)** | **506 pytest passed** | **47-question gold set (`FastEmbed`):** Hybrid RRF `Recall@1 = 95.0%`, `Recall@3 = 100%`, `Recall@5 = 100%`, `MRR = 0.975` |
+| **Contract RAG (`rag_service`)** | **506 pytest passed** | **47-question gold set (`FastEmbed`):** Hybrid RRF `Recall@1 = 95.0%`, `Recall@3 = 100%`, `Recall@5 = 100%`, `MRR = 0.975`. **134 questions on real public contracts:** right passage first `42.5%`, then `65.7%` with reranking ([method](./docs/recherche.md)) |
 | **Agents & Math (`reconciliation_service`)** | **55 pytest passed** | Full coverage of 7 deterministic edge cases (`case_01`–`case_07`), prompt-injection (`CTR-INJ-001`), and abstention (`CTR-NOANS-001`) |
 | **Audit agent (`ia`)** | **pytest with a scripted model** | 48 hand-labelled discrepancies on 8 synthetic contracts: 46 right verdicts, against 30 for the fixed steps ([limits](./docs/agent.md#mesure)) |
-| **Frontend (`frontend`)** | **TypeScript strict (`tsc`) + Vitest** | Zero type errors across Landing, 3D Digital Twin, Connected RBAC Cockpit, and Vision views |
+| **Frontend (`frontend`)** | **TypeScript strict (`tsc`) + Vitest** | No type error; the built site is also checked page by page in Chrome (`frontend/scripts/check_browser.mjs`) |
 
 ---
 
@@ -144,7 +144,7 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
 # Organize & process real company PDF bundles (Invoice + PO + GRN + Contract)
 python scripts\seed_live_dossiers.py --limit 10
 
-# Run all 2,764 automated tests + live E2E verification report
+# Run the test suites of the three services + live end-to-end check
 powershell -ExecutionPolicy Bypass -File scripts\run-all-tests.ps1 -Notify
 ```
 
@@ -158,7 +158,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run-all-tests.ps1 -Notify
 | **`rag_service`** | `:8000` | [`rag_service/README.md`](./rag_service/README.md) · [`docs/01–06`](./rag_service/docs/) — ADRs, chunking, hybrid RRF, security & benchmarks |
 | **`reconciliation_service`** | `:8002` | [`reconciliation_service/README.md`](./reconciliation_service/README.md) — `Decimal` engine, A1–A4 state machine, fixtures |
 | **`platform_api`** | `:8003` | [`platform_api/README.md`](./platform_api/README.md) — Auth/RBAC, Alembic migrations, audit triggers |
-| **`frontend`** | `:5173` | [`frontend/README.md`](./frontend/README.md) — React 19 UI, Three.js digital twin, connected & demo modes |
+| **`frontend`** | `:5173` | [`frontend/README.md`](./frontend/README.md) — React 19 UI, 3D dossier view, connected & demo modes |
 
 ---
 

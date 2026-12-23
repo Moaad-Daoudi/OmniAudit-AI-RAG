@@ -147,7 +147,7 @@ export default function Connected() {
   ], [items, role])
 
   const pageTitle = pathname === '/'
-    ? 'Jumeau numérique'
+    ? 'Accueil'
     : pathname === '/digitalisation'
       ? 'Digitalisation'
       : pathname.startsWith('/vision/')
@@ -195,7 +195,7 @@ export default function Connected() {
         </nav>
         <details className="explore">
           <summary>Présentation du projet</summary>
-          <Link to="/">Jumeau numérique</Link>
+          <Link to="/">Accueil en 3D</Link>
           <Link to="/digitalisation">Avant / après</Link>
           <Link className="vision-link" to="/vision/import">Maquettes des évolutions</Link>
         </details>

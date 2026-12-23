@@ -24,7 +24,7 @@ jobs:
             paquets: -r doc_service/requirements-dev.txt
             tests: doc_service/tests
           - nom: Contrats et questions
-            paquets: -r rag_service/requirements.txt pymupdf numpy
+            paquets: -r rag_service/requirements.txt pymupdf numpy python-multipart
             tests: rag_service/tests ia/tests
           - nom: Rapprochement et agent
             paquets: -r reconciliation_service/requirements-dev.txt -r ia/requirements.txt
@@ -32,6 +32,7 @@ jobs:
           - nom: Plateforme
             paquets: -r platform_api/requirements.txt
             tests: platform_api
+            lecture: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -40,6 +41,11 @@ jobs:
           cache: pip
           cache-dependency-path: "**/requirements*.txt"
       - run: python -m pip install ${{ matrix.paquets }}
+      # La plateforme fait lire de vraies pièces par doc_service, qui a son propre environnement.
+      - if: matrix.lecture
+        run: |
+          python -m venv doc_service/.venv
+          doc_service/.venv/bin/python -m pip install -r doc_service/requirements.txt
       # Un dossier à la fois : chacun a ses propres réglages pytest.
       - run: |
           code=0

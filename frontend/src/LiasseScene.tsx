@@ -43,7 +43,7 @@ const poses: Record<Key, Pose[]> = {
     { at: [.1, -1.36, .05], turn: [flat, 0, -.1], curl: 0, show: 1 },
   ],
   invoice: [
-    { at: [1.55, -.35, .5], turn: [-.36, -.42, -.09], curl: .55, show: 1 },
+    { at: [1.38, -.35, .5], turn: [-.36, -.42, -.09], curl: .55, show: 1 },
     { at: [1.45, -.85, .75], turn: [0, -.2, -.05], curl: .12, show: 1 },
     { at: [0, .25, 1.75], turn: [0, 0, 0], curl: 0, show: 1 },
     { at: [-.75, .05, -1], turn: [0, .38, 0], curl: .05, show: 1 },
