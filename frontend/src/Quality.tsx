@@ -113,6 +113,7 @@ const measures: [string, (m: RealMode) => string][] = [
 ]
 const outcomes: [string, (a: RealAnswers) => string][] = [
   ['Cite le bon passage', a => pct(a.right_passage_cited_pct)],
+  ['Cite un autre passage', a => pct(a.other_passage_cited_pct)],
   ['Refuse alors que le contrat répond', a => pct(a.wrongly_refused_pct)],
   ['Refuse quand le contrat ne répond pas', a => pct(a.rightly_refused_pct)],
   ['Temps médian, recherche comprise', a => secs(a.median_seconds)],
@@ -138,9 +139,9 @@ function RealSearch({ data }: { data: Measures['recherche_reelle'] }) {
     {french.answers && team.answers && <><h3>Réponses rédigées ({data.model})</h3><div className="scroll"><table>
       <thead><tr><th>Question en français</th><th>Vrais contrats</th><th>Nos contrats d’essai</th></tr></thead>
       <tbody>{outcomes.map(([label, value]) => <tr key={label}><td>{label}</td><td><b>{value(french.answers!)}</b></td><td>{value(team.answers!)}</td></tr>)}</tbody></table></div></>}
-    {french.answers && french.answers.wrongly_refused_pct > 50 && <p className="limit"><b>Constat.</b> Sur un contrat en anglais interrogé en français,
-      l’IA se tait trop souvent : elle ne répond pas dans {pct(french.answers.wrongly_refused_pct)} des cas où le contrat répond. Elle cite un mauvais passage
-      dans {pct(french.answers.other_passage_cited_pct)} des cas. Pour un tel contrat, relire le document reste nécessaire.</p>}
+    {french.answers && french.answers.right_passage_cited_pct < 80 && <p className="limit"><b>Constat.</b> Sur un contrat en anglais interrogé en français,
+      ces réponses ne suffisent pas pour décider : l’IA cite un autre passage dans {pct(french.answers.other_passage_cited_pct)} des cas, et répond à{' '}
+      {pct(100 - french.answers.rightly_refused_pct)} des questions sans réponse dans le contrat. La phrase citée existe toujours ; il faut la lire avant de s’y fier.</p>}
     <p className="limit"><b>Limite.</b> Une réponse est notée sur le passage qu’elle cite, pas sur sa rédaction. Les vrais contrats sont
       en anglais ; nos contrats en français sont écrits par l’équipe.</p>
   </Block>

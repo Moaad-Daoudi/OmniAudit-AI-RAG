@@ -34,7 +34,8 @@
      "median_seconds": 3.51
     }
    },
-   "answers": null
+   "answers": null,
+   "answers_before_anchoring": null
   },
   "vrais_contrats_fr": {
    "questions": 179,
@@ -69,6 +70,14 @@
     }
    },
    "answers": {
+    "right_passage_cited_pct": 48.5,
+    "other_passage_cited_pct": 13.4,
+    "wrongly_refused_pct": 38.1,
+    "rightly_refused_pct": 77.8,
+    "failed": 0,
+    "median_seconds": 9.67
+   },
+   "answers_before_anchoring": {
     "right_passage_cited_pct": 27.6,
     "other_passage_cited_pct": 3.0,
     "wrongly_refused_pct": 69.4,
@@ -110,6 +119,14 @@
     }
    },
    "answers": {
+    "right_passage_cited_pct": 97.5,
+    "other_passage_cited_pct": 0.0,
+    "wrongly_refused_pct": 2.5,
+    "rightly_refused_pct": 100.0,
+    "failed": 0,
+    "median_seconds": 6.06
+   },
+   "answers_before_anchoring": {
     "right_passage_cited_pct": 97.5,
     "other_passage_cited_pct": 0.0,
     "wrongly_refused_pct": 2.5,

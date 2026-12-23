@@ -75,6 +75,7 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 - Un écran où l'on pose une question et où la réponse cite l'article et la page.
 - Relecture des clauses avec `BAAI/bge-reranker-v2-m3` (Apache-2.0). Gardée, car elle améliore la mesure : sur 134 questions en anglais
   posées à de vrais contrats, le bon passage arrive en premier dans 65,7 % des cas, contre 42,5 %.
+- Limite : en français sur ces contrats en anglais, la réponse cite le bon passage dans 48,5 % des cas et un autre dans 13,4 %. À renforcer.
 
 ### 5. Suivi de la qualité — page faite, avancée au 23 décembre
 - « Qualité de l’IA » : lecture, entraînement, recherche, agent et réponses, avec la date et la limite de chaque mesure.

@@ -43,18 +43,23 @@ Le 23 décembre 2026, avec `qwen2.5:7b`. Part des questions où le bon passage a
 La relecture corrige 37 premiers passages et en abîme 8 sur les questions en français. Elle ajoute environ 3 secondes. Elle est gardée.
 45 autres questions n'ont pas de réponse dans le contrat : elles servent à vérifier que l'écran sait refuser.
 
-Réponses rédigées, questions en français, avant l'ajout de l'étape 4 :
+Réponses rédigées, questions en français, sans puis avec le rattachement de la citation (étape 4) :
 
-| Mesure | Vrais contrats, en anglais | Contrats de l'équipe |
-| :--- | ---: | ---: |
-| Cite le bon passage | 27,6 % | 97,5 % |
-| Cite un autre passage | 3,0 % | 0 % |
-| Refuse alors que le contrat répond | 69,4 % | 2,5 % |
-| Refuse à raison | 97,8 % | 100 % |
+| Mesure | Vrais contrats, sans | Vrais contrats, avec | Contrats de l'équipe, avec |
+| :--- | ---: | ---: | ---: |
+| Cite le bon passage | 27,6 % | **48,5 %** | 97,5 % |
+| Cite un autre passage | 3,0 % | 13,4 % | 0 % |
+| Refuse alors que le contrat répond | 69,4 % | 38,1 % | 2,5 % |
+| Refuse à raison | 97,8 % | 77,8 % | 100 % |
+| Temps médian | 9,9 s | 9,7 s | 6,1 s |
 
-**Ce que ces refus ont montré.** Sur les contrats de réglage, le modèle avait souvent recopié la bonne phrase. Il écrivait
-l'article « 3.1(a) » pour un passage nommé « 3.1 », et le contrôle refusait tout. Le code écrit maintenant l'étiquette.
-La mesure des réponses est refaite avec cette correction.
+**D'où vient le changement.** Sur les contrats de réglage, le modèle recopiait souvent la bonne phrase, mais avec une mauvaise
+étiquette : « 3.1(a) » pour un passage nommé « 3.1 ». Le contrôle refusait tout. Le code écrit maintenant l'étiquette.
+
+**Ce que cela coûte.** L'IA répond plus souvent, donc elle se trompe aussi plus souvent. Une partie des anciens refus à raison
+tenait à une étiquette fausse, pas à un vrai jugement. La citation existe toujours dans le contrat, mais rien ne vérifie encore
+qu'elle répond à la question. C'est le prochain contrôle à ajouter, réglé sur les contrats de réglage seulement.
+La mesure a été faite deux fois sur les mêmes 179 questions : il faudra de nouveaux contrats pour confirmer un prochain progrès.
 
 **Données.** [CUAD](https://www.atticusprojectai.org/cuad) : 510 contrats commerciaux publics, en anglais, annotés par des
 juristes (The Atticus Project, CC BY 4.0). Nous gardons les contrats de fourniture, distribution, fabrication, maintenance,
