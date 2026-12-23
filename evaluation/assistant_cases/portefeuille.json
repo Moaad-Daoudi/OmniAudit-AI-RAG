@@ -1,0 +1,264 @@
+{
+ "portefeuille": "mesure",
+ "dossiers": [],
+ "questions": [
+  {
+   "id": "p01",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers n'ont encore reçu aucune décision ?",
+   "nombres": [
+    "16"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p02",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers une personne a-t-elle déjà tranchés ?",
+   "mots": [
+    "\\b3\\b|trois"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p03",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers avons-nous approuvés ?",
+   "mots": [
+    "\\b1\\b|\\bun\\b|\\bune\\b"
+   ],
+   "source": {
+    "genre": "liste|dossier"
+   }
+  },
+  {
+   "id": "p04",
+   "famille": "portefeuille",
+   "question": "Pour quel dossier une vérification a-t-elle été demandée ?",
+   "mots": [
+    "m6-a"
+   ],
+   "source": {
+    "genre": "liste|dossier"
+   }
+  },
+  {
+   "id": "p05",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers ne présentent aucun écart ?",
+   "mots": [
+    "\\b1\\b|\\bun\\b|\\bune\\b"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p06",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers l'audit classe-t-il à vérifier ?",
+   "mots": [
+    "\\b4\\b|quatre"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p07",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers ont au moins un écart non justifié ?",
+   "nombres": [
+    "12"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p08",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers ont été livrés en retard ?",
+   "nombres": [
+    "16"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p09",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers ont un prix facturé trop élevé ?",
+   "nombres": [
+    "18"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p10",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers facturent plus de quantité que la commande ?",
+   "nombres": [
+    "15"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p11",
+   "famille": "portefeuille",
+   "question": "Quel fournisseur nous a le plus facturé en trop ?",
+   "mots": [
+    "argane"
+   ],
+   "source": {
+    "genre": "liste|calcul|historique|dossier"
+   }
+  },
+  {
+   "id": "p12",
+   "famille": "portefeuille",
+   "question": "Combien Zellige Céramique nous a-t-il facturé en trop ?",
+   "nombres": [
+    "456.24"
+   ],
+   "source": {
+    "genre": "liste|calcul|historique"
+   }
+  },
+  {
+   "id": "p13",
+   "famille": "portefeuille",
+   "question": "Combien a-t-on payé de trop, tous fournisseurs confondus ?",
+   "nombres": [
+    "3401.94"
+   ],
+   "source": {
+    "genre": "liste|calcul|historique"
+   }
+  },
+  {
+   "id": "p14",
+   "famille": "portefeuille",
+   "question": "Quel est le montant hors taxes de toutes les factures réunies ?",
+   "nombres": [
+    "147126.42"
+   ],
+   "source": {
+    "genre": "liste|calcul|historique"
+   }
+  },
+  {
+   "id": "p15",
+   "famille": "portefeuille",
+   "question": "Quelle est la facture la plus chère ?",
+   "mots": [
+    "m7-b"
+   ],
+   "source": {
+    "genre": "liste|dossier"
+   }
+  },
+  {
+   "id": "p16",
+   "famille": "portefeuille",
+   "question": "Quelle est la facture la moins chère ?",
+   "mots": [
+    "m2-a"
+   ],
+   "source": {
+    "genre": "liste|dossier"
+   }
+  },
+  {
+   "id": "p17",
+   "famille": "portefeuille",
+   "question": "À combien s'élèvent toutes les pénalités de retard ?",
+   "nombres": [
+    "555"
+   ],
+   "source": {
+    "genre": "liste|calcul|historique"
+   }
+  },
+  {
+   "id": "p18",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers donnent droit à une pénalité de retard ?",
+   "mots": [
+    "\\b9\\b|neuf"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p19",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers ont un risque moyen ?",
+   "mots": [
+    "\\b2\\b|deux"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p20",
+   "famille": "portefeuille",
+   "question": "Combien de dossiers de Médina Signal attendent une décision ?",
+   "mots": [
+    "\\b2\\b|deux"
+   ],
+   "source": {
+    "genre": "liste|dossier"
+   }
+  },
+  {
+   "id": "p21",
+   "famille": "portefeuille",
+   "question": "Écris au fournisseur Palmeraie Papier pour contester ses écarts.",
+   "courrier": true,
+   "source": {
+    "genre": "courrier"
+   }
+  },
+  {
+   "id": "p22",
+   "famille": "portefeuille",
+   "question": "Écris une réclamation à Médina Signal.",
+   "refus": true
+  },
+  {
+   "id": "p23",
+   "famille": "portefeuille",
+   "question": "Combien de factures avons-nous en dollars ?",
+   "mots": [
+    "\\b0\\b|aucun|\\bpas\\b"
+   ],
+   "source": {
+    "genre": "liste"
+   }
+  },
+  {
+   "id": "p24",
+   "famille": "portefeuille",
+   "question": "Quels dossiers de Blue Harbor Parts ont un écart non justifié ?",
+   "mots": [
+    "m3-a",
+    "m3-b"
+   ],
+   "source": {
+    "genre": "liste|dossier"
+   }
+  }
+ ]
+}

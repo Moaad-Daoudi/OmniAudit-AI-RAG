@@ -125,7 +125,9 @@ def run(assistant: Assistant, scope, questions: list[dict], detail: bool) -> lis
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--cas", default="mesure", choices=["reglage", "reglage_2", "mesure", "confirmation"])
+    parser.add_argument(
+        "--cas", default="mesure", choices=["reglage", "reglage_2", "mesure", "confirmation", "portefeuille"]
+    )
     parser.add_argument("--contrats", default="http://127.0.0.1:8123")
     parser.add_argument("--ollama", default="http://127.0.0.1:11434")
     parser.add_argument("--modele", default="qwen2.5:7b")
