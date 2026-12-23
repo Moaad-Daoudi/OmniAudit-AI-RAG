@@ -15,9 +15,7 @@ from reconciliation_service.app.schemas.contract import (
 )
 from reconciliation_service.app.schemas.report import Finding
 
-CLAUSE = ContractCitation(
-    clause_number="9", page=4, quote="dans une tolérance de plus ou moins 5 %.", chunk_id="c9"
-)
+CLAUSE = ContractCitation(clause_number="9", page=4, quote="dans une tolérance de plus ou moins 5 %.", chunk_id="c9")
 
 
 def verdict(invoiced: int, *, translated: bool = True) -> str:
@@ -41,7 +39,12 @@ def verdict(invoiced: int, *, translated: bool = True) -> str:
 
 @pytest.mark.parametrize(
     "invoiced, expected",
-    [(103, "supported_by_clause"), (105, "supported_by_clause"), (106, "contradicted_by_clause"), (110, "contradicted_by_clause")],
+    [
+        (103, "supported_by_clause"),
+        (105, "supported_by_clause"),
+        (106, "contradicted_by_clause"),
+        (110, "contradicted_by_clause"),
+    ],
 )
 def test_the_clause_tolerance_is_applied(invoiced, expected):
     assert verdict(invoiced) == expected

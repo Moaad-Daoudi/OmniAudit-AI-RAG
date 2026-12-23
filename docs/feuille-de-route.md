@@ -13,7 +13,7 @@ L'échantillon est petit et la moitié des textes sont courts : il donne une ten
 | LLM / IA générative | 25 | Présent, modèles locaux |
 | Agents | 13 | Deux agents LangGraph qui choisissent leurs outils : l'audit et l'assistant, tous deux mesurés |
 | Python | 12 | Présent |
-| RAG | 9 | Présent, mesuré sur 47 questions de l'équipe et 179 sur de vrais contrats |
+| RAG | 9 | Présent, mesuré sur 47 questions de l'équipe et 399 sur de vrais contrats ; modèle de relecture affiné avec LoRA |
 | Extraction de documents | 8 | OCR, règles et modèle LiLT entraîné, mesurés |
 | Évaluation des modèles | 4 | Lecture, recherche, agent et réponses mesurés, affichés dans « Qualité de l’IA » |
 
@@ -77,7 +77,9 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 - Un écran où l'on pose une question et où la réponse cite l'article et la page.
 - Relecture des clauses avec `BAAI/bge-reranker-v2-m3` (Apache-2.0). Gardée, car elle améliore la mesure : sur 134 questions en anglais
   posées à de vrais contrats, le bon passage arrive en premier dans 65,7 % des cas, contre 42,5 %.
-- Limite : en français sur ces contrats en anglais, la réponse cite le bon passage dans 48,5 % des cas et un autre dans 13,4 %. À renforcer.
+- Question en français, contrat en anglais : la question est traduite et le modèle de relecture est affiné par nous (LoRA). Sur 57 contrats
+  jamais vus, le bon passage arrive en premier dans 87,1 % des cas, contre 60,7 %. La réponse cite le bon passage dans 79,1 % des cas, contre 64,4 %.
+- Limite : le gain n'est pas démontré sur les sujets que le modèle n'a pas appris, et une question sans réponse reçoit encore une réponse une fois sur trois.
 
 ### 5. Suivi de la qualité — page faite, avancée au 23 décembre
 - « Qualité de l’IA » : lecture, entraînement, recherche, agent et réponses, avec la date et la limite de chaque mesure.

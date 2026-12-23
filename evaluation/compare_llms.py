@@ -54,7 +54,9 @@ def score(rows: list[dict]) -> dict:
 
 
 def run_model(model: str, retriever, settings: Settings, gold: list[dict]) -> dict:
-    pipeline = RagPipeline(retriever, OllamaClient(settings.OLLAMA_BASE_URL, model_tag=model, settings=settings), settings)
+    pipeline = RagPipeline(
+        retriever, OllamaClient(settings.OLLAMA_BASE_URL, model_tag=model, settings=settings), settings
+    )
     rows = []
     for number, entry in enumerate(gold, 1):
         start = time.perf_counter()

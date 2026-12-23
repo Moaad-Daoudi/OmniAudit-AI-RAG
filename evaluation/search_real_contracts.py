@@ -146,7 +146,7 @@ def tools():
     embedder = FastEmbedEmbedder(
         settings.EMBEDDING_MODEL, settings.EMBEDDING_DIM, cache_dir=str(cache), local_files_only=True
     )
-    path = model_path(cache)
+    path = model_path(cache, tuned=False)
     if path is None:
         raise SystemExit("Second modèle absent de .model-cache : voir docs/recherche.md.")
     return settings, embedder, Reranker(path)

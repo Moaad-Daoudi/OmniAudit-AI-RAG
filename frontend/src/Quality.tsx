@@ -186,8 +186,8 @@ function Translated({ data }: { data: Measures['recherche_traduite'] }) {
     {answered.length > 0 && <div className="scroll"><table><thead><tr><th>Réponse rédigée</th>{answered.map(([name]) => <th key={name}>{methods[name]}</th>)}</tr></thead>
       <tbody>{outcomes.map(([label, value]) => <tr key={label}><td>{label}</td>{answered.map(([name, m]) => <td key={name}>{value(m.answers!)}</td>)}</tr>)}</tbody></table></div>}
     <p>L’affinage (LoRA) réentraîne une petite partie du second modèle de recherche sur d’autres contrats réels. La traduction porte sur la question seule :
-      le contrat n’est jamais traduit et la phrase citée est celle qui est imprimée.</p>
-    <p className="limit"><b>Limite.</b> Cinq sujets ont été écartés de l’apprentissage pour vérifier que le modèle ne récite pas. Le repère en anglais est formulé autrement : il situe le résultat, il ne le plafonne pas.</p>
+      le contrat n’est jamais traduit et la phrase citée est celle qui est imprimée. La plateforme utilise les deux ensemble.</p>
+    <p className="limit"><b>Limite.</b> Cinq sujets ont été écartés de l’apprentissage pour vérifier que le modèle ne récite pas : le gain y est trop petit pour conclure. Le repère en anglais est formulé autrement : il situe le résultat, il ne le plafonne pas.</p>
   </section>
 }
 

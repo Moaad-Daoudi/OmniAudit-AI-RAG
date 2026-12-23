@@ -22,12 +22,18 @@ from rag_service.app.retrieval.hybrid import HybridRetriever
 
 MODEL = "BAAI/bge-reranker-v2-m3-int8"
 FOLDER = "models--onnx-community--bge-reranker-v2-m3-ONNX"
+TUNED = "trivium-reranker"  # écrit par ia/training/train_reranker.py install
 CANDIDATES = 12
 WORDS, OVERLAP = 100, 20
 
 
-def model_path(cache: str | Path) -> Path | None:
-    """Le dossier du modèle déjà téléchargé, ou None. Rien n'est jamais téléchargé ici."""
+def model_path(cache: str | Path, tuned: bool = True) -> Path | None:
+    """Le modèle affiné sur ce poste, sinon celui déjà téléchargé, sinon None. Rien n'est jamais téléchargé ici.
+
+    `tuned=False` : toujours le modèle d'origine, pour les mesures qui comparent les deux.
+    """
+    if tuned and (Path(cache) / TUNED / "onnx" / "model_int8.onnx").exists():
+        return Path(cache) / TUNED
     found = sorted(Path(cache).glob(f"{FOLDER}/snapshots/*/onnx/model_int8.onnx"))
     return found[-1].parent.parent if found else None
 

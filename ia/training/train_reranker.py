@@ -2,6 +2,7 @@
 
     doc_service\\training\\.venv\\Scripts\\python.exe -m ia.training.train_reranker train
     doc_service\\training\\.venv\\Scripts\\python.exe -m ia.training.train_reranker export
+    doc_service\\training\\.venv\\Scripts\\python.exe -m ia.training.train_reranker install
 
 LoRA garde les 568 millions de poids du modèle tels quels et apprend de petites matrices à côté
 (moins de 1 % du total) : c'est ce qui tient dans une carte de 8 Go. Pour chaque question, le modèle doit donner
@@ -32,6 +33,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 BASE, REVISION = "BAAI/bge-reranker-v2-m3", "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
 MAX_TOKENS, GROUPS_PER_STEP, GPU_SHARE = 288, 4, 0.9
+TUNED = "trivium-reranker"  # même nom que dans ia/rerank.py
 RANK, ALPHA, DROPOUT = 16, 32, 0.05
 CHECKS, MAX_LOST = 40, 2  # questions relues après l'export ; bons premiers passages perdus au plus
 
@@ -212,14 +214,24 @@ def export(args: argparse.Namespace) -> None:
     shutil.rmtree(work)
 
 
+def install(args: argparse.Namespace) -> None:
+    """Copie le modèle exporté là où la plateforme le cherche ; supprimer ce dossier rend le modèle d'origine."""
+    source, target = folder() / "platform", Path(__file__).resolve().parents[2] / ".model-cache" / TUNED
+    card = json.loads((source / "model.json").read_text(encoding="utf-8"))
+    if hashlib.sha256((source / "onnx" / "model_int8.onnx").read_bytes()).hexdigest() != card["sha256"]:
+        raise SystemExit("Le modèle exporté a changé depuis son contrôle.")
+    shutil.copytree(source, target, dirs_exist_ok=True)
+    print(target)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("train", "export"))
+    parser.add_argument("command", choices=("train", "export", "install"))
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--rate", type=float, default=1e-4)
     parser.add_argument("--limit", type=int, help="petit essai sur quelques questions")
     args = parser.parse_args()
-    {"train": train, "export": export}[args.command](args)
+    {"train": train, "export": export, "install": install}[args.command](args)
     return 0
 
 

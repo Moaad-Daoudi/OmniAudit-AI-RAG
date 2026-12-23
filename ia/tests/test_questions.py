@@ -1,15 +1,18 @@
 """Second modèle de recherche, place des citations et branchement dans le service contrats."""
 
 import json
+from pathlib import Path
 
+import httpx
 import pymupdf
 import pytest
 from fastapi.testclient import TestClient
 
 from ia import contract_app
+from ia.bilingue import BilingualRetriever
 from ia.quote_anchor import anchor
 from ia.quote_position import locate
-from ia.rerank import RerankingRetriever, model_path, pieces
+from ia.rerank import TUNED, RerankingRetriever, model_path, pieces
 from rag_service.app import components as components_module
 from rag_service.app.config import Settings
 from rag_service.app.indexing import run_ingestion
@@ -66,6 +69,11 @@ def test_model_path_never_downloads(tmp_path):
     file.parent.mkdir(parents=True)
     file.touch()
     assert model_path(tmp_path) == file.parent.parent
+    adapted = tmp_path / TUNED / "onnx/model_int8.onnx"
+    adapted.parent.mkdir(parents=True)
+    adapted.touch()
+    assert model_path(tmp_path) == tmp_path / TUNED
+    assert model_path(tmp_path, tuned=False) == file.parent.parent
 
 
 @pytest.fixture(scope="module")
@@ -103,7 +111,12 @@ def cited(*citations):
 
 
 def test_a_right_quote_gets_the_article_and_page_of_its_passage():
-    wrong_label = {"chunk_id": "c1", "clause_number": "3.1(a)", "page": 9, "quote": "les factures sont payables à 45 jours"}
+    wrong_label = {
+        "chunk_id": "c1",
+        "clause_number": "3.1(a)",
+        "page": 9,
+        "quote": "les factures sont payables à 45 jours",
+    }
     wrong_passage = {"chunk_id": "c1", "clause_number": "12", "page": 1, "quote": "La loi marocaine s'applique"}
     first, second = cited(wrong_label, wrong_passage)
     assert (first["chunk_id"], first["clause_number"], first["page"]) == ("c1", "3.1", 2)
@@ -126,7 +139,8 @@ def client():
 def test_only_the_questions_use_the_second_model(client, monkeypatch, tmp_path):
     monkeypatch.setattr(contract_app, "reranker_path", lambda: tmp_path)
     found = contract_app.components()
-    assert isinstance(found.pipeline.retriever, RerankingRetriever)
+    assert isinstance(found.pipeline.retriever, BilingualRetriever)
+    assert isinstance(found.pipeline.retriever.inner, RerankingRetriever)
     assert found.analyzer.retriever is found.retriever and not isinstance(found.retriever, RerankingRetriever)
     llm = found.pipeline.llm
     again = contract_app.components().pipeline
@@ -147,3 +161,19 @@ def test_position_route(client, pdf):
         "/position", files={"file": ("c.pdf", content)}, data={"page": 2, "quote": "les factures sont payables"}
     )
     assert send(pdf).json()["zones"] and send(b"pas un pdf").status_code == 422
+
+
+def test_the_two_services_ask_for_the_same_context(monkeypatch):
+    from ia import same_context
+
+    sent = {}
+
+    def post(url, json, timeout):
+        sent.update(json)
+        return httpx.Response(200, json={"response": "{}"}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(same_context.httpx, "post", post)
+    llm = same_context.SameContext("http://127.0.0.1:11434", "qwen2.5:7b", settings=Settings())
+    assert llm.generate("question", temperature=0, max_tokens=5) == "{}"
+    assert sent["options"] == {"temperature": 0, "num_ctx": 8192, "num_predict": 5} and sent["format"] == "json"
+    assert f'"num_ctx": {same_context.NUM_CTX}' in Path("ia/agent.py").read_text(encoding="utf-8")

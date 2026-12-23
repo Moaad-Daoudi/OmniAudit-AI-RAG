@@ -1,0 +1,88 @@
+{
+ "date": "2026-12-23",
+ "model": "qwen2.5:7b",
+ "contracts": 57,
+ "questions": 220,
+ "answered": 163,
+ "methods": {
+  "question_seule": {
+   "top_1_pct": 60.7,
+   "top_3_pct": 79.1,
+   "top_4_pct": 83.4,
+   "median_seconds": 2.88,
+   "fixes": 0,
+   "breaks": 0,
+   "by_topic_pct": {
+    "sujets_appris": 58.4,
+    "sujets_reserves": 68.4
+   },
+   "answers": {
+    "right_passage_cited_pct": 64.4,
+    "other_passage_cited_pct": 8.6,
+    "wrongly_refused_pct": 27.0,
+    "rightly_refused_pct": 63.2,
+    "failed": 0,
+    "median_seconds": 6.57
+   }
+  },
+  "question_traduite": {
+   "top_1_pct": 76.7,
+   "top_3_pct": 89.6,
+   "top_4_pct": 91.4,
+   "median_seconds": 3.09,
+   "fixes": 33,
+   "breaks": 7,
+   "by_topic_pct": {
+    "sujets_appris": 78.4,
+    "sujets_reserves": 71.1
+   },
+   "answers": null
+  },
+  "modele_affine": {
+   "top_1_pct": 79.1,
+   "top_3_pct": 87.1,
+   "top_4_pct": 87.1,
+   "median_seconds": 3.27,
+   "fixes": 36,
+   "breaks": 6,
+   "by_topic_pct": {
+    "sujets_appris": 80.8,
+    "sujets_reserves": 73.7
+   },
+   "answers": null
+  },
+  "traduite_et_affine": {
+   "top_1_pct": 87.1,
+   "top_3_pct": 93.9,
+   "top_4_pct": 95.1,
+   "median_seconds": 3.13,
+   "fixes": 50,
+   "breaks": 7,
+   "by_topic_pct": {
+    "sujets_appris": 91.2,
+    "sujets_reserves": 73.7
+   },
+   "answers": {
+    "right_passage_cited_pct": 79.1,
+    "other_passage_cited_pct": 3.1,
+    "wrongly_refused_pct": 17.8,
+    "rightly_refused_pct": 66.7,
+    "failed": 0,
+    "median_seconds": 6.52
+   }
+  },
+  "question_humaine_en": {
+   "top_1_pct": 71.2,
+   "top_3_pct": 88.3,
+   "top_4_pct": 90.8,
+   "median_seconds": 3.09,
+   "fixes": 40,
+   "breaks": 23,
+   "by_topic_pct": {
+    "sujets_appris": 72.0,
+    "sujets_reserves": 68.4
+   },
+   "answers": null
+  }
+ }
+}

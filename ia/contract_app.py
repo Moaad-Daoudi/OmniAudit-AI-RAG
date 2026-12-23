@@ -3,24 +3,29 @@
 - /ia dit quels modèles répondent vraiment ;
 - les réponses aux questions s'appuient sur des clauses relues par un second modèle, s'il est
   installé (ia/rerank.py). L'audit garde la recherche avec laquelle il a été mesuré ;
+- une question posée dans une autre langue que le contrat est traduite avant la recherche (ia/bilingue.py) ;
 - une citation est rattachée au passage où elle est imprimée (ia/quote_anchor.py) ;
 - /position retrouve une citation dans le PDF ;
 - /contracts/{id}/passages donne à l'assistant les passages relus par ce second modèle.
 """
 
 import threading
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import File, Form, HTTPException, UploadFile
 
 from ia import passages
+from ia.bilingue import BilingualRetriever, Translator
 from ia.quote_anchor import Anchored
 from ia.quote_position import locate
-from ia.rerank import Reranker, RerankingRetriever, model_path
+from ia.rerank import TUNED, Reranker, RerankingRetriever, model_path
+from ia.same_context import SameContext
 from rag_service.app.api.dependencies import get_service_components
 from rag_service.app.components import Components, get_components
 from rag_service.app.config import get_settings
 from rag_service.app.main import create_app
+from rag_service.app.rag.ollama_client import OllamaClient
 
 app = create_app()
 _lock = threading.Lock()
@@ -36,10 +41,14 @@ def components() -> Components:
     found = get_components()
     with _lock:
         if not isinstance(found.pipeline.llm, Anchored):
-            found.pipeline.llm = Anchored(found.pipeline.llm)
+            llm = found.pipeline.llm
+            if isinstance(llm, OllamaClient):
+                llm = SameContext(found.settings.OLLAMA_BASE_URL, llm.model_name, settings=found.settings)
+            found.pipeline.llm = Anchored(llm)
         path = reranker_path()
-        if path and not isinstance(found.pipeline.retriever, RerankingRetriever):
-            found.pipeline.retriever = RerankingRetriever(found.retriever, Reranker(path))
+        if path and not isinstance(found.pipeline.retriever, BilingualRetriever):
+            reranked = RerankingRetriever(found.retriever, Reranker(path))
+            found.pipeline.retriever = BilingualRetriever(reranked, Translator(found.pipeline.llm.llm))
     return found
 
 
@@ -56,6 +65,7 @@ def ia() -> dict:
         "modele": settings.LLM_OLLAMA_TAG if real else None,
         "embeddings": settings.EMBEDDING_MODEL if real else None,
         "reclassement": reranker_path() is not None,
+        "affine": (reranker_path() or Path()).name == TUNED,
     }
 
 
