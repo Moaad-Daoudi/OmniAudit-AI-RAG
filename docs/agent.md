@@ -92,6 +92,23 @@ La règle rend donc l'agent plus prudent, pas meilleur partout.
 - Les étapes fixes ne relisent pas les pièces : elles ne peuvent pas voir une remarque.
 - La durée des étapes fixes est mesurée sans la reformulation par le modèle, qui ne change pas le verdict.
 
+## Étude : qu'est-ce qui rend l'agent fiable ?
+
+Une seule chose change à la fois : la consigne ou le modèle. Chaque version traite les 48 écarts du premier jeu avec le code actuel,
+puis sans ses contrôles : le code ne vérifie plus que les valeurs viennent du contrat, ni que la conclusion a une preuve.
+
+| Version | Verdicts justes, sans puis avec contrôle | Justifiés à tort, sans puis avec contrôle | Temps médian |
+| :--- | ---: | ---: | ---: |
+| **Plateforme** (`qwen2.5:7b`) | 38 → **46** | 7 → **0** | 4,2 s |
+| Consigne courte | 38 → 42 | 1 → **0** | 11,8 s |
+| Consigne avec deux exemples | 36 → 41 | 5 → **0** | 4,2 s |
+| `qwen3:8b` | 36 → 43 | 8 → **0** | 5,0 s |
+| `qwen3:8b` qui raisonne avant d'agir | 41 → 47 | 4 → **0** | 41,9 s |
+
+- **Les contrôles comptent plus que le modèle.** Avec eux, aucune version n'accepte un écart à tort.
+- **Le modèle qui raisonne** gagne un verdict, mais met dix fois plus de temps. La version rapide est gardée.
+- **Limite.** Une seule mesure par version, le 23 décembre 2026 : un ou deux verdicts de différence ne prouvent rien. L'étude explique l'agent, elle n'a pas servi à le régler.
+
 ## Refaire la mesure
 
 Dans une première fenêtre, le service contrats avec les contrats d'essai, en mémoire :
@@ -107,3 +124,5 @@ reconciliation_service\.venv\Scripts\python.exe -m evaluation.compare_agent --ca
 ```
 
 `TRIVIUM_AGENT=0` revient aux étapes fixes. Un modèle qui ne sait pas appeler d'outils, comme phi3.5, y revient aussi.
+
+Pour l'étude : `python -m evaluation.agent_study --sortie evaluation/results/agent_study.json`, avec le même service de contrats.

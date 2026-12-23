@@ -72,6 +72,7 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 | Temps médian par écart | < 0,1 s | 4,3 s |
 
 - L'écart justifié à tort a conduit à une règle de plus. Un second jeu, écrit ensuite, la juge : 26 verdicts justes sur 27 et aucun écart justifié à tort, contre 7 et 2 pour les étapes fixes.
+- Étude de cinq versions de l'agent ([résultats](agent.md)) : sans les contrôles du code, chacune justifie au moins un écart à tort ; avec eux, aucune.
 
 ### 4. Questions au contrat — fait ([mesure et limites](recherche.md))
 - Un écran où l'on pose une question et où la réponse cite l'article et la page.
