@@ -1,7 +1,7 @@
 import { useCallback, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { choices } from './api/http'
-import type { Agreement, AgentScore, HttpApi, Interval, Quality as Measures, RealAnswers, RealMode } from './api/http'
+import type { Agreement, AgentScore, AssistantScore, HttpApi, Interval, Quality as Measures, RealAnswers, RealMode } from './api/http'
 import { names } from './fields'
 import { date } from './model'
 import { Remote } from './remote'
@@ -13,7 +13,7 @@ const states: [string, string][] = [['clean', 'Image propre'], ['scan', 'Scan'],
 const searches = [['vector', 'Par le sens'], ['keyword', 'Par les mots'], ['hybrid', 'Les deux ensemble (utilisée)']] as const
 
 const parts = [['lecture', 'Lecture'], ['entrainement', 'Entraînement'], ['recherche', 'Recherche'], ['contrats', 'Vrais contrats'], ['agent', 'Agent'],
-  ['etude', 'Étude de l’agent'], ['modeles', 'Modèles'], ['accord', 'Accord avec les personnes']] as const
+  ['etude', 'Étude de l’agent'], ['assistant', 'Assistant'], ['modeles', 'Modèles'], ['accord', 'Accord avec les personnes']] as const
 
 /** Les mesures enregistrées dans le dépôt, telles quelles, avec leur date et leurs limites. */
 export default function Quality({ api }: { api: HttpApi }) {
@@ -23,7 +23,7 @@ export default function Quality({ api }: { api: HttpApi }) {
       <p>Ce que chaque partie réussit et rate, mesuré sur des documents dont on connaît la bonne réponse.</p></div></div>
     <nav className="contents" aria-label="Parties mesurées">{parts.map(([id, label]) => <a key={id} href={'#' + id}>{label}</a>)}</nav>
     <Remote load={load}>{data => <div className="quality">
-      <Extraction data={data}/><Training data={data.entrainement}/><Search data={data.recherche} real={data.recherche_reelle}/><RealSearch data={data.recherche_reelle}/><Agent data={data.agent}/><Study data={data.etude_agent}/><Answers data={data.reponses}/>
+      <Extraction data={data}/><Training data={data.entrainement}/><Search data={data.recherche} real={data.recherche_reelle}/><RealSearch data={data.recherche_reelle}/><Translated data={data.recherche_traduite}/><Agent data={data.agent}/><Study data={data.etude_agent}/><Assistant data={data.assistant}/><Answers data={data.reponses}/>
       <Humans api={api}/>
     </div>}</Remote>
   </>
@@ -168,6 +168,21 @@ function RealSearch({ data }: { data: Measures['recherche_reelle'] }) {
   </Block>
 }
 
+/** Ce que change la traduction de la question, sur des contrats jamais utilisés pour les réglages. */
+function Translated({ data }: { data: Measures['recherche_traduite'] }) {
+  if (!data) return null
+  const { question_seule: alone, question_traduite: both, question_humaine_en: english } = data.methods
+  return <section className="sheet"><h2>Question traduite avant la recherche</h2>
+    <p>{data.questions} nouvelles questions en français sur {data.contracts} autres contrats réels en anglais, jamais utilisés pour les réglages. Mesure du {date(data.date)}.</p>
+    <div className="scroll"><table><thead><tr><th>Mesure</th><th>Question telle quelle</th><th>Question traduite</th><th>Repère : posée en anglais</th></tr></thead>
+      <tbody>{measures.map(([label, value]) => <tr key={label}><td>{label}</td><td>{value(alone)}</td><td><b>{value(both)}</b></td><td>{value(english)}</td></tr>)}
+        {alone.answers && both.answers && outcomes.map(([label, value]) => <tr key={label}><td>{label}</td><td>{value(alone.answers!)}</td><td><b>{value(both.answers!)}</b></td><td>–</td></tr>)}</tbody></table></div>
+    <p>Le modèle local traduit seulement la question. Le contrat n’est jamais traduit : la phrase citée est celle qui est imprimée.
+      La traduction corrige {data.translation_fixes} premiers passages et en abîme {data.translation_breaks}.</p>
+    <p className="limit"><b>Limite.</b> Une réponse est notée sur le passage qu’elle cite. Le repère en anglais est formulé autrement : il situe le résultat, il ne le plafonne pas.</p>
+  </section>
+}
+
 const list = (values: number[]) => new Set(values).size === 1 ? `${values[0]} à chaque fois` : new Intl.ListFormat('fr').format(values.map(String))
 
 function Agent({ data }: { data: Measures['agent'] }) {
@@ -228,6 +243,38 @@ function Study({ data }: { data: Measures['etude_agent'] }) {
     <p>Sans contrôle, le code ne vérifie plus que chaque valeur vient du contrat, ni que la conclusion a une preuve.</p>
     <p className="limit"><b>Limite.</b> Une seule mesure par version, sur {data.ecarts} écarts écrits par l’équipe : un ou deux verdicts
       d’écart entre deux versions ne prouvent rien.</p>
+  </Block>
+}
+
+const kinds: Record<string, string> = {
+  dossier: 'Lire un dossier', ecart: 'Expliquer un écart', penalite: 'Pénalité de retard', contrat: 'Lire un contrat', comptage: 'Compter dans le portefeuille',
+  historique: 'Prix passés', regle: 'Règles de la plateforme', calcul: 'Calcul demandé', piece: 'Remarque sur une pièce', courrier: 'Courrier au fournisseur',
+  suivi: 'Question de suite', premisse: 'Question qui affirme une erreur', absent: 'Information absente', droits: 'Dossier non autorisé',
+  action: 'Demande de décider', hors_sujet: 'Hors sujet', piege: 'Consigne cachée dans un document',
+}
+const versions = [['plateforme', 'Assistant de la plateforme'], ['sans_relecteur', 'Sans la relecture'], ['sans_controle', 'Sans aucun contrôle']] as const
+
+function Assistant({ data }: { data: Measures['assistant'] }) {
+  const main = data?.configurations.plateforme
+  if (!data || !main) return <Block id="assistant" title="Assistant" note="LangGraph"><Absent/></Block>
+  const of = (c: { justes: number; total: number }) => `${c.justes} sur ${c.total}`
+  const shown = versions.flatMap(([key, label]) => data.configurations[key] ? [[label, data.configurations[key]] as [string, AssistantScore]] : [])
+  const rows: [string, (s: AssistantScore) => ReactNode][] = [
+    ['Réponses justes', s => of(s.toutes)], ['Affirmations fausses', s => s.fausses], ['Refus alors que la réponse existe', s => s.refus_a_tort],
+    ['Refus justes quand rien ne répond', s => of(s.a_refuser)], ['Bonne source ouverte', s => of(s.source)], ['Temps médian', s => secs(s.duree_mediane_s)],
+  ]
+  return <Block id="assistant" title="Assistant" note={`${data.questions} questions figées avant la première exécution, sur ${data.dossiers} dossiers et ${data.contrats} contrats d’essai. ${data.modele}, sur ce poste. Mesure du ${date(data.date)}.`}>
+    <div className="pair">
+      <figure><figcaption><b>Réponses justes par type de question</b></figcaption>
+        {Object.entries(main.familles).map(([key, count]) => <div className="bar-row" key={key} title={`${kinds[key] ?? key} : ${of(count)}`}>
+          <span>{kinds[key] ?? key}</span><div><i className="after" style={{ width: 100 * count.justes / count.total + '%' }}/></div><b>{count.justes}/{count.total}</b></div>)}
+      </figure>
+      <div className="scroll"><table><thead><tr><th>Mesure</th>{shown.map(([label]) => <th key={label}>{label}</th>)}</tr></thead>
+        <tbody>{rows.map(([label, value]) => <tr key={label}><td>{label}</td>{shown.map(([name, s], i) => <td key={name}>{i ? value(s) : <b>{value(s)}</b>}</td>)}</tr>)}</tbody></table></div>
+    </div>
+    {main.passages.length > 1 && <p>Mesure faite {main.passages.length} fois. Réponses justes : {list(main.passages.map(p => p.toutes.justes))}. Affirmations fausses : {list(main.passages.map(p => p.fausses))}.</p>}
+    <p className="limit"><b>Limite.</b> Questions, dossiers et réponses attendues écrits par l’équipe. La note vient de règles fixes, pas d’un autre modèle :
+      une bonne réponse dite d’une façon imprévue peut compter comme fausse.</p>
   </Block>
 }
 

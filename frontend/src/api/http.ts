@@ -89,6 +89,13 @@ export type RealSearch = { date: string; model: string; groups: Record<'vrais_co
 export type AgentVariant = { modele: string; raisonnement: boolean; avec_controle: AgentScore; sans_controle: AgentScore
   effet_du_controle: { repares: number; abimes: number } }
 export type AgentStudy = { date: string; dossiers: number; ecarts: number; configurations: Record<string, AgentVariant> }
+/** L’assistant, avec puis sans ses contrôles, sur les mêmes questions. */
+export type AssistantScore = { toutes: Count; avec_reponse: Count; a_refuser: Count; fausses: number; refus_a_tort: number; source: Count
+  duree_mediane_s: number; duree_max_s: number; familles: Record<string, Count>; passages: { toutes: Count; fausses: number; refus_a_tort: number }[] }
+export type AssistantMeasure = { date: string; modele: string; dossiers: number; contrats: number; questions: number
+  configurations: Partial<Record<'plateforme' | 'sans_relecteur' | 'sans_controle', AssistantScore>> }
+export type Bilingual = { date: string; model: string; contracts: number; questions: number; answered: number; translation_fixes: number; translation_breaks: number
+  methods: Record<'question_seule' | 'question_traduite' | 'question_humaine_en', RealMode & { answers: RealAnswers | null }> }
 export type Quality = {
   lecture: { date: string; documents: number; recall_gain_pct: number; recall_gain_interval_pct: Interval; model_median_seconds: number
     rules: Reading; both: Reading } | null
@@ -99,6 +106,8 @@ export type Quality = {
   agent: { date: string; modele: string; contrats: number; dossiers: number; ecarts: number; scores: Record<'etapes_fixes' | 'agent', AgentScore>
     passages_agent: { verdict: Count; justifie_a_tort: number }[] } | null
   etude_agent: AgentStudy | null
+  recherche_traduite: Bilingual | null
+  assistant: AssistantMeasure | null
   reponses: { model: string; date: string; scores: { questions: number; answered_with_right_clause_pct: number
     correct_refusals_pct: number; failed_generations: number; median_seconds: number } }[]
 }
