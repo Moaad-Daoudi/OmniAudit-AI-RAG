@@ -196,6 +196,7 @@ class Toolbox:
     calculation: dict[str, str] | None = None
     due: bool | None = None  # le calcul donne-t-il un écart que le contrat n'admet pas ?
     used: list[tuple[Decimal, bool]] = field(default_factory=list)
+    control: bool = True  # False : l'étude de l'agent mesure ce que valent les contrôles
 
     # ---------------------------------------------------------------- description pour le modèle
     def documents(self) -> dict[str, ExtractionResult]:
@@ -319,7 +320,7 @@ class Toolbox:
 
     # ---------------------------------------------------------------- calculs
     def _from_clause(self, label: str, value: Decimal, percent: bool) -> Decimal:
-        if not any(written(value, c.text, percent) for c in self.clauses.values()):
+        if self.control and not any(written(value, c.text, percent) for c in self.clauses.values()):
             unit = " %" if percent else ""
             raise ToolError(
                 f"{label} : {french(value)}{unit} n'est écrit dans aucun article trouvé. Cherche la bonne clause."
@@ -357,14 +358,18 @@ class Toolbox:
         if grace:
             self._from_clause("Franchise", grace, False)
         found = [(s, c.text) for c in self.clauses.values() for s in _sentences(c.text) if written(rate, s, True)]
-        if found and all(
-            re.search(r"pa[iy]e|règlement|factur|invoice", s, re.IGNORECASE)
-            and not re.search(r"livr|deliver", s, re.IGNORECASE)
-            for s, _ in found
+        if (
+            self.control
+            and found
+            and all(
+                re.search(r"pa[iy]e|règlement|factur|invoice", s, re.IGNORECASE)
+                and not re.search(r"livr|deliver", s, re.IGNORECASE)
+                for s, _ in found
+            )
         ):
             raise ToolError("Ce taux punit un retard de paiement, pas un retard de livraison.")
         clause = " ".join(text for _, text in found).casefold()
-        if not re.search(r"jour|day" if period == "jour" else r"semaine|week", clause):
+        if self.control and not re.search(r"jour|day" if period == "jour" else r"semaine|week", clause):
             raise ToolError(f"La clause du taux ne parle pas de « {period} ». Relis la période.")
         days = Decimal(self.finding.deltas["delay_days"])
         counted = max(days - grace, Decimal(0))

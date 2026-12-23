@@ -7,6 +7,7 @@ import pytest
 
 pytest.importorskip("langgraph", reason="agent : reconciliation_service\\.venv, ia/requirements.txt")
 
+from evaluation.agent_study import SHORT, compare
 from evaluation.compare_agent import Pages, build
 from ia.agent import MAX_TURNS, ContractInvestigator, run_agent_workflow
 from ia.agent_tools import Clause, written
@@ -73,7 +74,7 @@ class Fixed:
         return ContractAnalyzeResponse(contract_id=contract_id, items=items)
 
 
-def audit(script, clauses=CLAUSES, history=None, budget=100, readable=True, **case):
+def audit(script, clauses=CLAUSES, history=None, budget=100, readable=True, options=None, **case):
     dossier = {
         "id": "T",
         "reference": "REF-1",
@@ -86,7 +87,7 @@ def audit(script, clauses=CLAUSES, history=None, budget=100, readable=True, **ca
     data, pages = build(dossier, "Atelier Test SA"), Pages()
     texts = data.pop("texts")
     pages.texts = texts if readable else dict.fromkeys(texts)
-    agent = ContractInvestigator(script, Search(clauses), pages, Fixed(), budget)
+    agent = ContractInvestigator(script, Search(clauses), pages, Fixed(), budget, **(options or {}))
     out = run_agent_workflow(
         **data,
         investigator=agent,
@@ -293,3 +294,33 @@ def test_sans_ecart_le_modele_n_est_pas_appele():
 )  # fmt: skip
 def test_valeur_ecrite(value, text, percent, found):
     assert written(Decimal(value), text, percent) is found
+
+
+@pytest.mark.parametrize("control", [True, False])
+def test_sans_controle_une_valeur_inventee_passe(control):
+    """L'étude coupe les contrôles : la même réponse fausse est alors acceptée."""
+    invented = ("recalculer_ecart", {"tolerance": 90, "unite": "unites"})
+    script = Script([SEARCH], [INVOICE, invented], [end("justifie")])
+    out, _ = audit(script, qte_facturee=150, recu=150, options={"control": control})
+    status = out.state.reconciliation_result.findings[0].contract_analysis.status
+    assert status == ("ambiguous" if control else "supported_by_clause")
+
+
+def test_sans_controle_un_verdict_illisible_va_a_une_personne():
+    out, _ = audit(Script([end("peut-être")]), retard=8, options={"control": False})
+    assert out.state.reconciliation_result.findings[0].contract_analysis.status == "ambiguous"
+
+
+def test_la_consigne_de_l_etude_est_bien_envoyee():
+    script = Script([end("a_verifier")])
+    audit(script, retard=8, options={"system": SHORT})
+    assert script.seen[0][0] == {"role": "system", "content": SHORT}
+
+
+def test_effet_du_controle():
+    def rows(*right):
+        return [{"dossier": "D", "type": str(i), "juste": ok} for i, ok in enumerate(right)]
+
+    assert compare(rows(True, True, False), rows(False, True, True)) == {"repares": 1, "abimes": 1}
+    with pytest.raises(ValueError, match="mêmes écarts"):
+        compare(rows(True), [{"dossier": "X", "type": "0", "juste": True}])

@@ -176,8 +176,8 @@ def score(rows: list[dict]) -> dict:
     }
 
 
-def run_once(cases: list[dict], contracts: dict, chat, args) -> dict[str, list[dict]]:
-    """Tous les dossiers, une fois par méthode."""
+def run_once(cases: list[dict], contracts: dict, chat, args, **options) -> dict[str, list[dict]]:
+    """Tous les dossiers, une fois par méthode. ``options`` : réglages de l'agent, pour l'étude."""
     registry = SupplierRegistry(
         by_name={
             c["supplier_name"]: SupplierRecord(supplier_id=c["supplier_id"], contract_id=uid)
@@ -190,7 +190,7 @@ def run_once(cases: list[dict], contracts: dict, chat, args) -> dict[str, list[d
     for case in cases:
         data = build(case, contracts[case["contrat"]]["supplier_name"])
         pages.texts = data.pop("texts")
-        investigator = ContractInvestigator(chat, search, pages, fixed)
+        investigator = ContractInvestigator(chat, search, pages, fixed, **options)
         common = data | {"llm_client": FakeLLMClient(), "registry": registry, "settings": settings}
         runs = {
             "etapes_fixes": partial(run_audit_workflow, **common, contract_client=fixed),

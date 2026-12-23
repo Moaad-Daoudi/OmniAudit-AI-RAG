@@ -99,8 +99,8 @@ class Chat(Protocol):
 class OllamaChat:
     """Modèle local avec appel d'outils. Rien ne sort du poste."""
 
-    def __init__(self, base_url: str, model: str) -> None:
-        self.base_url, self.model = base_url.rstrip("/"), model
+    def __init__(self, base_url: str, model: str, think: bool = False, timeout: float = 120) -> None:
+        self.base_url, self.model, self.think, self.timeout = base_url.rstrip("/"), model, think, timeout
 
     def reply(self, messages: list[dict], tools: list[dict]) -> dict:
         body: dict[str, Any] = {
@@ -111,8 +111,11 @@ class OllamaChat:
             "options": {"temperature": 0, "seed": 0, "num_predict": 400, "num_ctx": 8192},
         }
         if self.model.startswith("qwen3"):
-            body["think"] = False
-        return call_json(f"{self.base_url}/api/chat", body, timeout=120)["message"]
+            body["think"] = self.think
+        if self.think:
+            # Réglages conseillés par l'éditeur : à température 0, ce mode peut tourner en rond.
+            body["options"] |= {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "num_predict": 3000}
+        return call_json(f"{self.base_url}/api/chat", body, timeout=self.timeout)["message"]
 
 
 class Step(BaseModel):
@@ -233,8 +236,8 @@ def problem(box: Toolbox, conclusion: dict) -> tuple[str, str] | None:
     return None
 
 
-def build_graph(chat: Chat):
-    """Le graphe LangGraph d'un écart."""
+def build_graph(chat: Chat, control: bool = True):
+    """Le graphe LangGraph d'un écart. ``control=False`` sert seulement à l'étude de l'agent."""
     # LangChain sait envoyer ses traces à un service en ligne : jamais ici, les pièces sont privées.
     os.environ["LANGSMITH_TRACING"] = os.environ["LANGCHAIN_TRACING_V2"] = "false"
 
@@ -268,6 +271,8 @@ def build_graph(chat: Chat):
         # « justifie » et « sans_penalite » disent la même chose : le modèle confond parfois les deux listes.
         same = VERDICTS.get(str(conclusion.get("verdict")))
         conclusion["verdict"] = next((v for v in verdicts(state["box"].finding.type) if VERDICTS[v] == same), None)
+        if not control:
+            return {"conclusion": conclusion | {"verdict": conclusion["verdict"] or "a_verifier"}}
         missing = problem(state["box"], conclusion)
         if missing is None:
             return {"conclusion": conclusion}
@@ -346,9 +351,11 @@ class ContractInvestigator:
         pages: PageReader,
         fallback: ContractClient,
         budget_s: float = BUDGET_S,
+        system: str = SYSTEM,
+        control: bool = True,
     ) -> None:
-        self.budget_s = budget_s
-        self.graph, self.search, self.pages = build_graph(chat), search, pages
+        self.budget_s, self.system, self.control = budget_s, system, control
+        self.graph, self.search, self.pages = build_graph(chat, control), search, pages
         self.fallback = ContractAuditorAgent(fallback)
         self.investigations: list[Investigation] = []
 
@@ -358,7 +365,7 @@ class ContractInvestigator:
     def investigate(
         self, finding: Finding, state: AuditState, deadline: float = float("inf")
     ) -> tuple[ContractAnalysisItem, Investigation, Toolbox]:
-        box = Toolbox(finding, state, self.search, self.pages)
+        box = Toolbox(finding, state, self.search, self.pages, control=self.control)
         start = time.perf_counter()
         if start > deadline:
             item = ContractAnalysisItem(
@@ -372,7 +379,7 @@ class ContractInvestigator:
                 Investigation(discrepancy_id=finding.discrepancy_id, steps=[], abstention=True, duree_ms=0),
                 box,
             )
-        messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _question(box)}]
+        messages = [{"role": "system", "content": self.system}, {"role": "user", "content": _question(box)}]
         result = self.graph.invoke(
             {"box": box, "messages": messages, "steps": [], "turns": 0, "refusals": 0, "conclusion": None},
             {"recursion_limit": 4 * MAX_TURNS},
