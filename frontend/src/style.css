@@ -419,6 +419,7 @@ input[type=range] {border:0;padding:0;background:none;accent-color:var(--primary
 .contents a {white-space:nowrap;padding:11px 0;color:var(--muted);font-size:14.5px;border-bottom:2px solid transparent}
 .contents a:hover {color:var(--text);text-decoration:none;border-color:var(--brass)}
 .quality .sheet {scroll-margin-top:48px}
+.quality .sheet:first-child {border-top:0}
 .quality .headline strong small {font:500 30px var(--display);letter-spacing:-.03em}
 .quality .sheet {background:none;border:0;border-top:1px solid var(--line);padding:26px 0 10px}
 .quality h2 {font-size:27px}
