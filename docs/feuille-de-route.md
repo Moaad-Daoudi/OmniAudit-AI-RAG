@@ -11,7 +11,7 @@ L'échantillon est petit et la moitié des textes sont courts : il donne une ten
 | Compétence citée | Offres sur 33 | Dans Trivium AI |
 | :--- | :---: | :--- |
 | LLM / IA générative | 25 | Présent, modèles locaux |
-| Agents | 13 | Agent LangGraph qui choisit ses outils, mesuré contre les étapes fixes |
+| Agents | 13 | Deux agents LangGraph qui choisissent leurs outils : l'audit et l'assistant, tous deux mesurés |
 | Python | 12 | Présent |
 | RAG | 9 | Présent, mesuré sur 47 questions de l'équipe et 179 sur de vrais contrats |
 | Extraction de documents | 8 | OCR, règles et modèle LiLT entraîné, mesurés |
@@ -66,10 +66,12 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 | Mesure | Étapes fixes | Agent |
 | :--- | ---: | ---: |
 | Verdicts justes | 30 sur 48 | **46 sur 48** |
-| Écarts justifiés à tort | 3 | **0** |
+| Écarts justifiés à tort | 3 | **1** |
 | Bon article cité | 34 sur 42 | **40 sur 42** |
 | Pénalités calculées sans erreur | 5 sur 9 | **9 sur 9** |
-| Temps médian par écart | < 0,1 s | 3,9 s |
+| Temps médian par écart | < 0,1 s | 4,3 s |
+
+- L'écart justifié à tort a conduit à une règle de plus. Un second jeu, écrit ensuite, la juge : 26 verdicts justes sur 27 et aucun écart justifié à tort, contre 7 et 2 pour les étapes fixes.
 
 ### 4. Questions au contrat — fait ([mesure et limites](recherche.md))
 - Un écran où l'on pose une question et où la réponse cite l'article et la page.
@@ -91,7 +93,12 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
   La recherche par les mots fait mieux ici, sur des questions proches du texte des contrats. Sur de vrais contrats, garder les deux recherches fait mieux que les mots seuls : 42,5 % contre 35,8 % ([étape 4](recherche.md)).
 - Tous les tests passent sur GitHub à chaque envoi.
 
-Minimum pour le 29 décembre : étapes 1, 2 et 3. Les étapes 4 et 5 viennent si le temps le permet.
+### 6. Assistant Trivium — fait ([fonctionnement et mesure](assistant.md))
+- Il répond en français sur les dossiers, les contrats et les règles, avec huit outils et la preuve ouverte à côté.
+- 52 réponses justes sur 61 questions figées, contre 31 pour sa première version. Six réponses restent fausses.
+- Un connecteur MCP donne le même accès à un autre programme, sans aucun outil pour décider ([installation](connecteur-mcp.md)).
+
+Le minimum prévu pour le 29 décembre (étapes 1, 2 et 3) est atteint, et les étapes 4 à 6 aussi.
 
 ## Écarté volontairement
 
