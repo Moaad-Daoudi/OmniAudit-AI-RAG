@@ -122,6 +122,12 @@ class Deck:
             shape.line.color.rgb, shape.line.width = color(LINE), Pt(0.75)
         return shape
 
+    def back(self, name: str, alt: str) -> None:
+        """Une image sur toute la diapositive, derrière le texte."""
+        shape = self.image(name, 0, 0, 13.333, alt, frame=False)
+        self.page.shapes._spTree.remove(shape._element)
+        self.page.shapes._spTree.insert(2, shape._element)
+
     def chart(self, labels, series, x, y, w, h, tints, top=100, unit=' "%"', bars=False, legend=True):
         data = CategoryChartData(number_format="0.0")
         data.categories = labels
@@ -175,13 +181,15 @@ def main() -> None:
     d.slide(
         "Trivium AI",
         "Bonjour. Trivium AI contrôle les factures des fournisseurs avec des modèles d'IA qui tournent sur ce poste. "
-        "La figure à droite est la gravure d'un vrai dossier d'essai : un contrôle par pétale. En rouge, ce qui ne va pas. "
+        "L'image vient de la page d'accueil : les trois pièces sont lues et comparées, et le sceau attend une personne. "
         "Fil de la présentation : le problème, les modèles, l'agent, l'assistant, une démonstration, puis les limites.",
-        size=60,
-        box=(0.8, 1.7, 5.6, 1.1),
+        dark=True,
+        size=66,
+        box=(0.8, 1.7, 6.2, 1.1),
     )
-    d.text("Contrôler une facture, prouver chaque écart, laisser une personne décider", 0.8, 2.95, 5.2, 1.3, 22, MUTED)
-    d.text(["Chaimae Ouhadi", "Fatima Achbout", "Moaad Daoudi"], 0.8, 4.7, 5, 1.1, 16, gap=2)
+    d.back("couverture.jpg", "Salle d’archives : la facture posée sur une table, sous un sceau en laiton")
+    d.text("Contrôler une facture, prouver chaque écart, laisser une personne décider", 0.8, 3.0, 5.2, 1.3, 22, LINE)
+    d.text(["Chaimae Ouhadi", "Fatima Achbout", "Moaad Daoudi"], 0.8, 4.7, 5, 1.1, 16, PAPER, gap=2)
     d.text(
         ["Technologies avancées de l’IA, Pr. Abdelkhalak Bahri", "ENSA Al Hoceima, 2026-2027"],
         0.8,
@@ -189,11 +197,8 @@ def main() -> None:
         5.6,
         0.8,
         14,
-        MUTED,
+        LINE,
         gap=2,
-    )
-    d.image(
-        "gravure.png", 6.3, 0.55, 6.75, "Gravure d’un dossier : trois pétales rouges montrent trois écarts", frame=False
     )
 
     d.slide(

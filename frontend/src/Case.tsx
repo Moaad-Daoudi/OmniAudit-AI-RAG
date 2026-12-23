@@ -17,6 +17,7 @@ import { amount, missing, Remote, useAction, Waiting } from './remote'
 import { pieceOrder } from './Pieces'
 import Reading from './Reading'
 import ReviewPanel from './ReviewPanel'
+import { backdrop } from './Head'
 
 type Props = { api: HttpApi; account: Account }
 type Data = Awaited<ReturnType<HttpApi['detail']>>
@@ -71,7 +72,7 @@ type Loaded = Data & { read: Pages }
 
 /** Ce que la liste connaît déjà du dossier : son nom et sa gravure s’affichent sans attendre. */
 export type Preview = { supplier: string; contrat: string | null; status: string; list: Petal[] }
-const Sketch = ({ id, preview }: { id: string; preview: Preview }) => <section className="case-head" data-waiting>
+const Sketch = ({ id, preview }: { id: string; preview: Preview }) => <section className="case-head nuit" style={backdrop(0)} data-waiting>
   <div className="gravure"><Mini id={id} list={preview.list} size={240} strands={5}/></div>
   <div className="case-name"><h1>{preview.supplier}</h1><p>Contrat {preview.contrat ?? missing}</p>
     <span className={'badge ' + tones(preview.status)}>{preview.status.replace(' — ', ', ')}</span></div>
@@ -89,7 +90,7 @@ function Head({ data, decider, rows, chosen, choose, go }: {
   const doubtful = progress.lecture?.reduce((sum, l) => sum + l.a_verifier, 0) ?? 0
   const list = useMemo(() => rows.map(r => r.petal), [rows])
   const gaps = rows.filter(r => r.finding)
-  return <section className="case-head" data-tone={view.tone} data-empty={!report || undefined}>
+  return <section className="case-head nuit" style={backdrop(0)} data-tone={view.tone} data-empty={!report || undefined}>
     <Gravure list={list} id={item.id} strands={12} chosen={chosen} choose={rows.length > 2 && rows.length <= 12 ? choose : undefined}
       label={!report ? 'Gravure du dossier, avant contrôle' : gaps.length ? `Gravure du dossier : ${gaps.length} contrôle(s) en écart sur ${rows.length}` : 'Gravure du dossier : tout concorde'}/>
     <div className="case-name">
@@ -123,7 +124,7 @@ function Dossier({ id, api, account }: Props & { id: string }) {
   }, [api, id, revision])
 
   return <>
-    <nav className="case-links" aria-label="Autour du dossier">
+    <nav className="case-links nuit" aria-label="Autour du dossier">
       <Link to="/dossiers"><ArrowLeft size={16}/>Dossiers</Link>
       <Link to={'/dossiers/' + id + '/parcours'}><RouteIcon size={16}/>Parcours et pièces en 3D</Link>
       <Link to={'/journal?dossier_id=' + id}>Journal du dossier</Link>

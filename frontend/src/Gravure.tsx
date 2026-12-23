@@ -3,8 +3,9 @@ import { useReducedMotion } from 'motion/react'
 import { FRAGMENT, MAX, petals, point, seed, VERTEX, type Petal } from './engraving'
 
 const INKS = ['--po', '--grn', '--inv', '--red'] as const
-const read = () => {
-  const css = getComputedStyle(document.documentElement)
+/** Les encres de l’endroit où la gravure est posée : une partie des pages reste de nuit. */
+const read = (at: Element) => {
+  const css = getComputedStyle(at)
   return INKS.map(name => css.getPropertyValue(name).trim())
 }
 const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -25,7 +26,7 @@ export function Mini({ list, id, size = 44, strands = 3 }: { list: Petal[]; id: 
     if (!ctx) return
     const shown = petals(list), shape = seed(id)
     const draw = () => {
-      const inks = read(), k = Math.min(devicePixelRatio || 1, 2), side = size * k, steps = shown.length * 70
+      const inks = read(canvas.current!), k = Math.min(devicePixelRatio || 1, 2), side = size * k, steps = shown.length * 70
       canvas.current!.width = canvas.current!.height = side
       ctx.lineWidth = Math.max(.55 * k, side / 190)
       ctx.globalAlpha = .8
@@ -116,7 +117,7 @@ export default function Gravure({ list, id, label, pose = {}, strands = 18, tags
     g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA)
     const cache: Record<string, WebGLUniformLocation | null> = {}
     const u = (name: string) => cache[name] ??= g.getUniformLocation(program, name)
-    const paint = () => read().forEach((hex, i) => g.uniform3fv(u(['c0', 'c1', 'c2', 'red'][i]), rgb(hex)))
+    const paint = () => read(box.current!).forEach((hex, i) => g.uniform3fv(u(['c0', 'c1', 'c2', 'red'][i]), rgb(hex)))
     paint()
 
     const now = { d: new Float32Array(MAX), h: new Float32Array(MAX), open: still ? 0 : 1.3, x: still ? -.3 : -1.1, y: .26, zoom: 2.2, sx: 0, sy: 0, t: 0, spin: 0 }

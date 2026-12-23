@@ -11,6 +11,7 @@ import { amount, missing, Remote, timestamp, useAction, Waiting } from './remote
 import { innerLink, useGlide } from './glide'
 import type { Command } from './commands'
 import Assistant from './Assistant'
+import Head, { backdrop } from './Head'
 import Tools from './Tools'
 import { Brand } from './Brand'
 import Landing from './Landing'
@@ -155,7 +156,7 @@ export default function Connected() {
         home="/cockpit"
         tools={<Tools list={commands}/>}
       />
-    ) : <main role="status">Chargement…</main>
+    ) : <main className="landing nuit" role="status">Chargement…</main>
   }
 
   const create = account?.permissions.includes('dossiers:creation')
@@ -165,7 +166,7 @@ export default function Connected() {
     if (to) { e.preventDefault(); if (to !== pathname) glide(to) }
   }}>
     {!account ? (
-      <main className="signin"><div className="sheet stack">
+      <main className="signin nuit" style={backdrop(0)}><div className="sheet stack">
         <Brand/>
         {session === 'demandée' ? <SignIn message={error} enter={async (email, password) => {
           const found = await api.login(email, password)
@@ -380,7 +381,7 @@ function Lead({ rows, urgent }: { rows: Summary[]; urgent: Summary[] }) {
     return { d: count ? Math.min(2, .6 + .35 * count) : needsAttention(r) ? .5 : 0, h: refused || isRisky(r) ? 1 : needsAttention(r) ? .45 : 0, label: r.supplier }
   })), [rows])
   const direct = rows.length <= 12
-  return <section className="lead" aria-label="Situation générale">
+  return <section className="lead nuit" style={backdrop(0)} aria-label="Situation générale">
     <div>
       <h2>{urgent.length ? `${urgent.length} dossier${urgent.length > 1 ? 's' : ''} à regarder en premier` : 'Rien ne vous attend'}</h2>
       <p>{urgent.length ? `Sur ${rows.length} dossier${rows.length > 1 ? 's' : ''}. Un écart, un doute de lecture ou un risque élevé demande une personne.`
@@ -408,12 +409,8 @@ function Dashboard({ api, create, overview, title }: { api: HttpApi; create: boo
   }
 
   return <>
-    <div className="heading">
-      <div>
-        <h1>{title}</h1>
-        <p>{overview ? 'Ce qui demande votre attention, puis la situation générale.' : 'Recherchez un dossier et ouvrez-le pour voir ses preuves.'}</p>
-      </div>
-    </div>
+    <Head title={title} shot={overview ? undefined : 2}
+      text={overview ? 'Ce qui demande votre attention, puis la situation générale.' : 'Recherchez un dossier et ouvrez-le pour voir ses preuves.'}/>
     {!overview && <Filters/>}
     <Remote load={load} keep>{rows => {
       const shown = activeStatus ? rows.filter(r => r.status === activeStatus) : rows
@@ -456,12 +453,7 @@ function Dashboard({ api, create, overview, title }: { api: HttpApi; create: boo
 function Approvals({ api }: { api: HttpApi }) {
   const load = useCallback(() => api.portfolio(), [api])
   return <>
-    <div className="heading">
-      <div>
-        <h1>À approuver</h1>
-        <p>Dossiers à risque élevé, critique ou nécessitant une décision financière.</p>
-      </div>
-    </div>
+    <Head title="À approuver" shot={4} text="Dossiers à risque élevé, critique ou nécessitant une décision financière."/>
     <Remote load={load}>{rows => {
       const pending = rows.filter(needsAttention)
       return <>
@@ -479,7 +471,7 @@ function Approvals({ api }: { api: HttpApi }) {
 function ContractsView({ api, title }: { api: HttpApi; title: string }) {
   const load = useCallback(() => api.portfolio(), [api])
   return <>
-    <div className="heading"><h1>{title}</h1></div>
+    <Head title={title} shot={3} text="Chaque contrat, ses dossiers et leur dernier statut."/>
     <Remote load={load}>{rows => {
       const grouped = new Map<string, { supplier: string; contrat: string; count: number; latest: string; status: string }>()
       for (const r of rows) {
@@ -517,7 +509,7 @@ function UsersView({ api, currentId }: { api: HttpApi; currentId: string }) {
   const { run, busy, notice } = useAction()
   const load = useCallback(() => api.users(), [api, refresh])
   return <>
-    <div className="heading"><h1>Utilisateurs et rôles</h1></div>
+    <Head title="Utilisateurs et rôles" shot={0} text="Qui prépare, qui approuve, qui administre."/>
     {notice}
     <Remote load={load}>{data => <div className="sheet scroll">
       <h2>{data.total} compte{data.total > 1 && 's'}</h2>
@@ -552,8 +544,7 @@ function NewCase({ api }: { api: HttpApi }) {
   const [known, setKnown] = useState<Summary[]>([])
   useEffect(() => { api.portfolio().then(setKnown).catch(() => {}) }, [api])
   const options = (values: (string | null)[]) => [...new Set(values)].filter(Boolean).map(v => <option key={v} value={v!}/>)
-  return <><h1>Nouveau dossier</h1>
-    <p>Étape 1 sur 2. Vous ajouterez ensuite les quatre PDF : facture, commande, réception et contrat.</p>
+  return <><Head title="Nouveau dossier" shot={1} text="Étape 1 sur 2. Vous ajouterez ensuite les quatre PDF : facture, commande, réception et contrat."/>
     <form className="sheet stack" onSubmit={e => {
       e.preventDefault()
       const fields = new FormData(e.currentTarget)
@@ -583,7 +574,7 @@ function Journal({ api, title }: { api: HttpApi; title: string }) {
   const page = Number(params.get('page')) || 1
   const load = useCallback(() => api.journal(Object.fromEntries(params), page), [api, params, page])
   const go = (n: number) => change({ ...Object.fromEntries(params), page: String(n) })
-  return <><h1>{title}</h1><Filters journal/>
+  return <><Head title={title} shot={2} text="Chaque action, sa date et la personne qui l’a faite."/><Filters journal/>
     <Remote load={load} keep>{data => <div className="sheet scroll">
       <div className="heading"><h2>{data.total} événements</h2>
         <div className="flow"><button disabled={page <= 1} onClick={() => go(page - 1)}>Précédent</button>

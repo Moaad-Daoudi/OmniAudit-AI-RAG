@@ -6,6 +6,7 @@ import type { Petal } from './engraving'
 import Gravure from './Gravure'
 import { Page, usePages } from './pages'
 import { Remote, useAction } from './remote'
+import Head from './Head'
 
 const seconds = (ms: number) => (ms / 1000).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '\u00a0s'
 const tools: Record<string, string> = {
@@ -35,7 +36,7 @@ function Mind({ steps, busy }: { steps?: Reply['etapes']; busy: boolean }) {
   const list = useMemo(() => toolPetals(steps), [steps])
   const pose = useMemo(() => busy ? { open: .9, spin: 7, zoom: 2 } : { zoom: 2 }, [busy])
   const used = list.filter(p => p.d).map(p => p.label!.toLowerCase())
-  return <figure className="mind" data-busy={busy || undefined}>
+  return <figure className="mind nuit" data-busy={busy || undefined}>
     <Gravure id="assistant" list={list} strands={12} pose={pose} tags label={used.length ? 'Outils utilisés : ' + used.join(', ') : 'Les huit outils de l’assistant'}/>
     <figcaption>{busy ? 'L’assistant choisit ses outils.' : used.length ? 'En relief, les outils utilisés pour cette réponse.' : 'Un pétale, un outil. L’assistant choisit lesquels utiliser.'}</figcaption>
   </figure>
@@ -130,8 +131,7 @@ export default function Assistant({ api }: { api: HttpApi }) {
   const scope: Scope = params.get('dossier') ? { dossier: params.get('dossier')! } : params.get('contrat') ? { contrat: params.get('contrat')! } : {}
   const value = scope.dossier ? 'dossier=' + scope.dossier : scope.contrat ? 'contrat=' + scope.contrat : ''
   return <>
-    <div className="heading"><div><h1>Assistant</h1>
-      <p>Il cherche dans vos dossiers et vos contrats, calcule avec du code et montre la preuve. Sans preuve, il le dit au lieu de deviner.</p></div></div>
+    <Head title="Assistant" shot={3} text="Il cherche dans vos dossiers et vos contrats, calcule avec du code et montre la preuve. Sans preuve, il le dit au lieu de deviner."/>
     <Remote load={load}>{([cases, contracts]) => <>
       <label className="scope">La question porte sur
         <select value={value} onChange={e => change(new URLSearchParams(e.target.value))}>

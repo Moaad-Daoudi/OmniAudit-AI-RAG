@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Cpu, RotateCcw } from 'lucide-react'
 import type { Health, HttpApi, ServiceHealth } from './api/http'
 import { missing, Remote } from './remote'
+import Head from './Head'
 
 const services: Record<ServiceHealth['service'], { name: string; role: string }> = {
   documents: { name: 'Lecture des documents', role: 'Lit les PDF et extrait les champs' },
@@ -52,10 +53,9 @@ export function HealthView({ api }: { api: HttpApi }) {
   const [count, setCount] = useState(0)
   const load = useCallback(() => api.health(), [api, count])
   return <>
-    <div className="heading">
-      <div><h1>État du système</h1><p>Mesuré à l’ouverture de cette page, service par service.</p></div>
+    <Head title="État du système" shot={0} text="Mesuré à l’ouverture de cette page, service par service.">
       <button onClick={() => setCount(n => n + 1)}><RotateCcw size={16}/>Vérifier à nouveau</button>
-    </div>
+    </Head>
     <Remote load={load}>{health => <>
       {health.services.some(s => s.ia.mode === 'simulee') && <p role="alert">
         Les réponses de l’IA sont simulées. Pour utiliser les vrais modèles, arrêtez la plateforme
@@ -95,8 +95,7 @@ const percent = (v?: string) => v == null ? missing : v.replace('.', ',') + ' %'
 export function RulesView({ api }: { api: HttpApi }) {
   const load = useCallback(() => api.health(), [api])
   return <>
-    <div className="heading"><div><h1>Règles et tolérances</h1>
-      <p>Seuils réellement appliqués par le service d’audit. Les calculs sont exacts et ne passent jamais par l’IA.</p></div></div>
+    <Head title="Règles et tolérances" shot={3} text="Seuils réellement appliqués par le service d’audit. Les calculs sont exacts et ne passent jamais par l’IA."/>
     <Remote load={load}>{health => {
       const t = health.services.find(s => s.service === 'rapprochement')?.ia.tolerances
       if (!t) return <p role="alert">Le service d’audit ne communique pas ses seuils. Consultez l’<Link to="/sante">état du système</Link>.</p>

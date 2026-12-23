@@ -7,6 +7,7 @@ import { readFields, states, type ReadField } from './fields'
 import { contractCheck, exactFormula, explain, findingChip, sentence, summary, verdicts } from './findings'
 import { missing, Remote, timestamp } from './remote'
 import Reading from './Reading'
+import Head from './Head'
 
 const LiasseViewer = lazy(() => import('./LiasseViewer'))
 
@@ -29,7 +30,7 @@ export default function Parcours({ api }: { api: HttpApi }) {
     return { ...data, read: documents.map((piece, i) => ({ piece, result: extractions[i] })) }
   }, [api, id])
   return <>
-    <div className="case-links"><Link to={'/dossiers/' + id}><ArrowLeft size={16}/>Retour au dossier</Link></div>
+    <div className="case-links nuit"><Link to={'/dossiers/' + id}><ArrowLeft size={16}/>Retour au dossier</Link></div>
     {reading && <Reading api={api} piece={reading} close={() => setReading(undefined)}/>}
     <Remote load={load}>{({ item, progress, history, report, read }) => {
       const trace = (name: string) => report?.trace?.find(t => t.agent_name.startsWith(name))
@@ -40,8 +41,7 @@ export default function Parcours({ api }: { api: HttpApi }) {
       const checked = report?.findings.filter(f => f.contract_analysis) ?? []
       const decision = history.decisions.filter(d => d.report_version === item.version).at(-1)
       return <>
-        <div className="heading"><div><h1>Parcours du dossier</h1>
-          <p>{item.supplier}. Ce que la plateforme a fait, étape par étape, avec ses vrais résultats.</p></div></div>
+        <Head title="Parcours du dossier" shot={2} text={`${item.supplier}. Ce que la plateforme a fait, étape par étape, avec ses vrais résultats.`}/>
         <ol className="parcours">
           <Stage title="Lire les pièces" how="Lecture du texte ou OCR, puis règles et modèle entraîné"
             time={reader.length ? seconds(reader.reduce((a, b) => a + b, 0)) : null} done={!!read.length}>
