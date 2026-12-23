@@ -169,17 +169,25 @@ function RealSearch({ data }: { data: Measures['recherche_reelle'] }) {
 }
 
 /** Ce que change la traduction de la question, sur des contrats jamais utilisés pour les réglages. */
+const methods: Record<string, string> = {
+  question_seule: 'Question telle quelle', question_traduite: 'Question traduite', modele_affine: 'Modèle affiné par nous',
+  traduite_et_affine: 'Traduite, puis modèle affiné', question_humaine_en: 'Repère : posée en anglais',
+}
+
 function Translated({ data }: { data: Measures['recherche_traduite'] }) {
   if (!data) return null
-  const { question_seule: alone, question_traduite: both, question_humaine_en: english } = data.methods
-  return <section className="sheet"><h2>Question traduite avant la recherche</h2>
-    <p>{data.questions} nouvelles questions en français sur {data.contracts} autres contrats réels en anglais, jamais utilisés pour les réglages. Mesure du {date(data.date)}.</p>
-    <div className="scroll"><table><thead><tr><th>Mesure</th><th>Question telle quelle</th><th>Question traduite</th><th>Repère : posée en anglais</th></tr></thead>
-      <tbody>{measures.map(([label, value]) => <tr key={label}><td>{label}</td><td>{value(alone)}</td><td><b>{value(both)}</b></td><td>{value(english)}</td></tr>)}
-        {alone.answers && both.answers && outcomes.map(([label, value]) => <tr key={label}><td>{label}</td><td>{value(alone.answers!)}</td><td><b>{value(both.answers!)}</b></td><td>–</td></tr>)}</tbody></table></div>
-    <p>Le modèle local traduit seulement la question. Le contrat n’est jamais traduit : la phrase citée est celle qui est imprimée.
-      La traduction corrige {data.translation_fixes} premiers passages et en abîme {data.translation_breaks}.</p>
-    <p className="limit"><b>Limite.</b> Une réponse est notée sur le passage qu’elle cite. Le repère en anglais est formulé autrement : il situe le résultat, il ne le plafonne pas.</p>
+  const rows = Object.entries(data.methods).filter(([name]) => name in methods)
+  const answered = rows.filter(([, m]) => m.answers)
+  return <section className="sheet"><h2>Affinage et traduction de la question</h2>
+    <p>{data.questions} nouvelles questions en français sur {data.contracts} autres contrats réels en anglais, jamais utilisés pour l’apprentissage ni pour les réglages. Mesure du {date(data.date)}.</p>
+    <div className="scroll"><table><thead><tr><th>Méthode</th><th>Bon passage en premier</th><th>Parmi les 4 donnés au modèle</th><th>Premiers passages corrigés / abîmés</th><th>Sujets jamais appris</th><th>Temps médian</th></tr></thead>
+      <tbody>{rows.map(([name, m]) => <tr key={name}><td>{methods[name]}</td><td><b>{pct(m.top_1_pct)}</b></td><td>{pct(m.top_4_pct)}</td>
+        <td>{name === 'question_seule' ? '–' : `${m.fixes} / ${m.breaks}`}</td><td>{pct(m.by_topic_pct.sujets_reserves)}</td><td>{secs(m.median_seconds)}</td></tr>)}</tbody></table></div>
+    {answered.length > 0 && <div className="scroll"><table><thead><tr><th>Réponse rédigée</th>{answered.map(([name]) => <th key={name}>{methods[name]}</th>)}</tr></thead>
+      <tbody>{outcomes.map(([label, value]) => <tr key={label}><td>{label}</td>{answered.map(([name, m]) => <td key={name}>{value(m.answers!)}</td>)}</tr>)}</tbody></table></div>}
+    <p>L’affinage (LoRA) réentraîne une petite partie du second modèle de recherche sur d’autres contrats réels. La traduction porte sur la question seule :
+      le contrat n’est jamais traduit et la phrase citée est celle qui est imprimée.</p>
+    <p className="limit"><b>Limite.</b> Cinq sujets ont été écartés de l’apprentissage pour vérifier que le modèle ne récite pas. Le repère en anglais est formulé autrement : il situe le résultat, il ne le plafonne pas.</p>
   </section>
 }
 

@@ -33,7 +33,7 @@ it('affiche les mesures du dépôt sans les modifier', async () => {
   expect(screen.getAllByText('qwen2.5:7b').length).toBeGreaterThan(0)
   expect(screen.getByRole('heading', { name: 'Étude de l’agent' })).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'Assistant' })).toBeTruthy()
-  expect(!!screen.queryByRole('heading', { name: 'Question traduite avant la recherche' })).toBe(!!bilingual)
+  expect(!!screen.queryByRole('heading', { name: 'Affinage et traduction de la question' })).toBe(!!bilingual)
   expect(await screen.findByText('« Accord écrit du directeur. »')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Accord avec les personnes' }).getAttribute('href')).toBe('#accord')
   const { verdict } = agent.scores.agent

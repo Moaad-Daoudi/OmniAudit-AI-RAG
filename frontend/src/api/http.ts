@@ -94,8 +94,8 @@ export type AssistantScore = { toutes: Count; avec_reponse: Count; a_refuser: Co
   duree_mediane_s: number; duree_max_s: number; familles: Record<string, Count>; passages: { toutes: Count; fausses: number; refus_a_tort: number }[] }
 export type AssistantMeasure = { date: string; modele: string; dossiers: number; contrats: number; questions: number
   configurations: Partial<Record<'plateforme' | 'sans_relecteur' | 'sans_controle', AssistantScore>> }
-export type Bilingual = { date: string; model: string; contracts: number; questions: number; answered: number; translation_fixes: number; translation_breaks: number
-  methods: Record<'question_seule' | 'question_traduite' | 'question_humaine_en', RealMode & { answers: RealAnswers | null }> }
+export type Bilingual = { date: string; model: string; contracts: number; questions: number; answered: number
+  methods: Record<string, RealMode & { fixes: number; breaks: number; by_topic_pct: Record<'sujets_appris' | 'sujets_reserves', number>; answers: RealAnswers | null }> }
 export type Quality = {
   lecture: { date: string; documents: number; recall_gain_pct: number; recall_gain_interval_pct: Interval; model_median_seconds: number
     rules: Reading; both: Reading } | null
