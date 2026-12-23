@@ -5,7 +5,7 @@ import type { Health, HttpApi, ServiceHealth } from './api/http'
 import { missing, Remote } from './remote'
 
 const services: Record<ServiceHealth['service'], { name: string; role: string }> = {
-  documents: { name: 'Lecture des documents', role: 'Lit les PDF et extrait les champs (OCR et règles)' },
+  documents: { name: 'Lecture des documents', role: 'Lit les PDF et extrait les champs' },
   rapprochement: { name: 'Audit', role: 'Compare commande, réception et facture, puis rédige la synthèse' },
   contrats: { name: 'Recherche dans les contrats', role: 'Retrouve la clause qui justifie ou non un écart' },
 }
@@ -14,6 +14,11 @@ const modes: Record<ServiceHealth['ia']['mode'], { label: string; tone: string }
   simulee: { label: 'IA simulée', tone: 'amber' },
   inconnue: { label: 'Mode IA inconnu', tone: 'amber' },
   aucune: { label: 'Sans modèle de langage', tone: 'blue' },
+}
+
+const readers: Record<NonNullable<ServiceHealth['lecture']>, string> = {
+  off: 'Règles seules', loading: 'Modèle LiLT en cours de chargement',
+  ready: 'Règles + modèle LiLT entraîné', failed: 'Règles seules : le modèle LiLT ne démarre pas',
 }
 
 /** Le mode affiché partout : « réelle » seulement si tous les services à IA le confirment. */
@@ -66,6 +71,7 @@ export function HealthView({ api }: { api: HttpApi }) {
           </div>
           {s.disponible && <dl className="facts">
             <div><dt>Temps de réponse</dt><dd>{s.delai_ms} ms</dd></div>
+            {s.lecture && <div><dt>Lecture des factures</dt><dd>{readers[s.lecture]}</dd></div>}
             {s.ia.modele && <div><dt>Modèle de langage</dt><dd>{s.ia.modele}</dd></div>}
             {s.ia.embeddings && <div><dt>Modèle de recherche</dt><dd>{s.ia.embeddings.split('/').pop()}</dd></div>}
           </dl>}

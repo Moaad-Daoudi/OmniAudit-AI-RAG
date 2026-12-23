@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 const health = (mode: string) => ({ services: [
-  { service: 'documents', disponible: true, delai_ms: 3, ia: { mode: 'aucune' } },
+  { service: 'documents', disponible: true, delai_ms: 3, lecture: 'ready', ia: { mode: 'aucune' } },
   { service: 'rapprochement', disponible: true, delai_ms: 4, ia: { mode, modele: mode === 'reelle' ? 'qwen3:8b' : null,
     tolerances: { rounding_epsilon: '0.02', price_tolerance_percent: '0.00', qty_tolerance_percent: '0.00', delivery_grace_days: 0 } } },
   { service: 'contrats', disponible: true, delai_ms: 5, ia: { mode, modele: mode === 'reelle' ? 'qwen3:8b' : null } },
@@ -91,6 +91,7 @@ it('affiche les seuils communiqués par le service d’audit', async () => {
 })
 it('prévient quand l’IA est simulée', async () => {
   start('admin', '/sante', 'simulee')
+  await screen.findByText('Règles + modèle LiLT entraîné')
   expect(await screen.findByText(/réponses de l’IA sont simulées/)).toBeTruthy()
   expect(screen.queryByText(/IA réelle/)).toBeNull()
 })

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ZoomIn } from 'lucide-react'
-import { pieces, type Account, type Detail, type HttpApi, type Kind } from './api/http'
+import { pieces, type Account, type Detail, type HttpApi, type Kind, type Piece } from './api/http'
 import type { AuditReport, ExtractionResult, GoodsReceivedNote, Invoice, PurchaseOrder } from './api/schemas'
 import { date, risks } from './model'
 import { amount, missing, Remote, useAction } from './remote'
 import { displayAmount } from './amount'
+import Reading from './Reading'
 import ReviewPanel from './ReviewPanel'
 
 type Props = { api: HttpApi; account: Account }
@@ -102,6 +103,7 @@ function Dossier({ id, api, account }: Props & { id: string }) {
   const [revision, refresh] = useState(0)
   const [step, setStep] = useState<StepKey>('preuves')
   const [findingIdx, setFindingIdx] = useState(0)
+  const [reading, setReading] = useState<Piece>()
   const load = useCallback(() => api.detail(id), [api, id, revision])
   const { run, busy, notice } = useAction()
   const writer = account.permissions.includes('dossiers:traitement')
@@ -124,6 +126,7 @@ function Dossier({ id, api, account }: Props & { id: string }) {
       <Link to={'/journal?dossier_id=' + id}>Journal du dossier</Link>
     </div>
     {notice}
+    {reading && <Reading api={api} piece={reading} close={() => setReading(undefined)}/>}
     <Remote load={load}>{({ item, progress, history, report }: Data) => {
       const tone = item.status.startsWith('Conforme')
         ? 'green'
@@ -220,7 +223,10 @@ function Dossier({ id, api, account }: Props & { id: string }) {
                 const doc = item.documents.find(d => d.type === kind)
                 return <div key={kind} className="piece">
                   <b>{pieces[kind]}</b><p>{doc?.nom ?? 'En attente'}</p>
-                  {doc && <PdfModalButton api={api} id={doc.id} title={doc.nom}/>}
+                  {doc && <div className="flow">
+                    {kind !== 'contract' && <button type="button" onClick={() => setReading(doc)}>Voir la lecture</button>}
+                    <PdfModalButton api={api} id={doc.id} title={doc.nom}/>
+                  </div>}
                   {writer && <label>{doc ? 'Remplacer' : 'Importer'} le PDF
                     <input type="file" name={kind} accept="application/pdf,.pdf" disabled={busy} onChange={e => {
                       const file = e.target.files?.[0]

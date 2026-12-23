@@ -1,0 +1,10 @@
+# Entraînement seulement, dans doc_service/training/.venv : le service n'en a pas besoin.
+# PyTorch d'abord, avec la version de CUDA de la carte graphique :
+#   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1
+transformers==5.27.1
+tokenizers==0.23.3
+onnx==1.24.0
+onnxruntime==1.32.0
+numpy==2.4.6
+pytest>=8.0

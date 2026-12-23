@@ -27,6 +27,7 @@ from doc_service.app.classification.rules import (
     TITLES,
     contains,
     normalise,
+    rejoin,
 )
 from doc_service.app.extraction.models import DocumentContent, PageContent, TextLine
 from doc_service.app.schemas.common import Confidence, SchemaModel
@@ -134,6 +135,8 @@ def _titles(page: PageContent) -> list[tuple[Cue, float]]:
         if not text or len(text.split()) > TITLE_MAX_WORDS:
             continue
         prominence = height / median
+        if prominence >= TITLE_WORD_PROMINENCE:
+            text = rejoin(text)
         if prominence < TITLE_WORD_PROMINENCE and _reads_as_label(line.text, text):
             continue
         for cue in _title_cues(line, text, page.number):

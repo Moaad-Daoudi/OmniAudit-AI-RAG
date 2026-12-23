@@ -7,11 +7,13 @@ synchronous endpoint.
 
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 from doc_service.app.assist.fallback import ModelFallback
 from doc_service.app.assist.ollama import OllamaClient
 from doc_service.app.config import Settings
 from doc_service.app.extraction.ocr import OcrEngine
+from doc_service.app.layout.reader import LayoutReader
 from doc_service.app.privacy.detector import PiiDetector, default_detector
 from doc_service.app.privacy.masking import PiiVault
 from doc_service.app.store import DocumentStore, MemoryStore
@@ -31,6 +33,8 @@ class Components:
     """Correspondence tables of masked values, kept in this process only."""
     assistant: ModelFallback | None
     """Local-model fallback, ``None`` when off."""
+    layout: LayoutReader | None = None
+    """Trained layout model, ``None`` when no folder is set."""
 
 
 def build_components(
@@ -50,6 +54,7 @@ def build_components(
         pii_detector=detector,
         pii_vault=PiiVault(settings.store_size),
         assistant=assistant if assistant is not None else _default_assistant(settings, detector),
+        layout=LayoutReader(Path(settings.layout_model)) if settings.layout_model else None,
     )
 
 

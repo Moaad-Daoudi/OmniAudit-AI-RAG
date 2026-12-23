@@ -16,6 +16,7 @@ export type ServiceHealth = {
   service: 'documents' | 'rapprochement' | 'contrats'
   disponible: boolean
   delai_ms: number | null
+  lecture?: 'off' | 'loading' | 'ready' | 'failed' | null
   ia: {
     mode: 'reelle' | 'simulee' | 'inconnue' | 'aucune'
     modele?: string | null
@@ -184,6 +185,10 @@ export class HttpApi {
 
   async pdf(id: string) {
     return (await this.request(documentPath(id) + '/pdf')).blob()
+  }
+
+  async page(id: string, number: number) {
+    return (await this.request(documentPath(id) + '/pages/' + number)).blob()
   }
 
   async export(id: string, version: number, format: 'json' | 'csv') {

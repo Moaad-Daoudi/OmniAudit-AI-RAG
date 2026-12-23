@@ -37,7 +37,8 @@ def probe(service: tuple) -> dict:
     key, variable, port, alive, models = service
     base = os.getenv(variable, f"http://127.0.0.1:{port}").rstrip("/")
     start = time.perf_counter()
-    up = read(base + alive) is not None
+    answer = read(base + alive)
+    up = answer is not None
     delay = round((time.perf_counter() - start) * 1000)
     details = read(base + models) if up and models else None
     return {
@@ -45,6 +46,8 @@ def probe(service: tuple) -> dict:
         "disponible": up,
         "delai_ms": delay if up else None,
         # Sans réponse de /ia, on ne sait pas si l'IA est réelle : on le dit.
+        # Modèle de lecture entraîné, en plus des règles : seul le service documents en a un.
+        "lecture": (answer or {}).get("layout_model"),
         "ia": details or {"mode": "aucune" if models is None else "inconnue"},
     }
 

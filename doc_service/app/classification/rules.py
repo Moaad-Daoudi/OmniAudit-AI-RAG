@@ -161,6 +161,18 @@ def normalise(text: str) -> str:
     return " ".join(re.sub(r"[^\w]+|_", " ", letters).split())
 
 
+def rejoin(normalised_text: str) -> str:
+    """Large letters set wide apart are read as two words (``FA CTURE``): one-word titles cut in
+    two are put back together."""
+    words, out = normalised_text.split(), []
+    for word in words:
+        if out and any(out[-1] + word in phrases for phrases in TITLES.values()):
+            out[-1] += word
+        else:
+            out.append(word)
+    return " ".join(out)
+
+
 def contains(normalised_text: str, phrase: str) -> bool:
     """Whole-word match of a normalised phrase."""
     return f" {phrase} " in f" {normalised_text} "

@@ -287,3 +287,19 @@ def test_concurrent_requests_for_one_id_keep_the_first_result(client, invoice, o
 def test_store_capacity_must_be_positive():
     with pytest.raises(ValueError):
         MemoryStore(0)
+
+
+def test_page_image_is_drawn_and_nothing_is_stored(client, invoice):
+    files = {"file": ("a.pdf", invoice, "application/pdf")}
+    answer = client.post("/documents/page-image", files=files)
+    assert answer.status_code == 200
+    assert answer.headers["content-type"] == "image/png"
+    image = pymupdf.Pixmap(answer.content)
+    with pymupdf.open(stream=invoice, filetype="pdf") as pdf:
+        page = pdf[0].rect
+    assert image.width / image.height == pytest.approx(page.width / page.height, abs=0.01)
+    late = client.post("/documents/page-image", files=files, data={"page": "9"})
+    assert (late.status_code, late.json()["error_code"]) == (404, "page_not_found")
+    assert client.post("/documents/page-image", files=files, data={"page": "0"}).status_code == 422
+    broken = {"file": ("a.pdf", b"not a pdf", "application/pdf")}
+    assert client.post("/documents/page-image", files=broken).json()["error_code"] == "invalid_pdf"

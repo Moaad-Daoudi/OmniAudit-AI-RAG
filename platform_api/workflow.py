@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Form, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
@@ -254,9 +254,8 @@ def extraction(uid: str, user: Current, db: Database):
     return piece(db, user, uid).extraction
 
 
-@router.get("/documents/{uid}/pdf")
-def pdf(uid: str, user: Current, db: Database):
-    doc = piece(db, user, uid)
+def original(db, user, doc):
+    """Chemin du PDF déposé, après contrôle de son empreinte."""
     path = (storage() / doc.chemin).resolve()
     if (
         path.parent != storage()
@@ -269,10 +268,29 @@ def pdf(uid: str, user: Current, db: Database):
             access(db, user, doc.dossier_id, True),
             "Original absent ou altéré.",
         )
+    return path
+
+
+@router.get("/documents/{uid}/pdf")
+def pdf(uid: str, user: Current, db: Database):
     return FileResponse(
-        path,
+        original(db, user, piece(db, user, uid)),
         media_type="application/pdf",
         headers={"Cache-Control": "private, no-store", "Content-Disposition": "inline"},
+    )
+
+
+@router.get("/documents/{uid}/pages/{number}")
+def page_image(uid: str, number: int, user: Current, db: Database):
+    path = original(db, user, piece(db, user, uid))
+    try:
+        image = svc.page_image(path.read_bytes(), number) if number > 0 else None
+    except svc.Failure as exc:
+        raise refuse(503, "service_indisponible", str(exc)) from None
+    if image is None:
+        raise refuse(404, "introuvable", "Page absente de la pièce.")
+    return Response(
+        image, media_type="image/png", headers={"Cache-Control": "private, no-store"}
     )
 
 

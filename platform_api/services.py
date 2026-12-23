@@ -68,6 +68,29 @@ def extract(pdf, uid):
     return result
 
 
+def page_image(pdf, number):
+    """Image PNG d'une page, dessinée par le service documents."""
+    base = os.getenv("DOC_SERVICE_URL", "http://127.0.0.1:8001").rstrip("/")
+    key = os.getenv("DOC_SERVICE_API_KEY")
+    try:
+        response = httpx.request(
+            "POST",
+            base + "/documents/page-image",
+            headers={"X-API-Key": key} if key else {},
+            files={"file": ("piece.pdf", pdf, "application/pdf")},
+            data={"page": str(number)},
+            timeout=30,
+            trust_env=False,
+        )
+    except (httpx.HTTPError, httpx.InvalidURL):
+        raise Failure("DOC_SERVICE : appel impossible.") from None
+    if response.status_code == 404:
+        return None
+    if response.status_code != 200 or not response.content.startswith(b"\x89PNG"):
+        raise Failure("DOC_SERVICE : image de page indisponible.")
+    return response.content
+
+
 def adapt(result):
     if result.get("document_type") not in TYPES[:3] or not result.get("document"):
         return None

@@ -1195,3 +1195,63 @@ def test_guessed_label_words_come_from_the_development_data():
     vocabulary = [w for _, words in labels.GUESS_TOPICS for w in words]
     vocabulary += [*labels.GUESS_CURRENCY_WORDS, *labels.GUESS_IGNORED_WORDS]
     assert [word for word in vocabulary if word not in seen] == []
+
+
+@pytest.mark.parametrize(
+    ("excl", "incl", "currency"),
+    [
+        ("1 000,00 €", "1 200,00 €", "€"),
+        ("1 000,00 EUR", "1 200,00 €", "€"),  # two ways to print the same currency
+        ("1 000,00 $", "1 200,00 $", None),  # shared by several currencies
+        ("1 000,00 €", "1 200,00 MAD", None),
+        ("1 000,00", "1 200,00", None),
+    ],
+)
+def test_the_currency_mark_of_the_totals_names_the_currency(excl, incl, currency):
+    fields, _ = run(
+        "invoice",
+        [("Total HT", 330, 400), (excl, 480, 400), ("Total TTC", 330, 430), (incl, 480, 430)],
+    )
+
+    assert fields.get("document.currency") == currency
+
+
+@pytest.mark.parametrize(
+    ("printed", "number"),
+    [
+        ("Réf. FAC002558", "FAC002558"),
+        ("N° de facture F04605", "F04605"),
+        ("Numéro N°2380", "N°2380"),
+        ("N°FA-202301-3666", "FA-202301-3666"),
+        ("F-2026-001", "F-2026-001"),
+    ],
+)
+def test_a_number_below_the_title_loses_the_label_it_repeats(printed, number):
+    _, result = run("invoice", [("FACTURE N°", 40, 40), (printed, 40, 56)])
+    found = result.fields["document.invoice_number"]
+    assert (found.raw_text, found.method) == (number, "label_below")
+
+
+def test_a_bare_number_alone_above_the_lines_is_the_invoice_number_to_check():
+    _, result = run("invoice", [("FACTURE", 40, 40), ("Réf. FA-202501-8871", 330, 90)])
+    found = result.fields["document.invoice_number"]
+    assert (found.raw_text, found.method) == ("FA-202501-8871", "label_guessed")
+
+
+@pytest.mark.parametrize(
+    "others",
+    [
+        [("Réf. BC-94429", 330, 90)],
+        [("N° TVA:FR30597588391", 330, 90)],
+        [("N° 12", 330, 90), ("Réf. FA-1", 330, 120)],
+    ],
+)
+def test_a_bare_number_that_could_be_something_else_is_not_taken(others):
+    fields, _ = run("invoice", [("FACTURE", 40, 40), *others])
+    assert "document.invoice_number" not in fields
+
+
+def test_a_date_below_the_title_is_not_the_invoice_number():
+    cells = [("FACTURE N°", 40, 40), ("Le : 11 décembre 2023", 40, 56), ("N° F-12", 330, 90)]
+    fields, _ = run("invoice", cells)
+    assert fields["document.invoice_number"] == "F-12"

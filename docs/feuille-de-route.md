@@ -14,7 +14,7 @@ L'échantillon est petit et la moitié des textes sont courts : il donne une ten
 | Agents | 13 | Quatre étapes fixes ; pas encore d'agent qui choisit ses outils |
 | Python | 12 | Présent |
 | RAG | 9 | Présent, mesuré sur 47 questions |
-| Extraction de documents | 8 | Règles + OCR ; pas encore de modèle entraîné |
+| Extraction de documents | 8 | OCR, règles et modèle LiLT entraîné, mesurés |
 | Évaluation des modèles | 4 | Commencée |
 
 ## Étapes
@@ -33,21 +33,29 @@ L'échantillon est petit et la moitié des textes sont courts : il donne une ten
 Les trois sont à égalité : ces questions sont trop faciles pour les départager, d'où l'étape 4.
 Les temps sont indicatifs, car des audits tournaient sur la même carte graphique pendant la mesure.
 
-### 2. Données plus solides et modèle d'extraction entraîné
+### 2. Données plus solides et modèle d'extraction entraîné — fait
+- Modèle LiLT entraîné sur 1 912 factures françaises synthétiques, puis comparé aux règles sur 160 factures
+  gelées avant l'entraînement ([détail](../doc_service/docs/layout_model.md)) :
+
+| | Règles au départ | Règles corrigées | Règles + modèle |
+| :--- | :---: | :---: | :---: |
+| Valeurs justes | 58,5 % | 76,2 % | **93,5 %** |
+| Fausses sans être signalées | 108 | 30 | **9** |
+| Deux mises en page jamais vues par le modèle | – | 77,4 % | **94,2 %** |
+
+- Dans l'interface, « Voir la lecture » montre la page, chaque valeur à sa place et les désaccords entre les
+  deux lectures.
 - Jeux publics retenus (hors du dépôt) :
 
 | Jeu | Licence | Contenu | Rôle |
 | :--- | :--- | :--- | :--- |
 | `Sowmipriya/french-invoices-synthetic` | CC BY 4.0 | 13 000 factures, avoirs et reçus français, synthétiques (propres, scan, photo, fax) | Entraînement |
-| `mathieu1256/FATURA2-invoices` | CC BY 4.0 | FATURA en version légère | Entraînement |
+| `mathieu1256/FATURA2-invoices` | CC BY 4.0 | FATURA en version légère | Extension : étiquettes à convertir |
 | `Francisco-Cruz/InvoicesReceiptsPT` | Apache-2.0 | 1 003 images de factures et reçus portugais | **Test**, jamais l'entraînement |
 | `KhalfounMehdi/arabic-latin-invoices-synthetic` | CC BY 4.0 | Arabe, français, anglais, profil marocain | Extension |
 | `theatticusproject/cuad` | CC BY 4.0 | 510 contrats commerciaux réels, en anglais | Questions difficiles pour le RAG |
 
-- Modèle : LiLT (`nielsr/lilt-xlm-roberta-base`, MIT), un Transformer qui lit le texte et sa position.
-- Mesure : règles seules, modèle seul, puis les deux ensemble, sur un nouveau jeu gelé avant l'entraînement.
-- Condition d'entrée dans la plateforme : faire mieux que les règles sur ce jeu. Sinon, les règles restent.
-- Limite connue : aucun jeu public de bons de réception ni de factures françaises réelles annotées n'a été trouvé.
+- Limite connue : entraînement et test viennent du même générateur de factures synthétiques. Aucun jeu public de bons de réception ni de factures françaises réelles annotées n'a été trouvé.
 
 ### 3. Un agent d'audit qui choisit ses outils
 - LangGraph. Outils : relire une page, chercher une clause, recalculer un écart, comparer à d'anciens dossiers.

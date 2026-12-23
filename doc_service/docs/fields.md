@@ -39,6 +39,7 @@ sits a few points above or below its label; rows are rebuilt from geometry for b
 | Part | Rule | Method |
 |---|---|---|
 | Numbers, dates, PO reference, currency | Label at the start of a segment (e.g. `Facture N°`, `Date d'échéance`, `Votre commande`, `Devise`); the value follows on the same segment (`Facture n° : FAC/1`), else is the next segment to its right, else the aligned segment just below | `label_inline`, `label_right`, `label_below` |
+| Invoice number near its title | The line below a large `FACTURE N°` loses the label it repeats (`Réf. FAC002558`, `N° de facture F04605`); a date there is not the number. Failing that, the only `N° F-12` or `Réf. F-12` standing alone above the lines, always `uncertain` | `label_below`, `label_guessed` |
 | Same, under a label the dictionaries do not know | Only for a field still missing: named by the kind of the value and the words of its label (see *Header labels the dictionaries do not know*); always `uncertain` | `label_guessed` |
 | Buyer | Heading `Client`, `Facturé à`, `Acheteur`, `Bill to`, `Commandé par`, ... (or `Client : Name`); name below, then address lines and tax id while the block stays aligned | `party_block` |
 | Supplier | Heading `Fournisseur`, `Vendeur`, `Prestataire`, `Supplier`, ... if present; otherwise the letterhead: first text in the top 30 % of page 1, above the document header (the first header-field label), that is not the title, a label, text ending like a label or followed by a value (`Facture No  FCT-1`), or a label and its value in one segment (`Invoice ID: 0042`). On a purchase order with a supplier heading and no buyer heading, the letterhead is the **buyer** (the company that issues the order). On an order or a receipt without a supplier heading, the letterhead is kept as the supplier only if no tax id line is left unclaimed on page 1 (otherwise another company block, under a heading the rules do not know, may be the supplier: the field is left missing, with a note) | `party_block`, `letterhead` |
@@ -165,7 +166,8 @@ words in `labels.py`, `GUESSED_FIELDS`):
   | purchase order | no topic or order: order date; delivery: expected delivery date | no topic or order: PO number |
   | goods received note | no topic, receipt or delivery: receipt date | no topic or receipt: GRN number; order or theirs: PO reference |
 
-  A currency code is the currency only under a label with `devise`, `monnaie` or `currency`. A
+  A currency code is the currency only under a label with `devise`, `monnaie` or `currency`, or
+  beside the totals when they all carry the same one (`1 200,00 €`; `$` names no currency). A
   topic the type does not have names nothing: `Date de livraison` on an invoice, `Bon de
   livraison N°` on a goods received note (the supplier's delivery note is not the receipt's
   number);

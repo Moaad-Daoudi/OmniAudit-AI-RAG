@@ -1,0 +1,253 @@
+{
+ "set": "frozen",
+ "date": "2026-12-23",
+ "documents": 160,
+ "read_as_invoice": 158,
+ "hidden_layouts": [
+  "artisan",
+  "banner"
+ ],
+ "model_sha256": "7c4fb6b7eb05194c43ad1f6eab6ce3ca3166610d707d28967ea74c2b7ad55b7d",
+ "model_median_seconds": 0.09,
+ "recall_gain_pct": 17.3,
+ "recall_gain_interval_pct": [
+  15.3,
+  19.3
+ ],
+ "rules": {
+  "accuracy_pct": 76.2,
+  "accuracy_model_fields_pct": 73.7,
+  "values_scored": 1413,
+  "precision_pct": 94.6,
+  "recall_pct": 76.2,
+  "f1_pct": 84.4,
+  "f1_interval_pct": [
+   81.6,
+   86.8
+  ],
+  "recall_interval_pct": [
+   72.7,
+   79.4
+  ],
+  "whole_invoice_pct": 11.2,
+  "whole_invoice_interval_pct": [
+   6.9,
+   16.9
+  ],
+  "invented": 0,
+  "flagged": 172,
+  "flagged_wrong": 31,
+  "wrong": 61,
+  "outcomes": {
+   "absent": 123,
+   "correct": 935,
+   "correct_flagged": 141,
+   "invalid": 2,
+   "missed": 276,
+   "wrong_flagged": 29,
+   "wrong_silent": 30
+  },
+  "silent_error_pct": 3.1,
+  "by_field_pct": {
+   "document.buyer.name": 57.5,
+   "document.currency": 95.0,
+   "document.due_date": 74.4,
+   "document.invoice_date": 93.1,
+   "document.invoice_number": 87.5,
+   "document.po_reference": 91.9,
+   "document.supplier.name": 30.0,
+   "document.totals.total_excl_tax": 83.1,
+   "document.totals.total_incl_tax": 78.8,
+   "document.totals.total_tax": 86.5
+  },
+  "silent_by_field": {
+   "document.buyer.name": 5,
+   "document.currency": 0,
+   "document.due_date": 0,
+   "document.invoice_date": 0,
+   "document.invoice_number": 1,
+   "document.po_reference": 0,
+   "document.supplier.name": 6,
+   "document.totals.total_excl_tax": 5,
+   "document.totals.total_incl_tax": 6,
+   "document.totals.total_tax": 7
+  },
+  "by_image_pct": {
+   "clean": 84.9,
+   "fax": 14.8,
+   "photo": 66.8,
+   "scan": 82.6
+  },
+  "by_known_pct": {
+   "seen": 75.7,
+   "unseen": 77.4
+  },
+  "by_layout_pct": {
+   "artisan": 76.3,
+   "banner": 78.6,
+   "boxes": 73.0,
+   "classic": 85.8,
+   "compact": 75.0,
+   "dense": 66.3,
+   "minimal": 76.4,
+   "software": 77.5
+  }
+ },
+ "model": {
+  "accuracy_pct": 81.5,
+  "accuracy_model_fields_pct": 91.9,
+  "values_scored": 1413,
+  "precision_pct": 97.5,
+  "recall_pct": 81.5,
+  "f1_pct": 88.8,
+  "f1_interval_pct": [
+   86.7,
+   90.6
+  ],
+  "recall_interval_pct": [
+   78.5,
+   84.0
+  ],
+  "whole_invoice_pct": 0.0,
+  "whole_invoice_interval_pct": [
+   0.0,
+   0.0
+  ],
+  "invented": 0,
+  "flagged": 145,
+  "flagged_wrong": 21,
+  "wrong": 29,
+  "outcomes": {
+   "absent": 123,
+   "correct": 1027,
+   "correct_flagged": 124,
+   "missed": 233,
+   "wrong_flagged": 21,
+   "wrong_silent": 8
+  },
+  "silent_error_pct": 0.8,
+  "by_field_pct": {
+   "document.buyer.name": 92.5,
+   "document.currency": 0.0,
+   "document.due_date": 89.4,
+   "document.invoice_date": 90.6,
+   "document.invoice_number": 94.4,
+   "document.po_reference": 86.5,
+   "document.supplier.name": 91.2,
+   "document.totals.total_excl_tax": 93.8,
+   "document.totals.total_incl_tax": 90.0,
+   "document.totals.total_tax": 95.8
+  },
+  "silent_by_field": {
+   "document.buyer.name": 3,
+   "document.currency": 0,
+   "document.due_date": 0,
+   "document.invoice_date": 0,
+   "document.invoice_number": 2,
+   "document.po_reference": 0,
+   "document.supplier.name": 2,
+   "document.totals.total_excl_tax": 1,
+   "document.totals.total_incl_tax": 0,
+   "document.totals.total_tax": 0
+  },
+  "by_image_pct": {
+   "clean": 86.4,
+   "fax": 19.7,
+   "photo": 80.4,
+   "scan": 85.2
+  },
+  "by_known_pct": {
+   "seen": 81.6,
+   "unseen": 81.1
+  },
+  "by_layout_pct": {
+   "artisan": 80.2,
+   "banner": 81.9,
+   "boxes": 86.5,
+   "classic": 88.1,
+   "compact": 79.0,
+   "dense": 71.5,
+   "minimal": 82.8,
+   "software": 81.5
+  }
+ },
+ "both": {
+  "accuracy_pct": 93.5,
+  "accuracy_model_fields_pct": 93.3,
+  "values_scored": 1413,
+  "precision_pct": 97.6,
+  "recall_pct": 93.5,
+  "f1_pct": 95.5,
+  "f1_interval_pct": [
+   93.4,
+   97.4
+  ],
+  "recall_interval_pct": [
+   90.3,
+   96.2
+  ],
+  "whole_invoice_pct": 79.4,
+  "whole_invoice_interval_pct": [
+   73.1,
+   85.0
+  ],
+  "invented": 0,
+  "flagged": 128,
+  "flagged_wrong": 23,
+  "wrong": 32,
+  "outcomes": {
+   "absent": 123,
+   "correct": 1216,
+   "correct_flagged": 105,
+   "invalid": 2,
+   "missed": 60,
+   "wrong_flagged": 21,
+   "wrong_silent": 9
+  },
+  "silent_error_pct": 0.7,
+  "by_field_pct": {
+   "document.buyer.name": 92.5,
+   "document.currency": 95.0,
+   "document.due_date": 93.1,
+   "document.invoice_date": 95.6,
+   "document.invoice_number": 95.0,
+   "document.po_reference": 91.9,
+   "document.supplier.name": 91.2,
+   "document.totals.total_excl_tax": 94.4,
+   "document.totals.total_incl_tax": 90.0,
+   "document.totals.total_tax": 95.8
+  },
+  "silent_by_field": {
+   "document.buyer.name": 4,
+   "document.currency": 0,
+   "document.due_date": 0,
+   "document.invoice_date": 0,
+   "document.invoice_number": 1,
+   "document.po_reference": 0,
+   "document.supplier.name": 4,
+   "document.totals.total_excl_tax": 0,
+   "document.totals.total_incl_tax": 0,
+   "document.totals.total_tax": 0
+  },
+  "by_image_pct": {
+   "clean": 97.8,
+   "fax": 26.2,
+   "photo": 92.5,
+   "scan": 98.3
+  },
+  "by_known_pct": {
+   "seen": 93.3,
+   "unseen": 94.2
+  },
+  "by_layout_pct": {
+   "artisan": 92.7,
+   "banner": 95.6,
+   "boxes": 96.6,
+   "classic": 99.4,
+   "compact": 90.9,
+   "dense": 86.0,
+   "minimal": 93.7,
+   "software": 92.7
+  }
+ }
+}

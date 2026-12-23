@@ -244,6 +244,29 @@ def test_remplacement_et_droits(api, dossier, upstream, monkeypatch):
     assert api("journal?page_size=1&categorie=import")["total"] == 5
 
 
+def test_image_de_page(api, dossier, upstream, monkeypatch):
+    doc = upload(api, dossier, upstream, "invoice")["id"]
+    asked = []
+
+    def draw(method, url, **kw):
+        asked.append(
+            (url.rsplit("/", 1)[1], kw["data"]["page"], kw["files"]["file"][1])
+        )
+        status = 200 if kw["data"]["page"] == "1" else 404
+        return httpx.Response(status, content=b"\x89PNG-test")
+
+    monkeypatch.setattr(httpx, "request", draw)
+    assert api(f"documents/{doc}/pages/1") == b"\x89PNG-test"
+    assert asked == [("page-image", "1", b"%PDF-test")]
+    api(f"documents/{doc}/pages/2", expected=404)
+    api(f"documents/{doc}/pages/0", expected=404)
+    assert len(asked) == 2
+    monkeypatch.setattr(
+        httpx, "request", lambda *_a, **_k: httpx.Response(200, content=b"<html>")
+    )
+    api(f"documents/{doc}/pages/1", expected=503)
+
+
 def test_minio(monkeypatch):
     data = b"%PDF-test"
     digest = hashlib.sha256(data).hexdigest()

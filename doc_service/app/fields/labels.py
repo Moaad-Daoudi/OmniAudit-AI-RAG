@@ -351,6 +351,10 @@ GUESS_IGNORED_WORDS = (
 totals): its value is never taken as a header field."""
 MAX_GUESS_LABEL_WORDS = 7
 
+OWN_NUMBER_LABELS = ("n", "numero", "ref", "reference")
+"""Bare labels: on an invoice they announce its own number only near its title (``FACTURE`` above
+``Réf. FAC002558``), so they are read apart from ``HEADER_FIELDS``."""
+
 PARTIES: dict[str, tuple[str, ...]] = {
     "invoice": ("supplier", "buyer"),
     "purchase_order": ("supplier", "buyer"),

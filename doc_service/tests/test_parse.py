@@ -8,6 +8,7 @@ import pytest
 from doc_service.app.validation.parse import (
     clean_text,
     parse_amount,
+    parse_company,
     parse_currency,
     parse_date,
 )
@@ -172,3 +173,19 @@ def test_unknown_currencies(text):
 
 def test_text_values_only_collapse_spaces():
     assert clean_text("  Atlas   Fournitures\tSARL ") == "Atlas Fournitures SARL"
+
+
+@pytest.mark.parametrize(
+    ("read", "name"),
+    [
+        ("Théodore Roche El", "Théodore Roche EI"),
+        ("Merle Hygiène SCl", "Merle Hygiène SCI"),
+        ("Merle Hygiène SC1", "Merle Hygiène SCI"),
+        ("Groupe Menard SA", "Groupe Menard SA"),
+        ("Muriel", "Muriel"),
+        ("El Mansouri Transport", "El Mansouri Transport"),
+    ],
+)
+def test_the_legal_form_misread_by_the_ocr_is_restored(read, name):
+    assert parse_company(read, ocr=True).value == name
+    assert parse_company(read).value == read

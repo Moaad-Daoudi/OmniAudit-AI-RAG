@@ -67,3 +67,26 @@
   .connected .workspace {margin:0}
   .connected header {height:auto;padding:12px;flex-wrap:wrap}
 }
+.connected dialog.reading {width:min(1180px,96vw);max-height:94vh;overflow:auto}
+.connected .reading .heading h2 {margin:0;min-width:0}
+.connected .reading-grid {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);gap:22px;align-items:start}
+.connected .reading figure {position:relative;margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:white;min-height:120px}
+.connected .reading img {display:block;width:100%;height:auto}
+.connected .reading [data-tone=green] {--tone:var(--green)}
+.connected .reading [data-tone=amber] {--tone:var(--amber)}
+.connected .reading [data-tone=red] {--tone:var(--red)}
+.connected .reading [data-tone=grey] {--tone:var(--muted)}
+.connected .reading .zone {position:absolute;padding:0;border:1.5px solid var(--tone);border-radius:3px;background:color-mix(in srgb,var(--tone) 12%,transparent);box-sizing:content-box;margin:-3px;padding:1.5px;transform:none}
+.connected .reading .zone[data-tone=green] {--tone:#0f6144}
+.connected .reading .zone[data-tone=amber] {--tone:#b35808}
+.connected .reading .zone[data-tone=red] {--tone:#a62b20}
+.connected .reading .zone:hover,.connected .reading .zone[aria-pressed=true] {background:color-mix(in srgb,var(--tone) 28%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--tone) 40%,transparent)}
+.connected .reading-list ul {list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.connected .reading-list li button {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2px 12px;width:100%;text-align:left;border-left:4px solid var(--tone)}
+.connected .reading-list li b {text-align:right;overflow-wrap:anywhere}
+.connected .reading-list li small {grid-column:1/-1;color:var(--tone)}
+.connected .reading-list li button[aria-pressed=true] {background:var(--selected);border-color:var(--link);border-left-color:var(--tone)}
+.connected .reading-list>button {margin:14px 0 8px}
+.connected .reading-list .absent {margin-top:14px;padding:12px 14px;background:var(--soft);border-radius:8px}
+.connected .reading-list .absent p {margin:4px 0 0}
+@media(max-width:820px) {.connected .reading-grid {grid-template-columns:1fr}}

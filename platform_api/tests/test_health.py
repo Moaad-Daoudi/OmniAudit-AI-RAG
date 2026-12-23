@@ -25,13 +25,14 @@ def app(seeded, monkeypatch):
 
 def test_health_reports_what_each_service_answers(app, monkeypatch):
     answers = {
-        "http://127.0.0.1:8001/health": {"status": "ok"},
+        "http://127.0.0.1:8001/health": {"status": "ok", "layout_model": "ready"},
         "http://127.0.0.1:8002/health": {"status": "ok"},
         "http://127.0.0.1:8002/ia": {"mode": "reelle", "modele": "qwen3:8b"},
     }
     monkeypatch.setattr(health, "read", answers.get)
     documents, audit, contracts = get(app).json()["services"]
     assert documents["disponible"] and documents["ia"] == {"mode": "aucune"}
+    assert documents["lecture"] == "ready" and audit["lecture"] is None
     assert audit["ia"]["modele"] == "qwen3:8b"
     assert not contracts["disponible"] and contracts["delai_ms"] is None
 

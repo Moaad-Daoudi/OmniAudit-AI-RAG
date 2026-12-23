@@ -12,6 +12,9 @@ pymupdf>=2.2
 # OCR of scanned pages (Apache-2.0): PaddleOCR's PP-OCRv6 models on ONNX Runtime, models
 # included in the package. See docs/decisions/ocr_engine.md.
 rapidocr>=3.10,<4
+# Trained layout model (DOC_SERVICE_LAYOUT_MODEL, docs/layout_model.md): words to pieces, exactly as
+# in training (Apache-2.0). Without it, the rules read alone.
+tokenizers==0.23.3
 # Straightening of skewed scans before OCR (Apache-2.0); also installed by rapidocr.
 opencv-python-headless>=4.8
 # Personal data masking of the page text (docs/privacy.md, docs/decisions/pii_masking.md):

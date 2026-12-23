@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from doc_service.app.assist.fallback import FallbackReport
 from doc_service.app.components import Components
 from doc_service.app.extraction.models import PageContent
+from doc_service.app.layout.fusion import LayoutReport
 from doc_service.app.pipeline import run_pipeline
 from doc_service.app.privacy.detector import PiiDetectionError, PiiDetector
 from doc_service.app.privacy.masking import PiiMapping, mask_texts
@@ -54,7 +55,11 @@ def extract_and_store(components: Components, data: bytes, document_id: str) -> 
 
     started = time.perf_counter()
     processed = run_pipeline(
-        data, document_id, engine=components.ocr_engine, assistant=components.assistant
+        data,
+        document_id,
+        engine=components.ocr_engine,
+        assistant=components.assistant,
+        layout=components.layout,
     )
     result = processed.result
     pages, mapping = _page_text(components.pii_detector, document_id, processed.content.pages)
@@ -65,13 +70,14 @@ def extract_and_store(components: Components, data: bytes, document_id: str) -> 
     if stored is new and mapping is not None:
         components.pii_vault.put(document_id, mapping)
     logger.info(
-        "extracted %s: %s, %d page(s), %d issue(s), %s, %s, %d ms",
+        "extracted %s: %s, %d page(s), %d issue(s), %s, %s, %s, %d ms",
         document_id,
         result.document_type,
         len(result.pages),
         len(result.issues),
         _masking_note(pages),
         _model_note(processed.assist),
+        _layout_note(processed.layout),
         elapsed_ms,
     )
     return _same_file(stored, document_id, sha256)
@@ -114,6 +120,18 @@ def _page_text(
         ],
     )
     return pages, mapping
+
+
+def _layout_note(report: LayoutReport | None) -> str:
+    """Second reading for the log: counts and time, never a value."""
+    if report is None:
+        return "layout model off"
+    if report.error is not None:
+        return f"layout model failed ({report.error})"
+    return (
+        f"layout model agreed {len(report.agreed)}, added {len(report.added)}, "
+        f"disagreed {len(report.disagreed)}, {report.seconds * 1000:.0f} ms"
+    )
 
 
 def _model_note(report: FallbackReport | None) -> str:

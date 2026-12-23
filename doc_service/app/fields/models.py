@@ -27,6 +27,9 @@ Method = Literal[
     "table_guessed",  # same, column named by an assumed position: always uncertain
     "totals",  # amount on the row of a totals label
     "model",  # proposed by the local model, printed and labelled (app/assist/fallback.py)
+    "layout_model",  # read by the trained layout model only (app/layout/)
+    "layout_unsure",  # read by the trained layout model only, and not surely enough
+    "layout_conflict",  # the rules and the layout model read two different values
 ]
 
 
@@ -38,6 +41,8 @@ class FieldCandidate(SchemaModel):
     confidence: Confidence
     """Reading confidence (OCR score, 1.0 for native text) times the method factor."""
     method: Method
+    other_reading: str | None = None
+    """``layout_conflict`` only: the value that was read by the other reader and not kept."""
 
 
 class Note(SchemaModel):

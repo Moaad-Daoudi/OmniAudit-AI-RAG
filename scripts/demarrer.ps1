@@ -56,6 +56,19 @@ if (-not $Simule) {
     Show-Check 'Modele de recherche (.model-cache)' (Test-Path '.model-cache') 'Lance : python scripts\setup_embedding_model.py'
 }
 
+# Facultatif : sans ce modele, les factures sont lues par les regles seules.
+$lecteur = Join-Path $root '.model-cache\lilt-factures'
+if (Test-Path "$lecteur\model.onnx") {
+    & doc_service\.venv\Scripts\python.exe -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('tokenizers') is None)"
+    if ($LASTEXITCODE) {
+        Write-Host '  [INFO]    Modele de lecture LiLT non utilise. Lance : doc_service\.venv\Scripts\python.exe -m pip install tokenizers==0.23.3' -ForegroundColor Yellow
+        $lecteur = ''
+    } else { Write-Host '  [OK]      Modele de lecture des factures (LiLT)' -ForegroundColor Green }
+} else {
+    Write-Host '  [INFO]    Modele de lecture LiLT absent : regles seules (doc_service\docs\layout_model.md).' -ForegroundColor Yellow
+    $lecteur = ''
+}
+
 $free = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)
 if ($free -lt 4) {
     Write-Host "  [ALERTE]  Memoire libre : $free Go. Ferme des onglets : en dessous de 4 Go, tout sera lent." -ForegroundColor Yellow
@@ -111,6 +124,7 @@ $env:EMBEDDING_CACHE_DIR = Join-Path $root '.model-cache'
 $env:EMBEDDING_LOCAL_FILES_ONLY = 'true'
 $env:HF_HUB_OFFLINE = '1'
 $env:CELERY_TASK_ALWAYS_EAGER = 'true'
+$env:DOC_SERVICE_LAYOUT_MODEL = $lecteur
 $env:PLATFORM_NO_AUTH = '1'   # poste local uniquement : tous les services ecoutent sur 127.0.0.1
 
 $services = @(

@@ -104,6 +104,7 @@ def test_independent_contracts_from_rag_service(name):
         ("Bon de livraison", "goods_received_note"),
         ("Delivery Note", "goods_received_note"),
         ("CONTRAT DE FOURNITURE", "contract"),
+        ("FA CTURE N°", "invoice"),  # large letters set apart, as the OCR reads them
         ("SUPPLY AGREEMENT", "contract"),
     ],
 )

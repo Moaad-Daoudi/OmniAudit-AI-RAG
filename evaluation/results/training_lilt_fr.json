@@ -1,0 +1,133 @@
+{
+ "date": "2026-12-23",
+ "base": "nielsr/lilt-xlm-roberta-base",
+ "revision": "39325597c4",
+ "train_documents": 1912,
+ "layouts": [
+  "boxes",
+  "classic",
+  "compact",
+  "dense",
+  "minimal",
+  "software"
+ ],
+ "unreadable_removed": 88,
+ "validation_documents": 247,
+ "settings": {
+  "epochs": 6,
+  "batch": 8,
+  "rate": 5e-05,
+  "seed": 0
+ },
+ "best_validation_exact_pct": 98.18,
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 0.4337,
+   "exact_pct": 91.31,
+   "by_field_pct": {
+    "invoice_number": 99.6,
+    "invoice_date": 97.4,
+    "due_date": 96.2,
+    "po_reference": 98.2,
+    "supplier_name": 100.0,
+    "buyer_name": 97.9,
+    "total_excl_tax": 77.2,
+    "total_tax": 50.9,
+    "total_incl_tax": 97.4
+   },
+   "wrong_words": 86,
+   "invented": 23
+  },
+  {
+   "epoch": 2,
+   "loss": 0.0199,
+   "exact_pct": 97.1,
+   "by_field_pct": {
+    "invoice_number": 100.0,
+    "invoice_date": 97.4,
+    "due_date": 96.2,
+    "po_reference": 98.2,
+    "supplier_name": 100.0,
+    "buyer_name": 100.0,
+    "total_excl_tax": 87.3,
+    "total_tax": 96.9,
+    "total_incl_tax": 98.7
+   },
+   "wrong_words": 40,
+   "invented": 2
+  },
+  {
+   "epoch": 3,
+   "loss": 0.0103,
+   "exact_pct": 97.8,
+   "by_field_pct": {
+    "invoice_number": 100.0,
+    "invoice_date": 97.4,
+    "due_date": 96.2,
+    "po_reference": 98.2,
+    "supplier_name": 100.0,
+    "buyer_name": 100.0,
+    "total_excl_tax": 91.6,
+    "total_tax": 98.2,
+    "total_incl_tax": 99.1
+   },
+   "wrong_words": 33,
+   "invented": 1
+  },
+  {
+   "epoch": 4,
+   "loss": 0.0071,
+   "exact_pct": 97.91,
+   "by_field_pct": {
+    "invoice_number": 100.0,
+    "invoice_date": 97.4,
+    "due_date": 96.2,
+    "po_reference": 98.2,
+    "supplier_name": 100.0,
+    "buyer_name": 99.1,
+    "total_excl_tax": 92.4,
+    "total_tax": 99.4,
+    "total_incl_tax": 99.1
+   },
+   "wrong_words": 27,
+   "invented": 3
+  },
+  {
+   "epoch": 5,
+   "loss": 0.0044,
+   "exact_pct": 98.18,
+   "by_field_pct": {
+    "invoice_number": 100.0,
+    "invoice_date": 97.4,
+    "due_date": 96.2,
+    "po_reference": 98.2,
+    "supplier_name": 100.0,
+    "buyer_name": 100.0,
+    "total_excl_tax": 93.7,
+    "total_tax": 99.4,
+    "total_incl_tax": 99.1
+   },
+   "wrong_words": 25,
+   "invented": 1
+  },
+  {
+   "epoch": 6,
+   "loss": 0.0036,
+   "exact_pct": 98.07,
+   "by_field_pct": {
+    "invoice_number": 100.0,
+    "invoice_date": 97.4,
+    "due_date": 96.2,
+    "po_reference": 98.2,
+    "supplier_name": 100.0,
+    "buyer_name": 99.6,
+    "total_excl_tax": 94.1,
+    "total_tax": 98.2,
+    "total_incl_tax": 99.1
+   },
+   "wrong_words": 26,
+   "invented": 1
+  }
+ ]
+}
