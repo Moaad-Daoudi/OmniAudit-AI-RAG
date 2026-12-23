@@ -1,7 +1,7 @@
 # Le connecteur MCP
 
 MCP (Model Context Protocol) est une norme ouverte qui relie un modèle de langage à des outils. Avec ce
-connecteur, un logiciel qui parle MCP, comme VS Code, consulte les dossiers de Trivium AI et cite leurs preuves,
+connecteur, un logiciel qui parle MCP, comme VS Code, consulte les dossiers de VeriDoc AI et cite leurs preuves,
 sans que l'on ouvre la plateforme.
 
 Code : [`connecteur_mcp/serveur.py`](../connecteur_mcp/serveur.py). Il utilise la bibliothèque officielle `mcp`.

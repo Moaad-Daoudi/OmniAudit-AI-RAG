@@ -1,4 +1,4 @@
-# Feuille de route — Trivium AI
+# Feuille de route — VeriDoc AI
 
 Période : 22 au 29 décembre 2026. Une règle pour choisir : un ajout doit améliorer l'audit
 d'une facture **et** correspondre à une compétence demandée. Sinon, il n'entre pas.
@@ -8,7 +8,7 @@ d'une facture **et** correspondre à une compétence demandée. Sinon, il n'entr
 33 offres lues le 22 décembre 2026 (« AI engineer » au Maroc, « stage IA générative » en France).
 L'échantillon est petit et la moitié des textes sont courts : il donne une tendance, pas une statistique.
 
-| Compétence citée | Offres sur 33 | Dans Trivium AI |
+| Compétence citée | Offres sur 33 | Dans VeriDoc AI |
 | :--- | :---: | :--- |
 | LLM / IA générative | 25 | Présent, modèles locaux |
 | Agents | 13 | Deux agents LangGraph qui choisissent leurs outils : l'audit et l'assistant, tous deux mesurés |

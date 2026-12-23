@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router-dom'
 import { matches, type Command } from './commands'
 
 function useTheme() {
-  const [choice,setChoice]=useState(()=>localStorage.getItem('trivium.theme'))
+  const [choice,setChoice]=useState(()=>localStorage.getItem('veridoc.theme') ?? localStorage.getItem('trivium.theme'))
   const dark=choice==='dark'
   const changeTheme=()=>{
     const next=dark?'light':'dark'
-    localStorage.setItem('trivium.theme',next)
+    localStorage.setItem('veridoc.theme',next)
     setChoice(next)
   }
   useEffect(()=>{

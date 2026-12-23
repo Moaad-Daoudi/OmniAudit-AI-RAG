@@ -68,7 +68,7 @@ export default function Landing({ data, home, tools }: { data: Portfolio; home: 
         {chapter(0, <>
           <h1>Trois pièces, une preuve</h1>
           <div className="foot">
-            <p>La commande, la réception et la facture se rejoignent ici. Trivium AI les lit, les compare et cherche dans le contrat l’article qui tranche.</p>
+            <p>La commande, la réception et la facture se rejoignent ici. VeriDoc AI les lit, les compare et cherche dans le contrat l’article qui tranche.</p>
             <div className="calls"><Link className="primary" to={home}>Ouvrir la plateforme<ArrowRight size={18}/></Link>
               <a href="#etape-1">Suivre un contrôle<ArrowDown size={16}/></a></div>
           </div>

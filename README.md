@@ -1,4 +1,4 @@
-# Trivium AI — Sovereign Accounts Payable & Contract Intelligence Platform
+# VeriDoc AI — Sovereign Accounts Payable & Contract Intelligence Platform
 
 ![Offline Sovereign](https://img.shields.io/badge/Deployment-100%25%20Offline%20On--Premise-0F172A?style=flat-square)
 ![Hardware Budget](https://img.shields.io/badge/Hardware-8%20GB%20VRAM%20%7C%2016%20GB%20RAM-2563EB?style=flat-square)
@@ -6,13 +6,13 @@
 ![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%7C%20TypeScript%20%7C%20Three.js-0284C7?style=flat-square)
 ![Tests](https://img.shields.io/badge/Automated%20Tests-GitHub%20Actions-15803D?style=flat-square)
 
-**Trivium AI** is a **100% local and sovereign** Accounts Payable (AP) auditing and contract verification platform. It automates three-way matching (**Invoice ↔ Purchase Order ↔ Goods Received Note**) and verifies every financial discrepancy directly against supplier contracts with verbatim, page-level citations — without sending a single byte of sensitive financial data to external cloud AI APIs.
+**VeriDoc AI** is a **100% local and sovereign** Accounts Payable (AP) auditing and contract verification platform. It automates three-way matching (**Invoice ↔ Purchase Order ↔ Goods Received Note**) and verifies every financial discrepancy directly against supplier contracts with verbatim, page-level citations — without sending a single byte of sensitive financial data to external cloud AI APIs.
 
 ![The landing page: scrolling moves one camera through the five steps of a check](./docs/images/accueil.png)
 
 | A case: the red petal is the refused line, with its proof on the right | The assistant: a short answer, and the clause that proves it |
 | :---: | :---: |
-| ![A case in Trivium AI](./docs/images/dossier.png) | ![The Trivium assistant](./docs/images/assistant.png) |
+| ![A case in VeriDoc AI](./docs/images/dossier.png) | ![The VeriDoc AI assistant](./docs/images/assistant.png) |
 
 ---
 
@@ -20,7 +20,7 @@
 
 Finance teams can miss unit-price overbilling, quantity discrepancies against warehouse receipts, duplicate invoices, and unapplied late-delivery penalties. Invoices and contracts are often too sensitive to be sent to a cloud service, and a language model used alone can invent numbers and clauses.
 
-**Trivium AI solves this through strict separation of concerns:**
+**VeriDoc AI solves this through strict separation of concerns:**
 - **Deterministic `Decimal` Engine** handles 100% of financial arithmetic, tax verification, tolerance caps, and duplicate detection.
 - **Hybrid Local Contract RAG (`pgvector` + `BM25` + `RRF`)** retrieves exact contractual clauses and verifies every quoted passage and 1-based page number in Python before presenting it.
 - **Mandatory Human-in-the-Loop (`HITL`) Governance** enforces role-based segregation of duties (**AP Analyst**, **Finance Approver**, **System Admin**) and logs every action in a tamper-proof PostgreSQL audit journal.
@@ -31,8 +31,8 @@ Finance teams can miss unit-price overbilling, quantity discrepancies against wa
 
 - **Edge & Sovereign Hardware Optimization:** Runs the full stack — CPU OCR (`RapidOCR` ONNX), CPU multilingual embeddings (`FastEmbed`), PostgreSQL + `pgvector`, Redis/Celery, MinIO, and quantized local LLM inference via Ollama (`qwen2.5:7b`, about 5 GB of VRAM). `phi3.5:3.8b` fits a 4 GB GPU, without the audit agent.
 - **Bounded Audit Agent (`LangGraph`):** For each discrepancy, a local model chooses its tools: search a clause, re-read a page, recompute, compare past invoices. The code does every calculation, refuses a value that is not written in the contract, and sends the case to a person when evidence is missing ([design and measure](./docs/agent.md)).
-- **Trivium Assistant (`LangGraph`):** Ask about a case, a contract or the whole portfolio in plain language. The model picks its tools, the code reads, computes and checks: every figure and quote must exist in what the tools returned, a second pass re-reads the answer, and each source opens at its place on the page. It sees only what the user's role allows, and says when nothing proves an answer ([design and measure](./docs/assistant.md)).
-- **MCP Connector:** Another program, such as VS Code, can list cases, read an audit or ask the assistant with the same access rules, and no tool to decide ([setup](./docs/connecteur-mcp.md)).
+- **VeriDoc Assistant (`LangGraph`):** Ask about a case, a contract or the whole portfolio in plain language. The model picks its tools, the code reads, computes and checks: every figure and quote must exist in what the tools returned, a second pass re-reads the answer, and each source opens at its place on the page. It sees only what the user's role allows, and says when nothing proves an answer ([design and measure](./docs/assistant.md)).
+- **MCP Connector (`connecteur_mcp/`):** Another program, such as VS Code or an AI IDE, can list cases, read an audit, or ask the assistant over the Model Context Protocol with the same RBAC rules, and no tool to decide ([setup](./docs/connecteur-mcp.md)).
 - **One Engraving per Case:** Each case gets a 3D guilloche, like the fine pattern of a banknote, drawn from its own checks: one petal per check, broken where a value does not match. The audit table next to it always gives the same information in words ([how it is drawn](./frontend/README.md)).
 - **Deterministic Multi-Agent State Machine (`A1 → A2 → [A3] → A4`):** Keeps the audit predictable by combining deterministic routing, conditional RAG invocation, per-step latency telemetry (`duration_ms`), fault isolation, and optional **Semantic Kernel** plugin integration.
 - **Adversarial AI Security & Fail-Closed Guardrails:** Tested against embedded PDF prompt injection (`CTR-INJ-001`), missing-clause abstention (`CTR-NOANS-001`), and deterministic `Decimal` overrides that prevent the LLM from excusing over-cap price hikes or unapplied late-delivery penalties.
@@ -86,7 +86,7 @@ flowchart TB
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS, Recharts, Three.js / React Three Fiber, Vitest |
 | **Core Platform API** | FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16 (`psycopg3`), Argon2id, PyJWT (HS256) |
 | **Document Intelligence** | PyMuPDF, RapidOCR (PP-OCRv4 ONNX CPU), OpenCV, Presidio + spaCy PII Masking, Pydantic v2 |
-| **Contract RAG & Local AI** | FastEmbed (`paraphrase-multilingual-MiniLM-L12-v2`, CPU), `pgvector`, PostgreSQL Full-Text (`tsvector`), RRF, Ollama (`qwen2.5:7b`), LangGraph, Semantic Kernel |
+| **Contract RAG, Agents & MCP** | FastEmbed (`paraphrase-multilingual-MiniLM-L12-v2`, CPU), `pgvector`, PostgreSQL Full-Text (`tsvector`), RRF, LoRA Bilingual Reranker, Ollama (`qwen2.5:7b`), **LangGraph** (Audit Agent & Assistant), **MCP Server** (`connecteur_mcp`), Semantic Kernel |
 | **Async & Infrastructure** | Docker Compose, Redis 7, Celery (`--concurrency=1`), MinIO (S3-compatible local storage) |
 
 ---
@@ -151,7 +151,7 @@ powershell -ExecutionPolicy Bypass -File scripts\en-ligne.ps1
 ```
 The platform keeps running on this PC and gets a temporary public address through a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/), with no account. The script starts a second copy that always asks for the password, checks it, then opens the tunnel. `-Adresses "a@x.ma,b@y.ma"` lets only these people in; `-Local` tries everything without the tunnel. `Ctrl+C` closes it.
 
-For a permanent demo with no server, `npm --prefix frontend run build:demo` then `python scripts\enregistrer_demo.py` write `frontend\dist-demo`: the same interface replaying recorded answers of the real platform. Any free static host can serve it.
+For a permanent demo with no server (e.g., **Cloudflare Pages**), `npm --prefix frontend run build:demo` then `python scripts\enregistrer_demo.py` write `frontend\dist-demo`: the same interface replaying recorded answers of the real platform. Deploy it with `npx wrangler pages deploy frontend/dist-demo --project-name veridoc-ai` or any free static host.
 
 ### 4. Stop
 ```powershell
@@ -177,7 +177,9 @@ powershell -ExecutionPolicy Bypass -File scripts\run-all-tests.ps1 -Notify
 | **`rag_service`** | `:8000` | [`rag_service/README.md`](./rag_service/README.md) · [`docs/01–06`](./rag_service/docs/) — ADRs, chunking, hybrid RRF, security & benchmarks |
 | **`reconciliation_service`** | `:8002` | [`reconciliation_service/README.md`](./reconciliation_service/README.md) — `Decimal` engine, A1–A4 state machine, fixtures |
 | **`platform_api`** | `:8003` | [`platform_api/README.md`](./platform_api/README.md) — Auth/RBAC, Alembic migrations, audit triggers |
-| **`frontend`** | `:5173` | [`frontend/README.md`](./frontend/README.md) — React 19 UI, case engraving, audit table |
+| **`ia`** | — | [`docs/agent.md`](./docs/agent.md) · [`docs/assistant.md`](./docs/assistant.md) — LangGraph audit agent, assistant, LoRA reranker |
+| **`connecteur_mcp`** | stdio | [`docs/connecteur-mcp.md`](./docs/connecteur-mcp.md) — Read-only MCP server for VS Code & AI IDEs |
+| **`frontend`** | `:5173` | [`frontend/README.md`](./frontend/README.md) — React 19 UI, 3D case engraving, audit table |
 
 ---
 

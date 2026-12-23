@@ -15,7 +15,7 @@ def create_app(state: ServiceState | None = None) -> FastAPI:
     service_state = state or ServiceState(profile=profile)
 
     app = FastAPI(
-        title="Trivium AI — Reconciliation & Multi-Agent Service",
+        title="VeriDoc AI — Reconciliation & Multi-Agent Service",
         version="0.2.0",
         description="Deterministic Decimal 3-way matching, contract audit, and human-in-the-loop review API.",
     )

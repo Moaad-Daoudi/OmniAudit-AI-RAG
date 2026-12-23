@@ -146,7 +146,7 @@ export default function Connected() {
       : commands.find(([p]) => p === pathname)?.[1] ?? 'Tableau de bord'
 
   useEffect(() => {
-    document.title = pageTitle + ' · Trivium AI'
+    document.title = pageTitle + ' · VeriDoc AI'
   }, [pageTitle])
 
   if (pathname === '/') {

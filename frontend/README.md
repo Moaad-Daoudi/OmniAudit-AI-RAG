@@ -1,4 +1,4 @@
-# Interface de Trivium AI
+# Interface de VeriDoc AI
 
 React 19, TypeScript, Vite et Three.js. L'interface parle seulement à `platform_api` : elle ne calcule ni écart ni verdict.
 

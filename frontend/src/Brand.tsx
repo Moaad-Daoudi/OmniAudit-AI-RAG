@@ -5,4 +5,4 @@ export const Mark = ({ size = 32 }: { size?: number }) => <svg className="mark-l
   {Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx="15" cy="9.2" rx="4.6" ry="7.6" transform={`rotate(${i * 360 / 7} 15 15)`}/>)}
 </svg>
 
-export const Brand = () => <Link className="brand" to="/"><Mark/>Trivium AI</Link>
+export const Brand = () => <Link className="brand" to="/"><Mark/>VeriDoc AI</Link>

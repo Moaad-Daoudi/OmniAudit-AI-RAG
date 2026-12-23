@@ -153,7 +153,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     if len(secret.encode()) < 32:
         raise RuntimeError("PLATFORM_JWT_SECRET doit contenir au moins 32 octets")
     app = FastAPI(
-        title="Trivium AI",
+        title="VeriDoc AI",
         description="Import des pièces, audit, preuves, assistant et revue humaine.",
         version="1.0.0",
         # Le contrat de l'API est lisible ; la page Swagger, chargée depuis Internet, reste coupée.

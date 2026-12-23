@@ -51,7 +51,7 @@ def create_app(components: Optional[Components] = None) -> FastAPI:
     if components is not None:
         components_module.set_components(components)
     application = FastAPI(
-        title="Trivium AI rag_service",
+        title="VeriDoc AI rag_service",
         version=get_settings().RETRIEVAL_CONFIG_VERSION,
         description="Contract RAG and knowledge intelligence service (hybrid retrieval).",
     )

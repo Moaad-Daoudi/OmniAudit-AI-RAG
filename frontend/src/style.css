@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Trivium AI. Papier, encre, acier, laiton : les couleurs d’une gravure de billet.
+/* VeriDoc AI. Papier, encre, acier, laiton : les couleurs d’une gravure de billet.
    Le rouge ne sert qu’aux écarts, le vert qu’à ce qui concorde. */
 :root {
   --paper:#eff3f1; --surface:#fafcfb; --text:#0f2f2b; --muted:#4c6661; --line:#c5d1cc; --field:#7d948d; --soft:#e3eae6; --selected:#dde7e2;

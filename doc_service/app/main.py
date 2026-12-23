@@ -96,7 +96,7 @@ def create_app(
     if components.layout is not None:
         components.layout.prepare()
     application = FastAPI(
-        title="Trivium AI doc_service",
+        title="VeriDoc AI doc_service",
         version=SERVICE_VERSION,
         description=(
             "Document intelligence service: PDF in, document type, validated fields, "
