@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Copy, SendHorizontal } from 'lucide-react'
 import type { Contract, HttpApi, Reply, Scope, Source, Summary } from './api/http'
+import type { Petal } from './engraving'
+import Gravure from './Gravure'
 import { Page, usePages } from './pages'
 import { Remote, useAction } from './remote'
 
@@ -17,10 +19,32 @@ export const questionsFor = (scope: Scope) => scope.dossier
   : scope.contrat ? ['Quel est le délai de paiement ?', 'De combien le prix peut-il augmenter ?', 'Quelle pénalité en cas de retard de livraison ?', 'Comment résilier le contrat ?']
   : ['Combien de dossiers sont à vérifier ?', 'Quel dossier a le montant le plus élevé ?', 'Combien a-t-on été facturé en trop au total ?', 'Comment détecte-t-on une facture en double ?']
 
+/** Un pétale par outil de l’agent. */
+const abilities: [string, string[]][] = [
+  ['Dossiers', ['lister_dossiers', 'lire_dossier']], ['Contrats', ['chercher_clause']], ['Pièces', ['relire_piece']],
+  ['Calcul', ['calculer']], ['Contrôle', ['relire', 'controler', 'repondre']], ['Courrier', ['preparer_courrier']],
+  ['Règles', ['expliquer_regle']], ['Historique', ['historique_fournisseur']],
+]
+/** Les outils servis pour une réponse se lèvent ; celui dont le dernier essai a été refusé est rouge. */
+export const toolPetals = (steps: Reply['etapes'] = []): Petal[] => abilities.map(([label, names]) => {
+  const used = steps.filter(s => names.includes(s.outil))
+  return { label, d: used.length ? Math.min(1.5, .8 + .2 * used.length) : 0, h: used.at(-1)?.refus ? 1 : 0, value: used.length > 1 ? `${used.length} fois` : undefined }
+})
+
+function Mind({ steps, busy }: { steps?: Reply['etapes']; busy: boolean }) {
+  const list = useMemo(() => toolPetals(steps), [steps])
+  const pose = useMemo(() => busy ? { open: .9, spin: 7, zoom: 2 } : { zoom: 2 }, [busy])
+  const used = list.filter(p => p.d).map(p => p.label!.toLowerCase())
+  return <figure className="mind" data-busy={busy || undefined}>
+    <Gravure id="assistant" list={list} strands={12} pose={pose} tags label={used.length ? 'Outils utilisés : ' + used.join(', ') : 'Les huit outils de l’assistant'}/>
+    <figcaption>{busy ? 'L’assistant choisit ses outils.' : used.length ? 'En relief, les outils utilisés pour cette réponse.' : 'Un pétale, un outil. L’assistant choisit lesquels utiliser.'}</figcaption>
+  </figure>
+}
+
 type Turn = { question: string; answer?: Reply; failed?: boolean }
 
 /** Le dialogue : chaque réponse montre ses sources et le chemin suivi. `scope` limite de quoi l’on parle. */
-export function Talk({ api, scope, title }: { api: HttpApi; scope: Scope; title: string }) {
+export function Talk({ api, scope, title, full = false }: { api: HttpApi; scope: Scope; title: string; full?: boolean }) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [source, setSource] = useState<Source>()
@@ -45,11 +69,10 @@ export function Talk({ api, scope, title }: { api: HttpApi; scope: Scope; title:
     }
   })
 
-  return <div className="talk" data-open={turns.length > 0 || undefined}>
+  return <div className="talk" data-open={turns.length > 0 || undefined} data-side={full || !!source || undefined}><div className="talk-main">
     {!!turns.length && <div className="turns">
       <ol aria-live="polite">{turns.map((t, i) => <li key={i}><p className="question">{t.question}</p>
         {t.answer && <Answer answer={t.answer} chosen={source} choose={setSource}/>}</li>)}</ol>
-      {source && <Evidence source={source} load={load}/>}
       <div ref={end}/>
     </div>}
     {notice}
@@ -59,6 +82,11 @@ export function Talk({ api, scope, title }: { api: HttpApi; scope: Scope; title:
       <button className="primary" disabled={busy || text.trim().length < 3}><SendHorizontal size={16}/>Demander</button>
     </form>
     {!turns.length && <div className="examples">{questionsFor(scope).map(q => <button key={q} type="button" disabled={busy} onClick={() => send(q)}>{q}</button>)}</div>}
+    </div>
+    {(full || source) && <div className="talk-side">
+      {full && <Mind steps={busy ? undefined : turns.at(-1)?.answer?.etapes} busy={busy}/>}
+      {source && <Evidence key={source.id + source.titre} source={source} load={load}/>}
+    </div>}
   </div>
 }
 
@@ -110,7 +138,7 @@ export default function Assistant({ api }: { api: HttpApi }) {
           <option value="">Tous mes dossiers et contrats</option>
           <Options cases={cases} contracts={contracts}/>
         </select></label>
-      <Talk key={value} api={api} scope={scope} title="Votre question"/>
+      <Talk key={value} api={api} scope={scope} title="Votre question" full/>
     </>}</Remote>
   </>
 }

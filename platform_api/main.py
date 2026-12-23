@@ -8,7 +8,17 @@ from fastapi import APIRouter, FastAPI, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import Engine, func, select
 
-from . import assistant, guard, health, quality, questions, site, views, workflow
+from . import (
+    assistant,
+    guard,
+    health,
+    memoire,
+    quality,
+    questions,
+    site,
+    views,
+    workflow,
+)
 from .db import database, required
 from .models import AuditLog, Role, User
 from .security import (
@@ -160,6 +170,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     app.include_router(views.router)
     app.include_router(health.router)
     app.include_router(quality.router)
+    app.include_router(memoire.router)
     app.include_router(questions.router)
     app.include_router(assistant.router)
 

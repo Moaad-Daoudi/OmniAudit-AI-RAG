@@ -67,6 +67,13 @@ button:disabled {opacity:.5;cursor:not-allowed}
 button[aria-pressed=true] {background:var(--selected);border-color:var(--brass)}
 .primary {background:var(--primary);color:var(--on-primary);border:1px solid transparent;border-radius:3px;padding:11px 18px;width:fit-content}
 .primary:hover {background:var(--primary-hover);border-color:transparent;text-decoration:none}
+/* Le bouton principal est gravé : ses traits de laiton apparaissent sous la souris. */
+.primary {position:relative;overflow:hidden;isolation:isolate}
+.primary::before {content:"";position:absolute;inset:0;z-index:-1;opacity:0;transform:translateX(-14px);transition:opacity .3s,transform .6s var(--ease);
+  background:repeating-radial-gradient(circle at 104% 130%,transparent 0 5px,color-mix(in srgb,#d3b066 62%,transparent) 5px 6px);mask:linear-gradient(100deg,transparent 35%,#000)}
+.primary:not(:disabled):is(:hover,:focus-visible)::before {opacity:1;transform:none}
+.primary>svg:last-child:not(:first-child) {transition:transform .3s var(--ease)}
+.primary:hover>svg:last-child:not(:first-child) {transform:translateX(4px)}
 label {display:grid;gap:5px;font-size:14px;font-weight:500}
 textarea {width:100%;min-height:110px}
 summary {cursor:pointer;color:var(--link);font-weight:500;margin:10px 0}
@@ -93,6 +100,7 @@ summary {cursor:pointer;color:var(--link);font-weight:500;margin:10px 0}
 .tools kbd {margin-left:auto;white-space:nowrap;font:400 12px var(--body);opacity:.75}
 .connected>aside .new-case {background:#d3b066;color:#0a211e;width:auto;margin-top:12px;justify-content:center}
 .connected>aside .new-case:hover {background:#e2c684}
+.connected>aside .new-case::before {background:repeating-radial-gradient(circle at 104% 130%,transparent 0 5px,#0a211e55 5px 6px)}
 .connected nav section>small {display:block;color:var(--side-text);opacity:.75;margin:16px 10px 4px}
 .connected>aside nav a {display:flex;align-items:center;gap:11px;padding:7px 10px;color:var(--side-text);font-size:14.5px;border-left:2px solid transparent}
 .connected>aside nav a:hover {color:#fff;text-decoration:none}
@@ -155,8 +163,26 @@ table small {display:block}
 .pieces-tabs i {width:11px;height:17px;background:var(--piece);border:1px solid var(--piece)}
 .pieces-tabs [data-piece=contract] {background:repeating-linear-gradient(var(--piece) 0 1px,transparent 1px 4px)}
 .pieces-tabs i[data-absent] {background:none;border-color:var(--field);border-style:dashed}
-.statuses {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
-.statuses button {font-size:14px;padding:6px 11px}
+tbody th,tbody td {transition:background-color .16s}
+.cases thead button {border:0;background:none;padding:0;gap:4px;font-weight:500;color:inherit}
+.cases thead button:hover {color:var(--text)}
+.cases thead svg {opacity:0;transition:transform .2s var(--ease),opacity .16s}
+.cases thead button:is(:hover,:focus-visible) svg {opacity:.6}
+.cases thead [aria-sort] {color:var(--text)}
+.cases thead [aria-sort] svg {opacity:1}
+.cases thead [aria-sort=ascending] svg {transform:rotate(180deg)}
+.cases tbody tr {cursor:pointer}
+.cases .mini {transition:transform .7s var(--ease)}
+.cases tbody tr:is(:hover,:focus-within) .mini {transform:rotate(60deg) scale(1.16)}
+.cases tbody tr:hover b {text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.shares {display:flex;gap:3px;margin-bottom:22px}
+.shares button {flex:1 1 0;min-width:116px;flex-direction:column;align-items:flex-start;gap:1px;padding:12px 12px 9px;border:0;border-top:4px solid var(--tone);border-radius:0;text-align:left;font-size:13.5px;font-weight:400;line-height:1.35;color:var(--muted);transition:flex-grow .5s var(--ease),background-color .16s}
+.shares b {font:500 26px/1.1 var(--display);color:var(--text)}
+.shares button:hover {background:var(--soft)}
+.shares:has([aria-pressed=true]) button:not([aria-pressed=true]) {opacity:.55}
+.shares button[aria-pressed=true] {background:var(--selected);border-color:var(--tone);color:var(--text)}
+.filters {align-items:end}
+.filters :is(input,select) {height:40px;text-overflow:ellipsis}
 
 /* ---------- Gravure ---------- */
 .gravure {position:relative;width:100%;height:100%;min-width:0;cursor:grab;touch-action:pan-y}
@@ -205,6 +231,8 @@ table small {display:block}
 .case-next h2 {font-size:23px;color:var(--tone)}
 .case-next p {margin-bottom:16px}
 .case-head .ledger {grid-column:1/-1;margin-bottom:0}
+.case-head[data-waiting] .mini {view-transition-name:gravure;opacity:.75}
+.case-head .waiting {justify-self:start}
 .steps {display:flex;flex-wrap:wrap;gap:4px 26px;margin-bottom:20px}
 .steps button {background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 0;color:var(--muted)}
 .steps button:hover:not(:disabled) {color:var(--text)}
@@ -256,7 +284,36 @@ table small {display:block}
 .changes {max-height:340px;overflow:auto}
 .changes label {grid-template-columns:1fr 38%;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-weight:400;overflow-wrap:anywhere}
 
+/* ---------- Décider ---------- */
+.review-decision {max-width:none}
+.choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.choices label {--tone:var(--link);position:relative;gap:3px;padding:16px 18px 16px 46px;border:1px solid var(--field);cursor:pointer;transition:background-color .16s,border-color .16s,box-shadow .16s}
+.choices [data-choice=approuver] {--tone:var(--green)}
+.choices [data-choice=rejeter] {--tone:var(--red)}
+.choices [data-choice=demander_verification] {--tone:var(--amber)}
+.choices b {font:500 18px/1.2 var(--display);letter-spacing:-.02em}
+.choices input {position:absolute;left:18px;top:19px;width:16px;height:16px;accent-color:var(--tone)}
+.choices label:hover {background:var(--soft)}
+.choices label:has(:checked) {border-color:var(--tone);box-shadow:inset 0 0 0 1px var(--tone);background:color-mix(in srgb,var(--tone) 7%,var(--surface))}
+.choices label:has(:focus-visible) {outline:2px solid var(--brass);outline-offset:3px}
+.precedents li {border-top:1px solid var(--line);padding:14px 0 14px 16px;box-shadow:inset 3px 0 var(--tone)}
+.precedents li:last-child {border-bottom:1px solid var(--line)}
+.precedents ul {margin:14px 0}
+.precedents li p {color:var(--text);margin:3px 0}
+#historique article {display:grid;grid-template-columns:112px minmax(0,1fr);gap:22px;align-items:center}
+.seal {color:var(--tone);transform:rotate(-9deg);overflow:visible}
+.seal :is(path,circle) {fill:none;stroke:currentColor;stroke-width:.75;opacity:.85}
+.seal text {font:500 15px var(--display);letter-spacing:-.02em;fill:currentColor}
+.seal[data-fresh] {animation:stamp .55s .1s cubic-bezier(.2,1.2,.4,1) backwards}
+
 /* ---------- Assistant ---------- */
+.talk[data-side] {grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);gap:16px 36px;align-items:start}
+.talk-main {display:grid;gap:14px;min-width:0}
+.talk-side {position:sticky;top:20px;border-left:1px solid var(--line);padding-left:26px;min-width:0;max-height:calc(100dvh - 40px);overflow:auto}
+.mind {margin-bottom:18px}
+.mind .gravure {height:clamp(250px,38vh,380px)}
+.mind figcaption {font-size:14px;color:var(--muted);text-align:center}
+.talk[data-open] .mind .gravure {height:230px}
 .scope {max-width:520px;margin-bottom:20px}
 .talk {display:grid;gap:14px;min-width:0}
 .talk>* {min-width:0}
@@ -266,7 +323,7 @@ table small {display:block}
 .examples {display:flex;flex-wrap:wrap;gap:8px}
 .examples button {font-size:14px;font-weight:400;padding:7px 12px;color:var(--muted)}
 .examples button:hover {color:var(--text)}
-.turns {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);gap:16px 36px;align-items:start}
+.turns {margin-bottom:8px}
 .turns>ol {display:grid;gap:26px;min-width:0}
 .question {font:500 20px/1.3 var(--display);letter-spacing:-.02em;color:var(--text);margin:0 0 10px}
 .answer {border-left:2px solid var(--tone);padding-left:18px;animation:appear .35s var(--ease)}
@@ -274,10 +331,10 @@ table small {display:block}
 .sources {display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:12px 0 4px}
 .sources small {margin-right:4px}
 .sources button {font-size:14px;padding:5px 10px;text-align:left}
-.evidence {position:sticky;top:20px;border-left:1px solid var(--line);padding-left:26px;min-width:0}
+.evidence {min-width:0;animation:appear .35s var(--ease)}
 .evidence .plain {white-space:pre-line}
 .evidence>a {display:inline-block;margin-top:12px}
-.audit-foot .evidence {position:static}
+.audit-foot .talk-side {position:static;max-height:none}
 .page-view figcaption {display:grid;gap:3px;margin-bottom:10px}
 .page-view>div {position:relative;border:1px solid var(--line);background:#fff}
 .page-view img {display:block;width:100%}
@@ -358,6 +415,11 @@ input[type=range] {border:0;padding:0;background:none;accent-color:var(--primary
 .flat-liasse img {width:100%;display:block}
 
 /* ---------- Qualité, système ---------- */
+.contents {position:sticky;top:0;z-index:2;display:flex;gap:4px 24px;overflow-x:auto;background:var(--paper);border-bottom:1px solid var(--line);margin-bottom:6px}
+.contents a {white-space:nowrap;padding:11px 0;color:var(--muted);font-size:14.5px;border-bottom:2px solid transparent}
+.contents a:hover {color:var(--text);text-decoration:none;border-color:var(--brass)}
+.quality .sheet {scroll-margin-top:48px}
+.quality .headline strong small {font:500 30px var(--display);letter-spacing:-.03em}
 .quality .sheet {background:none;border:0;border-top:1px solid var(--line);padding:26px 0 10px}
 .quality h2 {font-size:27px}
 .quality .headline {display:grid;grid-template-columns:minmax(230px,1fr) 1.7fr;gap:20px 48px;align-items:center;margin:20px 0 28px}
@@ -437,6 +499,20 @@ input[type=range] {border:0;padding:0;background:none;accent-color:var(--primary
 .landing-table>p {font-size:17px;margin:16px 0 32px}
 
 /* ---------- Mouvement : seulement quand quelque chose change ---------- */
+/* L’attente : la marque se grave, pétale après pétale. */
+.waiting {display:flex;align-items:center;gap:12px;color:var(--muted);animation:appear .3s .2s var(--ease) backwards}
+.waiting p {margin:0}
+.waiting .mark-logo {color:var(--brass);flex:none}
+.waiting ellipse {stroke-dasharray:40;animation:engrave 2.1s ease-in-out infinite}
+.waiting ellipse:nth-child(2) {animation-delay:.12s}
+.waiting ellipse:nth-child(3) {animation-delay:.24s}
+.waiting ellipse:nth-child(4) {animation-delay:.36s}
+.waiting ellipse:nth-child(5) {animation-delay:.48s}
+.waiting ellipse:nth-child(6) {animation-delay:.6s}
+.waiting ellipse:nth-child(7) {animation-delay:.72s}
+@keyframes engrave {0% {stroke-dashoffset:40}45%,60% {stroke-dashoffset:0}100% {stroke-dashoffset:-40}}
+@keyframes stamp {from {opacity:0;transform:rotate(6deg) scale(1.9)}}
+::view-transition-group(gravure) {animation-duration:.5s;animation-timing-function:var(--ease)}
 @keyframes appear {from {opacity:0;transform:translateY(8px)}}
 @keyframes strike {from {clip-path:inset(0 100% 0 0)}to {clip-path:inset(-4px)}}
 .workspace>main {view-transition-name:page}
@@ -474,9 +550,10 @@ input[type=range] {border:0;padding:0;background:none;accent-color:var(--primary
   .aside-foot .ai-status {display:none}
   .workspace {margin:0}
   .workspace>main {padding-top:24px}
-  .lead,.charts,.turns,.reading-grid,.quality .headline,.quality .pair {grid-template-columns:minmax(0,1fr)}
+  .lead,.charts,.talk[data-side],.choices,.reading-grid,.quality .headline,.quality .pair {grid-template-columns:minmax(0,1fr)}
   .panel,.panel:first-child {border-left:0;border-top:1px solid var(--line);padding:20px 0}
-  .evidence {position:static;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}
+  .talk-side {position:static;max-height:none;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}
+  .shares {flex-wrap:wrap}
   .story {display:block}
   .stage {height:50svh;padding-top:64px;background:var(--paper);z-index:1}
   .stage .petal-names span:not([data-on]) {display:none}
@@ -499,6 +576,7 @@ input[type=range] {border:0;padding:0;background:none;accent-color:var(--primary
   .parcours>li::before {position:static;margin-bottom:10px}
   .parcours>li::after {display:none}
   .sheet {padding:18px 16px}
+  #historique article {grid-template-columns:minmax(0,1fr)}
 }
 form.sheet.flow>label {flex:1 1 130px;min-width:0;max-width:240px}
 form.sheet.flow>label>:is(input,select) {width:100%;min-width:0}

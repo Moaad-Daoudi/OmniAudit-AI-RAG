@@ -1,20 +1,21 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Activity, ArrowRight, BookOpen, ChartNoAxesColumn, CircleCheckBig, FolderOpen, FolderPlus, History,
-  LayoutDashboard, MessageCircleQuestionMark, Scale, Users,
+  Activity, ArrowRight, BookOpen, ChartNoAxesColumn, ChevronDown, CircleCheckBig, FolderOpen, FolderPlus, History,
+  LayoutDashboard, MessageCircleQuestionMark, Scale, Users, X,
 } from 'lucide-react'
 import { demoPortfolio, type Portfolio, type Row } from './api'
 import { HttpApi, SignInNeeded, type Account, type Summary } from './api/http'
 import { date, metrics, risks } from './model'
-import { amount, missing, Remote, timestamp, useAction } from './remote'
+import { amount, missing, Remote, timestamp, useAction, Waiting } from './remote'
+import { innerLink, useGlide } from './glide'
 import type { Command } from './commands'
 import Assistant from './Assistant'
 import Tools from './Tools'
 import { Brand } from './Brand'
 import Landing from './Landing'
 import { AiStatus, HealthView, RulesView } from './System'
-import Case, { tones } from './Case'
+import Case, { tones, type Preview } from './Case'
 import { summaryPetals } from './controls'
 import { petals } from './engraving'
 import Gravure, { Mini } from './Gravure'
@@ -97,6 +98,7 @@ export default function Connected() {
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const navigate = useNavigate()
+  const glide = useGlide()
   /** « Demandé » : la plateforme exige un compte ; « ouvert » : la personne s’est connectée. */
   const [session, setSession] = useState<'locale' | 'demandée' | 'ouverte'>('locale')
   const [api] = useState(() => new HttpApi(message => { setAccount(undefined); setSession('demandée'); setError(message) }))
@@ -158,7 +160,10 @@ export default function Connected() {
 
   const create = account?.permissions.includes('dossiers:creation')
 
-  return <Boundary><div className="connected">
+  return <Boundary><div className="connected" onClickCapture={e => {
+    const to = innerLink(e)
+    if (to) { e.preventDefault(); if (to !== pathname) glide(to) }
+  }}>
     {!account ? (
       <main className="signin"><div className="sheet stack">
         <Brand/>
@@ -182,7 +187,7 @@ export default function Connected() {
           {roleMenus[role].map(([group, entries]) => <section key={group}>
             <small>{group}</small>
             {entries.map(([path, label, Icon]) => (
-              <NavLink key={path} to={path} viewTransition><Icon size={18}/>{label}</NavLink>
+              <NavLink key={path} to={path}><Icon size={18}/>{label}</NavLink>
             ))}
           </section>)}
         </nav>
@@ -201,7 +206,7 @@ export default function Connected() {
       </aside>
       <div className="workspace">
         {import.meta.env.MODE === 'demo' && <p className="recorded" role="note">Démonstration : vous parcourez les réponses enregistrées de la vraie plateforme, sur des documents fictifs.</p>}
-        <main><Boundary key={pathname} page><Suspense fallback={<p role="status">Chargement…</p>}><Routes>
+        <main><Boundary key={pathname} page><Suspense fallback={<Waiting/>}><Routes>
           <Route path="/cockpit" element={<Dashboard key={role} api={api} create={!!create} overview title="Tableau de bord"/>}/>
           <Route path="/dossiers" element={<Dashboard key={role + '-d'} api={api} create={!!create} overview={false} title="Dossiers"/>}/>
           <Route path="/atelier" element={<AtelierRedirect key={role} api={api}/>}/>
@@ -259,25 +264,50 @@ function AtelierRedirect({ api }: { api: HttpApi }) {
   }}</Remote>
 }
 
+const actions: Record<string, string> = {
+  creation: 'Dossier créé', import: 'Pièce importée', verification: 'Vérification demandée', rapprochement: 'Contrôle lancé',
+  decision: 'Décision prise', question: 'Question au contrat', assistant: 'Question à l’assistant', erreur: 'Erreur de traitement',
+  'utilisateur.role': 'Rôle modifié',
+}
+
+/** Les filtres s’appliquent dès qu’on y touche : pas de bouton à chercher. */
 function Filters({ journal = false }: { journal?: boolean }) {
   const [params, change] = useSearchParams()
-  return <form key={params.toString()} className="sheet flow" onSubmit={e => {
-    e.preventDefault()
-    const query = new URLSearchParams()
-    new FormData(e.currentTarget).forEach((v, k) => { if (String(v).trim()) query.set(k, String(v).trim()) })
-    change(query)
-  }}>
-    {Object.entries(journal ? { dossier_id: 'Dossier', categorie: 'Action', acteur: 'Identifiant acteur' } :
-      { fournisseur: 'Fournisseur' }).map(([key, label]) =>
-      <label key={key}>{label}<input name={key} defaultValue={params.get(key) ?? ''}/></label>)}
-    {!journal && <>
-      <input type="hidden" name="statut" value={params.get('statut') ?? ''}/>
+  const form = useRef<HTMLFormElement>(null)
+  const timer = useRef<number>(undefined)
+  const apply = () => {
+    window.clearTimeout(timer.current)
+    const query = new URLSearchParams(journal ? undefined : { statut: params.get('statut') ?? '' })
+    new FormData(form.current!).forEach((v, k) => query.set(k, String(v).trim()))
+    ;[...query].forEach(([k, v]) => { if (!v) query.delete(k) })
+    change(query, { replace: true })
+  }
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  useEffect(() => {
+    // Un lien ou le bouton « Retour » change l’adresse : les champs suivent, sauf celui qu’on est en train d’écrire.
+    for (const field of form.current!.querySelectorAll<HTMLInputElement>('[name]'))
+      if (field !== document.activeElement) field.value = params.get(field.name) ?? ''
+  }, [params])
+  const active = [...params.keys()].some(k => k !== 'page')
+  return <form ref={form} className="sheet flow filters" role="search" onSubmit={e => { e.preventDefault(); apply() }}
+    onChange={e => {
+      window.clearTimeout(timer.current)
+      if ((e.target as unknown as HTMLInputElement).type === 'text') timer.current = window.setTimeout(apply, 300)
+      else apply()
+    }}>
+    {journal ? <>
+      <label>Action<select name="categorie" defaultValue={params.get('categorie') ?? ''}><option value="">Toutes</option>
+        {Object.entries(actions).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      <label>Dossier<input type="text" name="dossier_id" placeholder="Identifiant complet" defaultValue={params.get('dossier_id') ?? ''}/></label>
+      <label>Personne<input type="text" name="acteur" placeholder="Identifiant complet" defaultValue={params.get('acteur') ?? ''}/></label>
+    </> : <>
+      <label>Fournisseur<input type="text" name="fournisseur" placeholder="Nom ou début du nom" autoComplete="off" defaultValue={params.get('fournisseur') ?? ''}/></label>
       <label>Risque<select name="risque" defaultValue={params.get('risque') ?? ''}>
         <option value="">Tous</option>{Object.entries(risks).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
     </>}
     {['debut', 'fin'].map(key => <label key={key}>{key === 'debut' ? 'Du' : 'Au'}
       <input type="date" name={key} defaultValue={params.get(key) ?? ''}/></label>)}
-    <button className="primary">Filtrer</button><button type="button" onClick={() => change({})}>Effacer</button>
+    {active && <button type="button" onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); change({}) }}><X size={16}/>Tout effacer</button>}
   </form>
 }
 
@@ -293,21 +323,53 @@ const isRisky = (r: Summary) => r.risk === 'high' || r.risk === 'critical'
 const needsAttention = (r: Summary) => isRisky(r)
   || ['Écart non justifié détecté', 'À vérifier', 'Erreur de traitement'].includes(r.status)
 
+const severity = ['low', 'medium', 'high', 'critical']
+/** Les colonnes que l’on peut trier. Un montant ne se compare qu’à ceux de la même devise. */
+const sorts: Record<string, (a: Summary, b: Summary) => number> = {
+  'Fournisseur et contrat': (a, b) => a.supplier.localeCompare(b.supplier, 'fr'),
+  Création: (a, b) => a.date.localeCompare(b.date),
+  Statut: (a, b) => statuses.indexOf(a.status as never) - statuses.indexOf(b.status as never),
+  Risque: (a, b) => severity.indexOf(a.risk ?? '') - severity.indexOf(b.risk ?? ''),
+  'Montant HT': (a, b) => (a.devise ?? '').localeCompare(b.devise ?? '') || (a.amount ?? -1) - (b.amount ?? -1),
+}
+
 function DossierTable({ rows }: { rows: Summary[] }) {
+  const glide = useGlide()
+  const [sort, setSort] = useState<{ by: string; up: boolean }>()
+  const list = useMemo(() => sort ? [...rows].sort((a, b) => sorts[sort.by](a, b) * (sort.up ? 1 : -1)) : rows, [rows, sort])
   if (!rows.length) return <p>Aucun dossier pour ces critères.</p>
-  return <table><thead><tr>{['Fournisseur et contrat', 'Pièces', 'Création', 'Statut', 'Risque', 'Montant HT', 'Pénalité'].map(t =>
-    <th key={t}>{t}</th>)}</tr></thead><tbody>
-    {rows.map(row => <tr key={row.id}>
-      <td><Link className="case-link" to={'/dossiers/' + row.id}><Mini id={row.id} size={42} list={summaryPetals(row.types, row.status)}/>
-        <span><b>{row.supplier}</b><small title={'Dossier ' + row.id}>{row.contrat ?? 'Sans contrat'}</small></span></Link></td>
-      <td>{row.pieces && <Pieces types={row.pieces}/>}</td>
-      <td>{date(row.date)}</td>
-      <td><StatusBadge status={row.status}/></td>
-      <td className="once">{row.risk ? <span className={row.risk}>{risks[row.risk]}</span> : '–'}</td>
-      <td>{amount(row, 'symbol')}</td>
-      <td className="once">{row.penalty == null ? '–' : (row.penalty / 100).toLocaleString('fr-FR') + ' %'}</td>
-    </tr>)}
+  return <table className="cases"><thead><tr>{['Fournisseur et contrat', 'Pièces', 'Création', 'Statut', 'Risque', 'Montant HT', 'Pénalité'].map(t =>
+    <th key={t} aria-sort={sort?.by === t ? sort.up ? 'ascending' : 'descending' : undefined}>{sorts[t]
+      ? <button type="button" onClick={() => setSort(s => ({ by: t, up: s?.by === t ? !s.up : true }))}>{t}<ChevronDown size={14}/></button> : t}</th>)}</tr></thead><tbody>
+    {list.map(row => {
+      const petals = summaryPetals(row.types, row.status), preview: Preview = { supplier: row.supplier, contrat: row.contrat, status: row.status, list: petals }
+      const open = (e: React.MouseEvent) => {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || getSelection()?.toString()) return
+        e.preventDefault()
+        e.stopPropagation()
+        glide('/dossiers/' + row.id, { preview }, (e.currentTarget.closest('tr') as HTMLElement).querySelector<HTMLElement>('.mini'))
+      }
+      return <tr key={row.id} onClick={open}>
+        <td><Link className="case-link" data-own to={'/dossiers/' + row.id} state={{ preview }} onClick={open}><Mini id={row.id} size={42} list={petals}/>
+          <span><b>{row.supplier}</b><small title={'Dossier ' + row.id}>{row.contrat ?? 'Sans contrat'}</small></span></Link></td>
+        <td>{row.pieces && <Pieces types={row.pieces}/>}</td>
+        <td className="once">{date(row.date)}</td>
+        <td><StatusBadge status={row.status}/></td>
+        <td className="once">{row.risk ? <span className={row.risk}>{risks[row.risk]}</span> : '–'}</td>
+        <td className="once">{amount(row, 'symbol')}</td>
+        <td className="once">{row.penalty == null ? '–' : (row.penalty / 100).toLocaleString('fr-FR') + ' %'}</td>
+      </tr>
+    })}
   </tbody></table>
+}
+
+/** Où en sont les dossiers : une bande dont chaque part est un statut, et sert de filtre. */
+function Shares({ rows, active, choose }: { rows: Summary[]; active: string; choose: (status: string) => void }) {
+  return <div className="shares" role="group" aria-label="Filtrer par statut">{statuses.map(s => {
+    const count = rows.filter(r => r.status === s).length
+    return (count > 0 || active === s) && <button type="button" key={s} data-tone={tones(s)} aria-pressed={active === s} style={{ flexGrow: count }} onClick={() => choose(s)}>
+      <b>{count}</b><span>{s.replace(' — ', ', ')}</span></button>
+  })}</div>
 }
 
 /** Tout le portefeuille en une gravure : un pétale par dossier, déformé et rouge là où il faut regarder. */
@@ -334,7 +396,9 @@ function Dashboard({ api, create, overview, title }: { api: HttpApi; create: boo
   const [params, setParams] = useSearchParams()
   const [period, setPeriod] = useState('')
   const activeStatus = params.get('statut') ?? ''
-  const load = useCallback(() => api.portfolio(Object.fromEntries(params)), [api, params])
+  // Le statut se filtre ici : la bande garde ainsi le compte de tous les autres.
+  const asked = useMemo(() => { const q = new URLSearchParams(params); q.delete('statut'); return q.toString() }, [params])
+  const load = useCallback(() => api.portfolio(Object.fromEntries(new URLSearchParams(asked))), [api, asked])
 
   function toggleStatus(s: string) {
     const next = new URLSearchParams(params)
@@ -351,7 +415,8 @@ function Dashboard({ api, create, overview, title }: { api: HttpApi; create: boo
       </div>
     </div>
     {!overview && <Filters/>}
-    <Remote load={load}>{rows => {
+    <Remote load={load} keep>{rows => {
+      const shown = activeStatus ? rows.filter(r => r.status === activeStatus) : rows
       const visible = period ? rows.filter(r => r.date.startsWith(period)) : rows
       const chartRows = toChartRows(visible)
       const k = metrics(chartRows)
@@ -373,21 +438,15 @@ function Dashboard({ api, create, overview, title }: { api: HttpApi; create: boo
           <div className="line"><h2>À traiter en priorité <small>{urgent.length}</small></h2><Link to="/dossiers">Voir tous les dossiers</Link></div>
           {urgent.length ? <DossierTable rows={urgent.slice(0, 5)}/> : <p>Rien d’urgent : aucun écart ni pièce à vérifier.</p>}
         </div>}
-        {!overview && <div className="statuses">
-          {statuses.map(s => (
-            <button key={s} aria-pressed={activeStatus === s} onClick={() => toggleStatus(s)}>
-              <b>{rows.filter(r => r.status === s).length}</b> {s.replace(' — ', ', ')}
-            </button>
-          ))}
-        </div>}
+        {!overview && rows.length > 0 && <Shares rows={rows} active={activeStatus} choose={toggleStatus}/>}
         {overview && chartRows.length > 0 && (
-          <Suspense fallback={<p role="status">Chargement des graphiques…</p>}>
+          <Suspense fallback={<Waiting label="Chargement des graphiques"/>}>
             <Charts rows={chartRows} period={period} choose={setPeriod}/>
           </Suspense>
         )}
         {!overview && <div className="sheet scroll">
-          <h2>{rows.length} dossier{rows.length > 1 && 's'}</h2>
-          <DossierTable rows={rows}/>
+          <h2 aria-live="polite">{shown.length} dossier{shown.length > 1 && 's'}</h2>
+          <DossierTable rows={shown}/>
         </div>}
       </>
     }}</Remote>
@@ -520,13 +579,13 @@ function Journal({ api, title }: { api: HttpApi; title: string }) {
   const load = useCallback(() => api.journal(Object.fromEntries(params), page), [api, params, page])
   const go = (n: number) => change({ ...Object.fromEntries(params), page: String(n) })
   return <><h1>{title}</h1><Filters journal/>
-    <Remote load={load}>{data => <div className="sheet scroll">
+    <Remote load={load} keep>{data => <div className="sheet scroll">
       <div className="heading"><h2>{data.total} événements</h2>
         <div className="flow"><button disabled={page <= 1} onClick={() => go(page - 1)}>Précédent</button>
           <button disabled={page * data.page_size >= data.total} onClick={() => go(page + 1)}>Suivant</button></div>
       </div>
       <table><thead><tr><th>Date</th><th>Action</th><th>Dossier</th><th>Acteur</th></tr></thead>
-        <tbody>{data.items.map(event => <tr key={event.id}><td>{timestamp(event.created_at)}</td><td>{event.action}</td>
+        <tbody>{data.items.map(event => <tr key={event.id}><td className="once">{timestamp(event.created_at)}</td><td>{actions[event.action] ?? event.action}</td>
           <td>{event.dossier_id ? <Link to={'/dossiers/' + event.dossier_id} title={event.dossier_id}>{'N° ' + event.dossier_id.slice(0, 8)}</Link> : missing}</td>
           <td title={event.user_id ?? undefined}>{event.user_id?.slice(0, 8) ?? missing}</td></tr>)}</tbody></table>
     </div>}</Remote></>

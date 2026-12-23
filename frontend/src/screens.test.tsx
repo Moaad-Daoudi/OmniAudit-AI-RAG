@@ -21,7 +21,8 @@ const show = (api: unknown, screenOf: (api: HttpApi) => React.ReactNode, path = 
 it('affiche les mesures du dépôt sans les modifier', async () => {
   const model = { model: 'qwen2.5:7b', date: '2026-12-22', scores: { questions: 47, answered_with_right_clause_pct: 97.5, correct_refusals_pct: 100, failed_generations: 0, median_seconds: 2 } }
   const quality = async () => ({ lecture: extraction, entrainement: training, recherche: search, recherche_reelle: real, agent, etude_agent: study ?? null, reponses: [model] })
-  show({ quality }, api => <Quality api={api}/>)
+  const agreement = async () => ({ decisions: 5, comparables: 4, suivies: 3, contraires: [{ dossier_id: 'abc', fournisseur: 'Atlas', statut: 'Écart non justifié détecté', decision: 'approuver', motif: 'Accord écrit du directeur.' }] })
+  show({ quality, agreement }, api => <Quality api={api}/>)
   const fr = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'
   expect((await screen.findAllByText(fr(extraction.both.recall_pct))).length).toBeGreaterThan(0)
   expect(screen.getByText(new RegExp('contre ' + fr(extraction.rules.recall_pct)))).toBeTruthy()
@@ -29,13 +30,17 @@ it('affiche les mesures du dépôt sans les modifier', async () => {
   expect(screen.getAllByText(fr(real.groups.vrais_contrats_fr.modes.reranked.top_1_pct)).length).toBeGreaterThan(0)
   expect(screen.getAllByText('qwen2.5:7b').length).toBeGreaterThan(0)
   expect(screen.getByRole('heading', { name: 'Étude de l’agent' })).toBeTruthy()
+  expect(await screen.findByText('« Accord écrit du directeur. »')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Accord avec les personnes' }).getAttribute('href')).toBe('#accord')
   const { verdict } = agent.scores.agent
   expect(screen.getAllByText(`${verdict.justes} sur ${verdict.total}`).length).toBeGreaterThan(0)
 })
 it('dit qu’une mesure manque au lieu d’inventer un chiffre', async () => {
   const quality = async () => ({ lecture: null, entrainement: null, recherche: null, recherche_reelle: null, agent: null, etude_agent: null, reponses: [] })
-  const { container } = show({ quality }, api => <Quality api={api}/>)
+  const agreement = async () => ({ decisions: 0, comparables: 0, suivies: 0, contraires: [] })
+  const { container } = show({ quality, agreement }, api => <Quality api={api}/>)
   expect(await screen.findAllByText('Mesure absente de ce poste.')).toHaveLength(7)
+  expect(await screen.findByText(/Aucune décision à comparer/)).toBeTruthy()
   expect(container.textContent).not.toMatch(/\d\s%/)
 })
 

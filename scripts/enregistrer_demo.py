@@ -81,7 +81,7 @@ def main() -> None:
     liste = f"{API}/dossiers?page=1&page_size=100"
     gardes: dict[str, dict] = {}
     for role in ROLES:
-        for path in ("/utilisateurs/me", "/contrats", "/journal?page=1"):
+        for path in ("/utilisateurs/me", "/contrats", "/journal?page=1", "/qualite/accord"):
             sortie.lire(API + path, role)
         page = json.loads(sortie.appel(liste, role)[0])
         page["items"] = [d for d in page["items"] if not args.dossiers or d["id"] in args.dossiers]
@@ -94,7 +94,7 @@ def main() -> None:
     for dossier in gardes:
         base = f"{API}/dossiers/{dossier}"
         detail = sortie.lire(base)
-        for suite in ("/statut", "/historique"):
+        for suite in ("/statut", "/historique", "/precedents"):
             sortie.lire(base + suite)
         if detail["version"]:
             sortie.lire(f"{base}/rapport?version={detail['version']}")

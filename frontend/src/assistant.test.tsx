@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import Assistant, { Talk } from './Assistant'
+import Assistant, { Talk, toolPetals } from './Assistant'
 import type { HttpApi, Reply, Scope, Source } from './api/http'
 
 beforeEach(() => { URL.createObjectURL = vi.fn(() => 'blob:page'); URL.revokeObjectURL = vi.fn() })
@@ -68,4 +68,12 @@ it('limite la question au contrat choisi dans l’adresse', async () => {
   expect((await screen.findByLabelText<HTMLSelectElement>('La question porte sur')).value).toBe('contrat=C-1')
   ask('Quel est le délai ?')
   await waitFor(() => expect(assistant).toHaveBeenCalledWith('Quel est le délai ?', { contrat: 'C-1' }, []))
+})
+it('lève un pétale par outil utilisé, rouge quand son dernier essai a été refusé', () => {
+  const step = (outil: string, refus = false) => ({ outil, demande: '', resultat: '', refus, duree_ms: 1 })
+  const found = toolPetals([step('calculer', true), step('calculer'), step('controler', true)])
+  const named = (label: string) => found.find(p => p.label === label)!
+  expect(named('Calcul')).toMatchObject({ h: 0, value: '2 fois' })
+  expect(named('Contrôle').h).toBe(1)
+  expect(named('Courrier').d).toBe(0)
 })

@@ -14,5 +14,5 @@ const Connected = lazy(async () => {
 })
 
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter><Suspense fallback="Chargement…"><Connected/></Suspense></BrowserRouter>,
+  <BrowserRouter useTransitions={false}><Suspense fallback="Chargement…"><Connected/></Suspense></BrowserRouter>,
 )

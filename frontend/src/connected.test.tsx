@@ -39,6 +39,8 @@ function start(role: string, path: string, mode = 'reelle', change = {}) {
     '/api/v1/dossiers/abc/rapport': { findings: [], limitations: [] },
     '/api/v1/documents/x/extraction': { document: { lines: [{ quantity: { value: '9', status: 'ok' } }] } },
     '/api/v1/dossiers/abc/decisions': { id: 'd' },
+    '/api/v1/dossiers/abc/precedents': { examines: 2, precedents: [{ dossier_id: 'xyz', fournisseur: 'Atlas', decision: 'rejeter',
+      motif: 'Avoir demandé.', date: '2026-12-22', points_communs: ['même contrat CTR-1', 'hausse de prix, non admis par le contrat'] }] },
   }
   const request = vi.fn(async (path: string, _init: RequestInit) => {
     const data = responses[path.split('?')[0]]
@@ -70,7 +72,8 @@ it('réserve la revue à l’approbateur et transmet le champ extrait avec sa va
   fireEvent.click(screen.getByRole('button', { name: 'Décision' }))
   fireEvent.click(screen.getByText('Ajouter des corrections'))
   fireEvent.change(await screen.findByPlaceholderText('Nouvelle valeur'), { target: { value: '10' } })
-  fireEvent.change(screen.getByLabelText('Décision'), { target: { value: 'demander_verification' } })
+  expect((await screen.findByText('« Avoir demandé. »')).closest('li')!.textContent).toContain('hausse de prix, non admis par le contrat')
+  fireEvent.click(screen.getByRole('radio', { name: /Demander une vérification/ }))
   fireEvent.change(screen.getByLabelText('Motif obligatoire'), { target: { value: 'À confirmer' } })
   fireEvent.click(screen.getByText(/Enregistrer la décision/))
   await waitFor(() => {
@@ -178,4 +181,25 @@ it('n’attribue pas la synthèse simulée à une IA', () => {
   rerender(<Synthesis report={report('ollama:qwen2.5:7b')}/>)
   expect(screen.getByText('Trois écarts.')).toBeTruthy()
   expect(screen.getByText(/Rédigée avec qwen2.5:7b/)).toBeTruthy()
+})
+
+it('filtre sans bouton, garde le compte des autres statuts et ouvre un dossier par sa ligne', async () => {
+  const row = (id: string, supplier: string, status: string, amount: number) => ({ id, supplier, status, amount, date: '2026-12-20', devise: 'MAD', contrat: 'C-' + id,
+    version: 1, risk: null, penalty: null, types: [0, 0, 0], fields: 0, uncertain: 0, affectation_id: 'user' })
+  const rows = [row('a', 'Zellige', 'À vérifier', 900), row('b', 'Atlas', 'À traiter', 200), row('c', 'Cèdre', 'À vérifier', 500)]
+  const request = vi.fn(async (path: string, _init: RequestInit) => Response.json(path.includes('/utilisateurs/me') ? { id: 'user', email: 't@local', role: 'analyste', permissions: [] }
+    : path.includes('/sante') ? health('reelle') : { items: rows, total: 3 }))
+  vi.stubGlobal('fetch', request)
+  render(<MemoryRouter initialEntries={['/dossiers']}><Connected/></MemoryRouter>)
+  const names = () => [...document.querySelectorAll('.case-link b')].map(b => b.textContent)
+  await waitFor(() => expect(names()).toEqual(['Zellige', 'Atlas', 'Cèdre']))
+  fireEvent.click(screen.getByRole('button', { name: 'Montant HT' }))
+  expect(names()).toEqual(['Atlas', 'Cèdre', 'Zellige'])
+  fireEvent.click(screen.getByRole('button', { name: /2 ?À vérifier/ }))
+  expect(names()).toEqual(['Cèdre', 'Zellige'])
+  expect(screen.getByRole('button', { name: /1 ?À traiter/ })).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Fournisseur'), { target: { value: 'Atl' } })
+  await waitFor(() => expect(request.mock.calls.some(([url]) => url.includes('fournisseur=Atl') && !url.includes('statut='))).toBe(true))
+  fireEvent.click(screen.getByText('Cèdre').closest('tr')!.lastElementChild!)
+  await waitFor(() => expect(request.mock.calls.some(([url]) => url.endsWith('/dossiers/c'))).toBe(true))
 })

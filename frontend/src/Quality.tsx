@@ -1,5 +1,7 @@
 import { useCallback, type ReactNode } from 'react'
-import type { AgentScore, HttpApi, Interval, Quality as Measures, RealAnswers, RealMode } from './api/http'
+import { Link } from 'react-router-dom'
+import { choices } from './api/http'
+import type { Agreement, AgentScore, HttpApi, Interval, Quality as Measures, RealAnswers, RealMode } from './api/http'
 import { names } from './fields'
 import { date } from './model'
 import { Remote } from './remote'
@@ -10,29 +12,48 @@ const range = ([low, high]: Interval) => `entre ${pct(low).slice(0, -2)} et ${pc
 const states: [string, string][] = [['clean', 'Image propre'], ['scan', 'Scan'], ['photo', 'Photo'], ['fax', 'Fax (7 factures)']]
 const searches = [['vector', 'Par le sens'], ['keyword', 'Par les mots'], ['hybrid', 'Les deux ensemble (utilisée)']] as const
 
+const parts = [['lecture', 'Lecture'], ['entrainement', 'Entraînement'], ['recherche', 'Recherche'], ['contrats', 'Vrais contrats'], ['agent', 'Agent'],
+  ['etude', 'Étude de l’agent'], ['modeles', 'Modèles'], ['accord', 'Accord avec les personnes']] as const
+
 /** Les mesures enregistrées dans le dépôt, telles quelles, avec leur date et leurs limites. */
 export default function Quality({ api }: { api: HttpApi }) {
   const load = useCallback(() => api.quality(), [api])
   return <>
     <div className="heading"><div><h1>Qualité de l’IA</h1>
       <p>Ce que chaque partie réussit et rate, mesuré sur des documents dont on connaît la bonne réponse.</p></div></div>
+    <nav className="contents" aria-label="Parties mesurées">{parts.map(([id, label]) => <a key={id} href={'#' + id}>{label}</a>)}</nav>
     <Remote load={load}>{data => <div className="quality">
       <Extraction data={data}/><Training data={data.entrainement}/><Search data={data.recherche} real={data.recherche_reelle}/><RealSearch data={data.recherche_reelle}/><Agent data={data.agent}/><Study data={data.etude_agent}/><Answers data={data.reponses}/>
+      <Humans api={api}/>
     </div>}</Remote>
   </>
 }
 
-const Block = ({ title, note, children }: { title: string; note: string; children: ReactNode }) =>
-  <section className="sheet"><h2>{title}</h2><p>{note}</p>{children}</section>
+const Block = ({ id, title, note, children }: { id: (typeof parts)[number][0]; title: string; note: string; children: ReactNode }) =>
+  <section className="sheet" id={id}><h2>{title}</h2><p>{note}</p>{children}</section>
+/** La seule mesure vivante de la page : elle vient des décisions prises dans la plateforme. */
+function Humans({ api }: { api: HttpApi }) {
+  const load = useCallback(() => api.agreement(), [api])
+  return <Block id="accord" title="Accord avec les personnes" note="Compté à l’ouverture de cette page, sur la dernière décision de chaque dossier que vous pouvez voir.">
+    <Remote load={load}>{(data: Agreement) => !data.comparables ? <p>Aucune décision à comparer pour le moment. Une décision compte dès que l’audit a conclu, « À vérifier » mis à part.</p> : <>
+      <div className="headline"><div><strong>{data.suivies}<small> sur {data.comparables}</small></strong>
+        <span>décisions vont dans le sens de l’audit : approuver ce qui concorde ou que le contrat admet, refuser ou vérifier le reste.</span></div>
+        {!!data.contraires.length && <div><h3>Où une personne a jugé autrement</h3><ul className="found">{data.contraires.map(c => <li key={c.dossier_id}>
+          <Link to={'/dossiers/' + c.dossier_id}>{c.fournisseur}</Link><small>{c.statut}, décision : {choices[c.decision].toLowerCase()}</small><p>« {c.motif} »</p></li>)}</ul></div>}
+      </div>
+      <p className="limit"><b>Limite.</b> Un désaccord ne dit pas qui a raison. Il montre les dossiers à relire pour corriger une règle, un seuil ou une lecture.</p>
+    </>}</Remote>
+  </Block>
+}
 const Absent = () => <p role="status">Mesure absente de ce poste.</p>
 
 function Extraction({ data }: { data: Measures }) {
   const { lecture } = data
-  if (!lecture) return <Block title="Lecture des factures" note="Règles et modèle LiLT"><Absent/></Block>
+  if (!lecture) return <Block id="lecture" title="Lecture des factures" note="Règles et modèle LiLT"><Absent/></Block>
   const { rules, both } = lecture
   const fields = Object.entries(both.by_field_pct).sort((a, b) => b[1] - a[1])
   const name = (path: string) => names[path.replace('document.', '')] ?? path
-  return <Block title="Lecture des factures" note={`${lecture.documents} factures françaises synthétiques, jamais utilisées pour l’entraînement. Mesure du ${date(lecture.date)}.`}>
+  return <Block id="lecture" title="Lecture des factures" note={`${lecture.documents} factures françaises synthétiques, jamais utilisées pour l’entraînement. Mesure du ${date(lecture.date)}.`}>
     <div className="headline"><div><strong>{pct(both.recall_pct)}</strong><span>des valeurs imprimées sont lues juste avec le modèle entraîné, contre {pct(rules.recall_pct)} avec les règles seules.</span></div>
       <dl>
         <div><dt>Valeurs données qui sont justes</dt><dd>{pct(both.precision_pct)}</dd></div>
@@ -70,13 +91,13 @@ function Extraction({ data }: { data: Measures }) {
 }
 
 function Training({ data }: { data: Measures['entrainement'] }) {
-  if (!data?.history.length) return <Block title="Entraînement du modèle" note="LiLT"><Absent/></Block>
+  if (!data?.history.length) return <Block id="entrainement" title="Entraînement du modèle" note="LiLT"><Absent/></Block>
   const points = data.history
   const low = Math.floor(Math.min(...points.map(p => p.exact_pct)) / 5) * 5
   const x = (i: number) => 40 + i * (440 / Math.max(1, points.length - 1))
   const y = (v: number) => 150 - 130 * (v - low) / (100 - low)
   const best = points.reduce((a, b) => b.exact_pct > a.exact_pct ? b : a)
-  return <Block title="Entraînement du modèle" note={`LiLT, ${data.train_documents.toLocaleString('fr-FR')} factures pour apprendre, ${data.validation_documents} autres pour choisir la meilleure version.`}>
+  return <Block id="entrainement" title="Entraînement du modèle" note={`LiLT, ${data.train_documents.toLocaleString('fr-FR')} factures pour apprendre, ${data.validation_documents} autres pour choisir la meilleure version.`}>
     <div className="pair"><figure><figcaption><b>Champs exacts sur la validation, à chaque passage</b></figcaption>
       <svg viewBox="0 0 520 180" role="img" aria-label={points.map(p => `Passage ${p.epoch} : ${pct(p.exact_pct)}`).join(', ')}>
         {[low, (low + 100) / 2, 100].map(v => <g key={v}><line x1="40" x2="480" y1={y(v)} y2={y(v)} className="grid"/>
@@ -94,9 +115,9 @@ function Training({ data }: { data: Measures['entrainement'] }) {
 }
 
 function Search({ data, real }: { data: Measures['recherche']; real: Measures['recherche_reelle'] }) {
-  if (!data) return <Block title="Recherche dans les contrats" note="RAG"><Absent/></Block>
+  if (!data) return <Block id="recherche" title="Recherche dans les contrats" note="RAG"><Absent/></Block>
   const { modes } = data
-  return <Block title="Recherche dans les contrats" note={`${data.questions} questions, dont ${data.answerable} ont une réponse dans le contrat. Mesure du ${date(data.date)}.`}>
+  return <Block id="recherche" title="Recherche dans les contrats" note={`${data.questions} questions, dont ${data.answerable} ont une réponse dans le contrat. Mesure du ${date(data.date)}.`}>
     <div className="scroll"><table><thead><tr><th>Recherche</th><th>Bonne clause en premier</th><th>Dans les 3 premières</th><th>Sait si le contrat répond</th></tr></thead>
       <tbody>{searches.map(([key, label]) => <tr key={key}><td><b>{label}</b></td><td>{pct(modes[key].recall_at_1_pct)}</td>
         <td>{pct(modes[key].recall_at_3_pct)}</td><td>{pct(modes[key].evidence_pct)}</td></tr>)}</tbody></table></div>
@@ -120,9 +141,9 @@ const outcomes: [string, (a: RealAnswers) => string][] = [
 ]
 
 function RealSearch({ data }: { data: Measures['recherche_reelle'] }) {
-  if (!data) return <Block title="Questions sur de vrais contrats" note="CUAD"><Absent/></Block>
+  if (!data) return <Block id="contrats" title="Questions sur de vrais contrats" note="CUAD"><Absent/></Block>
   const { vrais_contrats_en: english, vrais_contrats_fr: french, equipe_fr: team } = data.groups
-  return <Block title="Questions sur de vrais contrats" note={`${french.questions} questions sur ${french.contracts} contrats commerciaux réels en anglais, annotés par des juristes (CUAD). Chaque question est posée en anglais, puis en français. Mesure du ${date(data.date)}.`}>
+  return <Block id="contrats" title="Questions sur de vrais contrats" note={`${french.questions} questions sur ${french.contracts} contrats commerciaux réels en anglais, annotés par des juristes (CUAD). Chaque question est posée en anglais, puis en français. Mesure du ${date(data.date)}.`}>
     <div className="pair">
       <figure><figcaption><b>Bon passage trouvé en premier</b>
         <span className="legend"><span><i className="before"/>Première recherche</span><span><i className="after"/>Avec relecture</span></span></figcaption>
@@ -150,7 +171,7 @@ function RealSearch({ data }: { data: Measures['recherche_reelle'] }) {
 const list = (values: number[]) => new Set(values).size === 1 ? `${values[0]} à chaque fois` : new Intl.ListFormat('fr').format(values.map(String))
 
 function Agent({ data }: { data: Measures['agent'] }) {
-  if (!data) return <Block title="Agent d’audit" note="LangGraph"><Absent/></Block>
+  if (!data) return <Block id="agent" title="Agent d’audit" note="LangGraph"><Absent/></Block>
   const { agent, etapes_fixes: fixed } = data.scores
   const share = (c: { justes: number; total: number }) => 100 * c.justes / c.total
   const of = (c: { justes: number; total: number }) => `${c.justes} sur ${c.total}`
@@ -161,7 +182,7 @@ function Agent({ data }: { data: Measures['agent'] }) {
     ['Pénalités justes', s => of(s.penalite)],
     ['Temps médian par écart', s => s.duree_mediane_s < 0.1 ? '< 0,1 s' : s.duree_mediane_s.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' s'],
   ]
-  return <Block title="Agent d’audit" note={`${data.ecarts} écarts, ${data.contrats} contrats d’essai. L’agent (LangGraph, ${data.modele}) face aux étapes fixes. Mesure du ${date(data.date)}.`}>
+  return <Block id="agent" title="Agent d’audit" note={`${data.ecarts} écarts, ${data.contrats} contrats d’essai. L’agent (LangGraph, ${data.modele}) face aux étapes fixes. Mesure du ${date(data.date)}.`}>
     <div className="pair">
       <figure><figcaption><b>Verdicts justes par situation</b>
         <span className="legend"><span><i className="before"/>Étapes fixes</span><span><i className="after"/>Agent</span></span></figcaption>
@@ -188,10 +209,10 @@ const variants: Record<string, string> = {
 
 /** Une seule chose change à la fois : la consigne ou le modèle, avec et sans les contrôles du code. */
 function Study({ data }: { data: Measures['etude_agent'] }) {
-  if (!data) return <Block title="Étude de l’agent" note="Contrôles, consigne et modèle"><Absent/></Block>
+  if (!data) return <Block id="etude" title="Étude de l’agent" note="Contrôles, consigne et modèle"><Absent/></Block>
   const rows = Object.entries(data.configurations)
   const width = (s: AgentScore) => 100 * s.verdict.justes / s.verdict.total + '%'
-  return <Block title="Étude de l’agent" note={`Cinq versions de l’agent sur les mêmes ${data.ecarts} écarts, avec et sans les contrôles du code. Mesure du ${date(data.date)}.`}>
+  return <Block id="etude" title="Étude de l’agent" note={`Cinq versions de l’agent sur les mêmes ${data.ecarts} écarts, avec et sans les contrôles du code. Mesure du ${date(data.date)}.`}>
     <div className="pair">
       <figure><figcaption><b>Verdicts justes sur {data.ecarts}</b>
         <span className="legend"><span><i className="before"/>Sans contrôle</span><span><i className="after"/>Avec contrôle</span></span></figcaption>
@@ -211,8 +232,8 @@ function Study({ data }: { data: Measures['etude_agent'] }) {
 }
 
 function Answers({ data }: { data: Measures['reponses'] }) {
-  if (!data.length) return <Block title="Réponses du modèle de langage" note="Modèles locaux"><Absent/></Block>
-  return <Block title="Réponses du modèle de langage" note={`Mêmes ${data[0].scores.questions} questions, modèles exécutés sur ce poste.`}>
+  if (!data.length) return <Block id="modeles" title="Réponses du modèle de langage" note="Modèles locaux"><Absent/></Block>
+  return <Block id="modeles" title="Réponses du modèle de langage" note={`Mêmes ${data[0].scores.questions} questions, modèles exécutés sur ce poste.`}>
     <div className="scroll"><table><thead><tr><th>Modèle</th><th>Bonne clause citée</th><th>Refuse quand il faut</th><th>Échecs</th><th>Temps médian</th></tr></thead>
       <tbody>{data.map(m => <tr key={m.model}><td><b>{m.model}</b></td><td>{pct(m.scores.answered_with_right_clause_pct)}</td>
         <td>{pct(m.scores.correct_refusals_pct)}</td><td>{m.scores.failed_generations}</td><td>{m.scores.median_seconds.toLocaleString('fr-FR')} s</td></tr>)}</tbody></table></div>

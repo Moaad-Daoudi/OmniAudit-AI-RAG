@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Copy, Route as RouteIcon } from 'lucide-react'
 import { choices, pieces, type Account, type Detail, type HttpApi, type Kind, type Piece } from './api/http'
 import type { AuditReport, Invoice, PurchaseOrder } from './api/schemas'
@@ -8,11 +8,12 @@ import AuditTable from './AuditTable'
 import { controls, type Pages } from './controls'
 import { names } from './fields'
 import { disputed, explain, labels, letter, overcharged, penalty, reserve, shown, summary, verdicts } from './findings'
-import Gravure from './Gravure'
+import Gravure, { Mini } from './Gravure'
+import type { Petal } from './engraving'
 import { order, type PageKey } from './liasse'
 import { date, risks } from './model'
 import { usePages } from './pages'
-import { amount, missing, Remote, useAction } from './remote'
+import { amount, missing, Remote, useAction, Waiting } from './remote'
 import { pieceOrder } from './Pieces'
 import Reading from './Reading'
 import ReviewPanel from './ReviewPanel'
@@ -68,6 +69,15 @@ function outlook({ item, progress, history, report }: Data, decider: boolean): {
 
 type Loaded = Data & { read: Pages }
 
+/** Ce que la liste connaît déjà du dossier : son nom et sa gravure s’affichent sans attendre. */
+export type Preview = { supplier: string; contrat: string | null; status: string; list: Petal[] }
+const Sketch = ({ id, preview }: { id: string; preview: Preview }) => <section className="case-head" data-waiting>
+  <div className="gravure"><Mini id={id} list={preview.list} size={240} strands={5}/></div>
+  <div className="case-name"><h1>{preview.supplier}</h1><p>Contrat {preview.contrat ?? missing}</p>
+    <span className={'badge ' + tones(preview.status)}>{preview.status.replace(' — ', ', ')}</span></div>
+  <Waiting label="Ouverture des pièces"/>
+</section>
+
 /** La gravure du dossier, ce qu’il faut en retenir, et la prochaine chose à faire. */
 function Head({ data, decider, rows, chosen, choose, go }: {
   data: Loaded; decider: boolean; rows: ReturnType<typeof controls>; chosen?: number; choose: (i: number) => void; go: (step: StepKey) => void
@@ -101,6 +111,7 @@ function Head({ data, decider, rows, chosen, choose, go }: {
 function Dossier({ id, api, account }: Props & { id: string }) {
   const [revision, refresh] = useState(0)
   const { run, busy, notice } = useAction()
+  const preview = (useLocation().state as { preview?: Preview } | null)?.preview
   const load = useCallback(async (): Promise<Loaded> => {
     const data = await api.detail(id)
     // Une pièce illisible ne doit pas cacher les autres.
@@ -118,7 +129,7 @@ function Dossier({ id, api, account }: Props & { id: string }) {
       <Link to={'/journal?dossier_id=' + id}>Journal du dossier</Link>
     </nav>
     {notice}
-    <Remote load={load}>{data => <Body {...{ api, account, data, busy }} refresh={() => refresh(n => n + 1)}
+    <Remote load={load} keep wait={preview && <Sketch id={id} preview={preview}/>}>{data => <Body {...{ api, account, data, busy }} refresh={() => refresh(n => n + 1)}
       change={(label, action) => run(label, async () => {
         try { await action() }
         finally { refresh(n => n + 1) }

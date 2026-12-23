@@ -54,7 +54,9 @@ export function Mini({ list, id, size = 44, strands = 3 }: { list: Petal[]; id: 
   return <canvas ref={canvas} className="mini" style={{ width: size, height: size }} aria-hidden="true"/>
 }
 
-export type Pose = { open?: number; turn?: [number, number]; zoom?: number; shift?: [number, number] }
+export type Pose = { open?: number; turn?: [number, number]; zoom?: number; shift?: [number, number]
+  /** Tours par minute : la gravure tourne tant que quelque chose travaille. */
+  spin?: number }
 type Props = {
   list: Petal[]
   id: string
@@ -117,7 +119,7 @@ export default function Gravure({ list, id, label, pose = {}, strands = 18, tags
     const paint = () => read().forEach((hex, i) => g.uniform3fv(u(['c0', 'c1', 'c2', 'red'][i]), rgb(hex)))
     paint()
 
-    const now = { d: new Float32Array(MAX), h: new Float32Array(MAX), open: still ? 0 : 1.3, x: still ? -.3 : -1.1, y: .26, zoom: 2.2, sx: 0, sy: 0, t: 0 }
+    const now = { d: new Float32Array(MAX), h: new Float32Array(MAX), open: still ? 0 : 1.3, x: still ? -.3 : -1.1, y: .26, zoom: 2.2, sx: 0, sy: 0, t: 0, spin: 0 }
     let frame = 0, last = 0, visible = true
     function draw(ms: number) {
       frame = 0
@@ -130,6 +132,12 @@ export default function Gravure({ list, id, label, pose = {}, strands = 18, tags
         now.h[i] = go(now.h[i], list[i]?.h ?? 0, 5)
       }
       now.open = go(now.open, pose.open ?? 0, 2)
+      if (!still && pose.spin) now.spin += pose.spin * dt * Math.PI / 30
+      else if (now.spin) {
+        // À l’arrêt, elle rejoint sa place par le plus court chemin.
+        now.x += now.spin % (Math.PI * 2) - Math.PI * 2 * Math.round(now.spin / (Math.PI * 2) % 1)
+        now.spin = 0
+      }
       now.x = go(now.x, (pose.turn?.[0] ?? -.3) + free.current[0], 3)
       now.y = go(now.y, (pose.turn?.[1] ?? .26) + free.current[1], 3)
       now.zoom = go(now.zoom, pose.zoom ?? 2.2, 2.4)
@@ -151,19 +159,29 @@ export default function Gravure({ list, id, label, pose = {}, strands = 18, tags
       g.uniform3fv(u('waves'), shape.waves)
       for (const [name, value] of Object.entries({ n: list.length, open: now.open, time: now.t, asp, zoom: now.zoom, lobe: shape.lobe, alpha: r.width < 330 ? .5 : .62 }))
         g.uniform1f(u(name), value)
-      g.uniform2f(u('rot'), now.x, now.y)
+      const turn = now.x + now.spin
+      g.uniform2f(u('rot'), turn, now.y)
       g.uniform2f(u('shift'), now.sx, now.sy)
       for (let i = 0; i < 3 * strands; i++) g.drawArrays(g.LINE_STRIP, i * (POINTS + 1), POINTS + 1)
+      const tagsShown: { tag: HTMLElement; left: number; top: number; width: number }[] = []
       ;[...names.current?.children ?? []].forEach((node, i) => {
-        const th = i / list.length * Math.PI * 2, tag = node as HTMLElement
+        const th = i / list.length * Math.PI * 2, tag = node as HTMLElement, width = tag.offsetWidth
+        if (!width) return
         let x = 1.46 * Math.sin(th), y = 1.46 * Math.cos(th), z = 0
-        ;[x, z] = [Math.cos(now.x) * x, -Math.sin(now.x) * x]
+        ;[x, z] = [Math.cos(turn) * x, -Math.sin(turn) * x]
         ;[y, z] = [Math.cos(now.y) * y - Math.sin(now.y) * z, Math.sin(now.y) * y + Math.cos(now.y) * z]
         const q = now.zoom / (3.6 - z)
-        const left = ((x + now.sx) * q * Math.min(1, 1 / asp) + 1) / 2 * r.width - tag.offsetWidth * (.5 - .5 * Math.sin(th))
+        const left = ((x + now.sx) * q * Math.min(1, 1 / asp) + 1) / 2 * r.width - width * (.5 - .5 * Math.sin(th))
         const top = (1 - (y + now.sy) * q * Math.min(asp, 1)) / 2 * r.height - 10
-        tag.style.transform = `translate(${Math.max(0, Math.min(r.width - tag.offsetWidth, left))}px,${top}px)`
+        tagsShown.push({ tag, left: Math.max(0, Math.min(r.width - width, left)), top, width })
       })
+      // De haut en bas, chaque nom descend juste assez pour ne pas couvrir ceux déjà posés.
+      const placed: typeof tagsShown = []
+      for (const next of tagsShown.sort((a, b) => a.top - b.top)) {
+        for (const p of placed) if (next.top < p.top + 23 && next.left < p.left + p.width && p.left < next.left + next.width) next.top = p.top + 23
+        placed.push(next)
+        next.tag.style.transform = `translate(${next.left}px,${Math.min(next.top, r.height - 22)}px)`
+      }
       if (!still) wake()
     }
     const wake = () => { if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw) }

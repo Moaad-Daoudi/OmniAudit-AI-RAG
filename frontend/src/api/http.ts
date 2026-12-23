@@ -55,6 +55,10 @@ export const choices = {
 }
 export type Correction = { document_id: string; field_path: string; ancienne: string | null; nouvelle: string }
 export type Review = { decision: keyof typeof choices; motif: string; corrections: Correction[] }
+export type Precedent = { dossier_id: string; fournisseur: string; decision: Review['decision']; motif: string; date: string; points_communs: string[] }
+/** Combien de décisions humaines vont dans le sens de l’audit. */
+export type Agreement = { decisions: number; comparables: number; suivies: number
+  contraires: { dossier_id: string; fournisseur: string; statut: Summary['status']; decision: Review['decision']; motif: string }[] }
 type History = { decisions: (Review & { id: string; report_version: number; created_at: string; user_id: string })[] }
 type Event = { id: string; action: string; dossier_id: string | null; user_id: string; created_at: string }
 type Page<T> = { items: T[]; page: number; page_size: number; total: number }
@@ -203,6 +207,14 @@ export class HttpApi {
 
   quality() {
     return this.read<Quality>(root + '/qualite')
+  }
+
+  agreement() {
+    return this.read<Agreement>(root + '/qualite/accord')
+  }
+
+  precedents(id: string) {
+    return this.read<{ examines: number; precedents: Precedent[] }>(dossier(id) + '/precedents')
   }
 
   contracts() {
