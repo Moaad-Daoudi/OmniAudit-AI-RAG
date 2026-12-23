@@ -88,10 +88,14 @@ def report(case: dict, data: dict, contract: dict, text: str) -> dict:
 
 def load(part: str) -> tuple[Perimetre, Pages, list[dict]]:
     """Le périmètre complet d'une partie, le texte de ses pièces et ses questions."""
-    folder = HERE / "agent_cases" / part
+    extra = json.loads((HERE / "assistant_cases" / f"{part}.json").read_text(encoding="utf-8"))
+    # Un second jeu de questions reprend les dossiers et les décisions du premier.
+    if base := extra.get("portefeuille"):
+        first = json.loads((HERE / "assistant_cases" / f"{base}.json").read_text(encoding="utf-8"))
+        extra |= {"dossiers": first["dossiers"] + extra["dossiers"], "decisions": first["decisions"]}
+    folder = HERE / "agent_cases" / (base or part)
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))["contracts"]
     contracts = {c["contract_id"]: c for c in manifest}
-    extra = json.loads((HERE / "assistant_cases" / f"{part}.json").read_text(encoding="utf-8"))
     cases = json.loads((folder / "dossiers.json").read_text(encoding="utf-8")) + extra["dossiers"]
     pages, seen = Pages(), []
     for case in cases:

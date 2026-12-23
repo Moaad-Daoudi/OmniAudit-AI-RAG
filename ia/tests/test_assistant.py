@@ -331,3 +331,9 @@ def test_route(client, monkeypatch):
 def test_modele_arrete(client):
     body = {"question": "Quel total ?", "perimetre": SCOPE.model_dump()}
     assert client(Script(TimeoutError())).post("/assistant", json=body).status_code == 503
+
+
+def test_no_question_is_asked_in_two_sets():
+    asked = [q["question"] for part in ("reglage", "reglage_2", "mesure", "confirmation") for q in load(part)[2]]
+    repeated = {q for q in asked if asked.count(q) > 1}
+    assert repeated <= {"Combien de dossiers sont à vérifier ?"}  # deux portefeuilles, deux réponses
