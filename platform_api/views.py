@@ -176,7 +176,10 @@ def status(uid: str, user: Current, db: Database):
     docs = documents(db, d)
     log = db.scalar(
         select(AuditLog)
-        .where(AuditLog.dossier_id == uid, AuditLog.action != "decision")
+        .where(
+            AuditLog.dossier_id == uid,
+            AuditLog.action.not_in(("decision", "assistant")),
+        )
         .order_by(AuditLog.created_at.desc())
         .limit(1)
     )

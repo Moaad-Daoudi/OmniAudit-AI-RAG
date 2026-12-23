@@ -28,7 +28,7 @@ jobs:
             tests: rag_service/tests ia/tests
           - nom: Rapprochement et agent
             paquets: -r reconciliation_service/requirements-dev.txt -r ia/requirements.txt
-            tests: reconciliation_service/tests ia/tests/test_agent.py ia/tests/test_audit_app.py
+            tests: reconciliation_service/tests ia/tests/test_agent.py ia/tests/test_audit_app.py ia/tests/test_assistant.py
           - nom: Plateforme
             paquets: -r platform_api/requirements.txt
             tests: platform_api

@@ -3,12 +3,14 @@
     set AGENT_CASES=mesure     (ou reglage)
     .venv\\Scripts\\python.exe -m uvicorn evaluation.agent_contracts:app --port 8123
 
-La base de la plateforme n'est ni lue ni modifiée.
+La base de la plateforme n'est ni lue ni modifiée. ``/passages`` sert à la mesure de l'assistant.
 """
 
 import os
 from pathlib import Path
 
+from ia import passages
+from ia.rerank import Reranker, RerankingRetriever, model_path
 from rag_service.app.agent.analysis import ContractAnalyzer
 from rag_service.app.components import Components, set_components
 from rag_service.app.config import Settings
@@ -35,6 +37,8 @@ def build() -> Components:
     vectors, words, llm = InMemoryVectorStore(), InMemoryFullTextIndex(settings), FakeLLMClient()
     index_samples(settings.SAMPLES_DIR, embedder, vectors, words, settings)
     retriever = HybridRetriever(embedder, vectors, words, settings)
+    path = model_path(settings.EMBEDDING_CACHE_DIR)
+    questions = RerankingRetriever(retriever, Reranker(path)) if path else retriever
     # Sans modèle ici : dans les étapes fixes, il ne fait que reformuler une phrase, jamais le verdict.
     return Components(
         settings,
@@ -43,10 +47,11 @@ def build() -> Components:
         words,
         retriever,
         llm,
-        RagPipeline(retriever, llm, settings),
+        RagPipeline(questions, llm, settings),
         ContractAnalyzer(retriever, None, settings),
     )
 
 
 set_components(build())
 app = create_app()
+app.include_router(passages.router)

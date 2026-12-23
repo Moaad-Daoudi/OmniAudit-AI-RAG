@@ -4,7 +4,8 @@
 - les réponses aux questions s'appuient sur des clauses relues par un second modèle, s'il est
   installé (ia/rerank.py). L'audit garde la recherche avec laquelle il a été mesuré ;
 - une citation est rattachée au passage où elle est imprimée (ia/quote_anchor.py) ;
-- /position retrouve une citation dans le PDF.
+- /position retrouve une citation dans le PDF ;
+- /contracts/{id}/passages donne à l'assistant les passages relus par ce second modèle.
 """
 
 import threading
@@ -12,6 +13,7 @@ from typing import Annotated
 
 from fastapi import File, Form, HTTPException, UploadFile
 
+from ia import passages
 from ia.quote_anchor import Anchored
 from ia.quote_position import locate
 from ia.rerank import Reranker, RerankingRetriever, model_path
@@ -42,6 +44,7 @@ def components() -> Components:
 
 
 app.dependency_overrides[get_service_components] = components
+app.include_router(passages.router)
 
 
 @app.get("/ia")

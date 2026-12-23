@@ -8,7 +8,7 @@ from fastapi import APIRouter, FastAPI, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import Engine, func, select
 
-from . import guard, health, quality, questions, views, workflow
+from . import assistant, guard, health, quality, questions, views, workflow
 from .db import database, required
 from .models import AuditLog, Role, User
 from .security import (
@@ -144,7 +144,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         raise RuntimeError("PLATFORM_JWT_SECRET doit contenir au moins 32 octets")
     app = FastAPI(
         title="Trivium AI",
-        description="Import des pièces, audit, preuves, questions au contrat et revue humaine.",
+        description="Import des pièces, audit, preuves, assistant et revue humaine.",
         version="1.0.0",
         # Le contrat de l'API est lisible ; la page Swagger, chargée depuis Internet, reste coupée.
         openapi_url="/api/v1/openapi.json",
@@ -161,6 +161,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(quality.router)
     app.include_router(questions.router)
+    app.include_router(assistant.router)
 
     guard.install(app)
     return app

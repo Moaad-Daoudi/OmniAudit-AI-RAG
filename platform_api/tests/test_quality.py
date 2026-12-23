@@ -11,7 +11,11 @@ def test_measures_are_read_as_written(monkeypatch, tmp_path):
     (tmp_path / "llm_m.json").write_text(json.dumps({**model, "rows": [{"id": "Q"}]}))
     (tmp_path / "llm_cassé.json").write_text("{}")
     (tmp_path / "agent.json").write_text('{"ecarts": 48, "details": {"agent": []}}')
-    study = {"configurations": {"plateforme": {"modele": "m", "details": {"avec_controle": []}}}}
+    study = {
+        "configurations": {
+            "plateforme": {"modele": "m", "details": {"avec_controle": []}}
+        }
+    }
     (tmp_path / "agent_study.json").write_text(json.dumps(study))
     result = quality.quality(user=None)
     assert result["agent"] == {"ecarts": 48}

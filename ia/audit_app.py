@@ -1,14 +1,15 @@
-"""reconciliation_service avec l'agent d'audit, la synthèse contrôlée et l'état réel des modèles.
+"""reconciliation_service avec l'agent d'audit, l'assistant, la synthèse contrôlée et l'état réel des modèles.
 
 L'agent remplace l'étape A3 quand les vrais modèles sont actifs, que LangGraph est installé
 (``ia/requirements.txt``) et que le modèle sait appeler des outils. ``TRIVIUM_AGENT=0`` revient aux étapes fixes.
 """
 
 import importlib.util
+import logging
 import os
 import urllib.error
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import Field
 
 from ia.agent_tools import call_json
@@ -26,6 +27,8 @@ from reconciliation_service.app.reporting.report_builder import (
     AuditReport,
     build_audit_report,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def agent_wanted() -> bool:
@@ -91,6 +94,32 @@ def use_agent(app: FastAPI, state: ServiceState) -> None:
     app.router.routes.insert(0, app.router.routes.pop())
 
 
+def use_assistant(app: FastAPI, state: ServiceState) -> None:
+    """``POST /assistant`` : une question et ce que la personne a le droit de voir, une réponse et ses preuves."""
+    from ia.agent_tools import HttpPageReader
+    from ia.assistant import Assistant, Demande, OllamaAssistant, Reponse
+    from ia.assistant_tools import HttpPassageSearch
+
+    settings = state.settings
+    assistant = Assistant(
+        OllamaAssistant(settings.ollama_url, settings.ollama_model),
+        HttpPassageSearch(settings.rag_service_url),
+        HttpPageReader(settings.doc_service_url),
+        name=settings.ollama_model,
+    )
+
+    @app.post("/assistant", dependencies=[Depends(_require_api_key)])
+    def ask(demande: Demande) -> Reponse:
+        demande.perimetre.tolerances = {
+            k: str(v) for k, v in settings.tolerances.model_dump(mode="json").items() if v is not None
+        }
+        try:
+            return assistant.ask(demande)
+        except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as error:
+            logger.warning("assistant unavailable: %s", type(error).__name__)
+            raise HTTPException(503, "Le modèle local ou la recherche dans les contrats ne répond pas.") from None
+
+
 state = build_state()
 app = create_app(state)
 AGENT = (
@@ -100,6 +129,7 @@ AGENT = (
 )
 if AGENT:
     use_agent(app, state)
+    use_assistant(app, state)
 
 
 @app.get("/ia")

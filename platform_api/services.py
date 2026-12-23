@@ -221,6 +221,15 @@ def ask(contract, question):
     return data
 
 
+def assistant(body):
+    data = call("RECONCILIATION", 8002, "/assistant", key="RECON_API_KEY", json=body)
+    if not {"trouve", "reponse", "motif", "modele", "duree_ms"} <= data.keys() or any(
+        not isinstance(data.get(k), list) for k in ("sources", "consultees", "etapes")
+    ):
+        raise Failure("Assistant : réponse invalide.")
+    return data
+
+
 def position(pdf, page, quote):
     """Page exacte et zones de la citation ; à défaut, la page annoncée, sans zone."""
     try:
