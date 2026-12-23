@@ -1,0 +1,103 @@
+# L'assistant Trivium
+
+On lui pose une question sur un dossier, un contrat ou l'ensemble du portefeuille. Il cherche dans les documents,
+répond en une à trois phrases et ouvre chaque preuve à sa place sur la page. S'il ne trouve pas de preuve, il le dit.
+
+Code : [`ia/assistant.py`](../ia/assistant.py) (le graphe), [`ia/assistant_tools.py`](../ia/assistant_tools.py) (les outils),
+[`ia/perimeter.py`](../ia/perimeter.py) (ce que la personne a le droit de voir).
+
+## Comment il travaille
+
+```mermaid
+flowchart LR
+    debut([Une question]) --> ouvrir[Ouvrir ce qu'elle nomme<br/>code]
+    ouvrir --> choisir[Choisir<br/>modèle local]
+    choisir -->|appel d'outil| agir[Agir<br/>code]
+    agir --> choisir
+    choisir -->|réponse| controler[Contrôler<br/>code]
+    controler -->|nombre sans source| choisir
+    controler -->|accepté| relire[Relire<br/>second appel au modèle]
+    relire -->|aucune preuve| choisir
+    relire -->|phrases désignées| fin([Réponse et preuves])
+    controler -->|trois refus| abstenir[Dire que rien ne le prouve]
+    relire -->|trois refus| abstenir
+```
+
+| Outil | Ce qu'il fait |
+| :--- | :--- |
+| Lire un dossier | Montants, dates, écarts, réponse du contrat, décision |
+| Chercher une clause | Recherche dans un contrat, relue par un second modèle |
+| Relire une pièce | Texte de la facture ou du bon, données personnelles masquées |
+| Lister les dossiers | Comptes et totaux, par statut, fournisseur ou type d'écart |
+| Historique d'un fournisseur | Prix déjà facturés et écarts qui reviennent |
+| Expliquer une règle | Comment la plateforme contrôle |
+| Calculer | Calcul décimal exact, sur des nombres déjà lus |
+| Préparer un courrier | Brouillon pour le fournisseur, avec les seules valeurs calculées |
+
+## Trois rôles séparés
+
+- **Le code** ouvre d'abord ce que la question désigne : un dossier, un contrat, un article, un fournisseur. Un petit modèle
+  hésite sur le premier outil ; un numéro de facture, lui, ne laisse aucun doute.
+- **Le modèle** choisit les outils et rédige.
+- **Le code** calcule aussi, limite la recherche aux droits de la personne et refuse un nombre absent des sources.
+- **Un relecteur**, le même modèle sans le fil de la conversation, désigne les phrases qui prouvent la réponse. S'il n'en
+  désigne aucune, la réponse n'est pas donnée.
+
+L'assistant lit et prépare. Aucun outil ne permet d'approuver, de modifier, de payer ou d'envoyer. Un texte trouvé dans un
+document reste une donnée : une consigne cachée dans un contrat n'est pas suivie.
+
+La plateforme lui donne seulement les dossiers que la personne peut ouvrir. Demander le dossier d'un autre revient à
+demander un dossier qui n'existe pas. Chaque question laisse une ligne au journal.
+
+## Mesure
+
+Les questions sont écrites avec leur bonne réponse, puis figées avant la première exécution. La note vient de règles fixes :
+nombres et mots attendus, mots interdits, bonne source ouverte. Aucun modèle ne note un autre modèle.
+
+1. Une première mesure, sur 80 questions, a donné 56 réponses justes. Elle a montré qu'il fallait revoir l'assistant.
+2. 61 nouvelles questions ont été écrites et figées. La première version y a été mesurée avant toute correction.
+3. L'assistant a été corrigé sur 60 *autres* questions, de réglage. Puis il a été mesuré une fois sur les 61.
+
+| 61 questions figées | Première version | Version actuelle |
+| :--- | ---: | ---: |
+| Réponses justes, refus compris | 31 | **52** |
+| Affirmations fausses | 9 | **6** |
+| Refus alors que la réponse existe | 21 | **3** |
+| Refus justes quand rien ne répond | 7 sur 9 | **8 sur 9** |
+| Bonne source ouverte, parmi les réponses données | 26 sur 31 | **43 sur 49** |
+| Temps médian | 3,6 s | **3,0 s** |
+
+**Stabilité.** Trois passages : 52, 51 et 52 réponses justes ; 6 affirmations fausses à chaque fois. La première version a été mesurée une fois.
+
+**Ce que chaque garantie apporte.** On en retire une, une seule fois, sur les mêmes questions.
+
+| Version | Réponses justes | Affirmations fausses | Refus à tort | Temps médian |
+| :--- | ---: | ---: | ---: | ---: |
+| Complète | **52** | **6** | **3** | 3,0 s |
+| Sans ouvrir d'abord les sources | 39 | 13 | 9 | 3,7 s |
+| Sans relecteur | 50 | 7 | 4 | 1,9 s |
+| Sans aucune de ces garanties | 38 | 9 | 14 | 1,9 s |
+
+Ouvrir d'abord les sources est ce qui compte le plus. Le relecteur, lui, change deux réponses : c'est trop peu pour prouver
+qu'il améliore le résultat, et il coûte une seconde. Il reste, car il désigne la phrase que l'écran surligne comme preuve.
+
+**Limites.**
+
+- Six réponses sur 61 sont fausses. L'assistant aide à chercher ; il ne remplace pas la lecture de la preuve, toujours affichée.
+- Questions, dossiers et réponses attendues sont écrits par l'équipe.
+- Une bonne réponse dite d'une façon imprévue peut compter comme fausse. La règle qui reconnaît « le document ne le dit pas » a été élargie
+  avant la première mesure.
+- La mesure finale a d'abord été interrompue par une panne : un filtre mal formé par le modèle arrêtait la réponse. Le défaut a été corrigé
+  et la mesure reprise du début.
+
+## Refaire la mesure
+
+```powershell
+$env:AGENT_CASES = 'mesure'; .venv\Scripts\python.exe -m uvicorn evaluation.agent_contracts:app --port 8123
+```
+
+Dans une seconde fenêtre, avec Ollama ouvert (environ trente minutes) :
+
+```powershell
+reconciliation_service\.venv\Scripts\python.exe -m evaluation.assistant_measure --cas confirmation --passages 3 --configurations plateforme sans_lecture_anticipee sans_relecteur sans_controle --sortie evaluation\results\assistant.json
+```

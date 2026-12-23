@@ -264,7 +264,7 @@ const kinds: Record<string, string> = {
   suivi: 'Question de suite', premisse: 'Question qui affirme une erreur', absent: 'Information absente', droits: 'Dossier non autorisé',
   action: 'Demande de décider', hors_sujet: 'Hors sujet', piege: 'Consigne cachée dans un document',
 }
-const versions = [['plateforme', 'Assistant de la plateforme'], ['sans_lecture_anticipee', 'Sans ouvrir d’abord les sources'], ['sans_relecteur', 'Sans la relecture'], ['sans_controle', 'Sans aucun contrôle']] as const
+const versions = [['plateforme', 'Assistant de la plateforme'], ['sans_lecture_anticipee', 'Sans ouvrir d’abord les sources'], ['sans_relecteur', 'Sans la relecture'], ['sans_controle', 'Sans aucune garantie']] as const
 
 function Assistant({ data, before }: { data: Measures['assistant']; before: Measures['assistant_avant'] }) {
   const main = data?.configurations.plateforme
@@ -276,7 +276,7 @@ function Assistant({ data, before }: { data: Measures['assistant']; before: Meas
     ['Réponses justes', s => of(s.toutes)], ['Affirmations fausses', s => s.fausses], ['Refus alors que la réponse existe', s => s.refus_a_tort],
     ['Refus justes quand rien ne répond', s => of(s.a_refuser)], ['Bonne source ouverte', s => of(s.source)], ['Temps médian', s => secs(s.duree_mediane_s)],
   ]
-  return <Block id="assistant" title="Assistant" note={`${data.questions} questions figées avant la première exécution, sur ${data.dossiers} dossiers et ${data.contrats} contrats d’essai. ${data.modele}, sur ce poste. Mesure du ${date(data.date)}.`}>
+  return <Block id="assistant" title="Assistant" note={`${data.questions} questions figées avant les corrections, sur ${data.dossiers} dossiers et ${data.contrats} contrats d’essai. ${data.modele}, sur ce poste. Mesure du ${date(data.date)}.`}>
     <div className="pair">
       <figure><figcaption><b>Réponses justes par type de question</b></figcaption>
         {Object.entries(main.familles).map(([key, count]) => <div className="bar-row" key={key} title={`${kinds[key] ?? key} : ${of(count)}`}>
