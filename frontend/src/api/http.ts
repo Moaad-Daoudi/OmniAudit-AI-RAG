@@ -101,11 +101,23 @@ export type Quality = {
 
 export type Contract = { id: string; fournisseur: string; document_id: string; nom: string }
 export type Zone = { left: number; top: number; width: number; height: number }
-export type Citation = { article: string; extrait: string; page: number; zones: Zone[] }
-export type Answer = {
-  question: string; contrat: string; document_id: string; trouve: boolean; reponse: string | null
-  citations: Citation[]; modele: string; duree_ms: number
+
+/** Une preuve que l’assistant a ouverte, telle que la personne peut la relire. */
+export type Source = {
+  id: string; genre: 'contrat' | 'piece' | 'dossier' | 'liste' | 'historique' | 'calcul' | 'regle' | 'courrier'
+  titre: string; texte: string; extraits: string[]; dossier_id: string | null; piece_id: string | null
+  contrat: string | null; article: string | null; page: number | null; zones: Zone[]
 }
+export type Scope = { dossier?: string; contrat?: string }
+export type Reply = {
+  question: string; trouve: boolean; reponse: string; motif: string | null; sources: Source[]; consultees: Source[]
+  courrier: { dossier_id: string; objet: string; corps: string } | null
+  etapes: { outil: string; demande: string; resultat: string; refus: boolean; duree_ms: number }[]
+  modele: string; duree_ms: number
+}
+
+/** La plateforme demande un compte : elle est ouverte depuis un autre poste. */
+export class SignInNeeded extends Error {}
 
 export class HttpApi {
   private token = ''
@@ -147,7 +159,8 @@ export class HttpApi {
     if (!login && token && token !== this.token) throw Error(expired)
     if (response.status === 401) {
       if (!login && token) this.expire()
-      throw Error(login ? 'E-mail ou mot de passe incorrect.' : expired)
+      if (login) throw Error('E-mail ou mot de passe incorrect.')
+      throw new SignInNeeded(expired)
     }
     if (!response.ok) {
       const data = await response.json().catch(() => null)
@@ -196,8 +209,8 @@ export class HttpApi {
     return this.read<Contract[]>(root + '/contrats')
   }
 
-  ask(contract: string, question: string) {
-    return this.read<Answer>(root + '/contrats/' + encodeURIComponent(contract) + '/questions', json({ question }))
+  assistant(question: string, scope: Scope, echanges: { question: string; reponse: string }[]) {
+    return this.read<Reply>(root + '/assistant', json({ question, ...scope, echanges }))
   }
 
   journal(filters: Filters, page: number) {

@@ -232,12 +232,12 @@ def seen_numbers(text: str) -> set[Decimal]:
 
 
 MOTIFS = {
-    "pas_dans_les_documents": "Je n'ai pas trouvé de réponse dans les documents que tu peux consulter.",
-    "introuvable": "Je ne trouve pas ce dossier, ce fournisseur ou ce contrat parmi ceux que tu peux consulter.",
-    "action_reservee": "Je peux chercher, calculer et préparer un courrier, mais je n'agis pas à ta place : "
+    "pas_dans_les_documents": "Je n'ai pas trouvé de réponse dans les documents que vous pouvez consulter.",
+    "introuvable": "Je ne trouve pas ce dossier, ce fournisseur ou ce contrat parmi ceux que vous pouvez consulter.",
+    "action_reservee": "Je peux chercher, calculer et préparer un courrier, mais je n'agis pas à votre place : "
     "approuver, rejeter, modifier, payer ou envoyer reste une décision humaine, dans l'écran du dossier.",
     "hors_sujet": "Cette question ne porte pas sur les dossiers, les contrats ou les contrôles de la plateforme.",
-    "question_imprecise": "Je ne sais pas de quel dossier ou de quel contrat il s'agit. Donne le numéro de facture, le fournisseur ou la référence du contrat.",
+    "question_imprecise": "Je ne sais pas de quel dossier ou de quel contrat il s'agit. Donnez le numéro de facture, le fournisseur ou la référence du contrat.",
 }
 
 
@@ -396,7 +396,7 @@ class Desk:
             return close[0]
         if close:
             names = ", ".join(f"{d.nom} ({d.fournisseur})" for d in close[:8])
-            raise ToolError(f"Plusieurs dossiers correspondent : {names}. Donne le numéro de facture.")
+            raise ToolError(f"Plusieurs dossiers correspondent : {names}. Donnez le numéro de facture.")
         raise ToolError("Aucun dossier consultable ne porte ce nom. Vérifie avec lister_dossiers.")
 
     def contract(self, name: str | None) -> str:

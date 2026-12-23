@@ -29,7 +29,7 @@ export default function Parcours({ api }: { api: HttpApi }) {
     return { ...data, read: documents.map((piece, i) => ({ piece, result: extractions[i] })) }
   }, [api, id])
   return <>
-    <div className="heading case-links"><Link to={'/dossiers/' + id}><ArrowLeft size={16}/> Retour au dossier</Link></div>
+    <div className="case-links"><Link to={'/dossiers/' + id}><ArrowLeft size={16}/>Retour au dossier</Link></div>
     {reading && <Reading api={api} piece={reading} close={() => setReading(undefined)}/>}
     <Remote load={load}>{({ item, progress, history, report, read }) => {
       const trace = (name: string) => report?.trace?.find(t => t.agent_name.startsWith(name))
@@ -41,7 +41,7 @@ export default function Parcours({ api }: { api: HttpApi }) {
       const decision = history.decisions.filter(d => d.report_version === item.version).at(-1)
       return <>
         <div className="heading"><div><h1>Parcours du dossier</h1>
-          <p>{item.supplier} · Ce que la plateforme a fait, étape par étape, avec ses vrais résultats.</p></div></div>
+          <p>{item.supplier}. Ce que la plateforme a fait, étape par étape, avec ses vrais résultats.</p></div></div>
         <ol className="parcours">
           <Stage title="Lire les pièces" how="Lecture du texte ou OCR, puis règles et modèle entraîné"
             time={reader.length ? seconds(reader.reduce((a, b) => a + b, 0)) : null} done={!!read.length}>
@@ -85,11 +85,11 @@ export default function Parcours({ api }: { api: HttpApi }) {
           </Stage>
 
           <Stage title="Décider" how="Toujours une personne, jamais la plateforme" done={!!decision}>
-            {decision ? <><p><b>{choices[decision.decision]}</b> · {timestamp(decision.created_at)}</p><blockquote>{decision.motif}</blockquote></>
+            {decision ? <><p><b>{choices[decision.decision]}</b>, le {timestamp(decision.created_at)}</p><blockquote>{decision.motif}</blockquote></>
               : <p>{report ? 'En attente de l’approbateur.' : 'Possible après le contrôle.'}</p>}
           </Stage>
         </ol>
-        {report && <p>Contrôle du {timestamp(report.metadata.generated_at)} · règles version {report.metadata.rules_version ?? missing}</p>}
+        {report && <p>Contrôle du {timestamp(report.metadata.generated_at)}, règles version {report.metadata.rules_version ?? missing}</p>}
       </>
     }}</Remote>
   </>

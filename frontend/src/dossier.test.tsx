@@ -29,7 +29,7 @@ const viewer = (pieces: unknown[], page = async () => new Blob()) =>
 it('montre les pièces à plat et l’écart en toutes lettres quand la 3D est impossible', async () => {
   viewer(read)
   const section = await screen.findByRole('region', { name: 'Pièces du dossier en 3D' })
-  expect(section.textContent).toContain('Quantité · JOINT-T40')
+  expect(section.textContent).toContain('Quantité, JOINT-T40')
   expect(section.textContent).toContain('100 → 100 → 110')
   expect(screen.getByRole('button', { name: 'Facture' }).getAttribute('aria-pressed')).toBe('false')
   expect(section.textContent).not.toContain('Glissez pour tourner')

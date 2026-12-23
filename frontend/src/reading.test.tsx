@@ -32,7 +32,7 @@ it('place chaque valeur sur la page et explique les doutes', () => {
   expect(number).toMatchObject({ label: 'N° de facture', shown: 'FAC-12', box: { left: 10, top: 10, width: 10, height: 2 } })
   expect(number.reason).toBe('Autre lecture : « N° FAC-12 ». Les règles et le modèle ne sont pas d’accord.')
   expect(due).toMatchObject({ shown: '—', status: 'missing', box: null, reason: null })
-  expect([quantityOrTotal.label, last.label]).toEqual(['Total TTC', 'Ligne 1 · Quantité'])
+  expect([quantityOrTotal.label, last.label]).toEqual(['Total TTC', 'Ligne 1, Quantité'])
 })
 
 it('relie la liste à la zone imprimée', async () => {
@@ -46,9 +46,9 @@ it('relie la liste à la zone imprimée', async () => {
   expect(zone.getAttribute('aria-pressed')).toBe('true')
   expect(document.body.textContent).not.toContain('english')
   expect(screen.getByText('Échéance')).toBeTruthy()
-  expect(screen.queryByLabelText('Ligne 1 · Quantité : 3')).toBeNull()
+  expect(screen.queryByLabelText('Ligne 1, Quantité : 3')).toBeNull()
   fireEvent.click(screen.getByText(/Lignes de la pièce/))
-  expect(screen.getByLabelText('Ligne 1 · Quantité : 3')).toBeTruthy()
+  expect(screen.getByLabelText('Ligne 1, Quantité : 3')).toBeTruthy()
 })
 
 it('dit pourquoi un contrat n’a pas de champs', async () => {

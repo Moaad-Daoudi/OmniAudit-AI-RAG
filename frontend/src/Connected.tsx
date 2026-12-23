@@ -5,24 +5,24 @@ import {
   LayoutDashboard, MessageCircleQuestionMark, Scale, Users,
 } from 'lucide-react'
 import { demoPortfolio, type Portfolio, type Row } from './api'
-import { HttpApi, type Account, type Summary } from './api/http'
+import { HttpApi, SignInNeeded, type Account, type Summary } from './api/http'
 import { date, metrics, risks } from './model'
 import { amount, missing, Remote, timestamp, useAction } from './remote'
 import type { Command } from './commands'
+import Assistant from './Assistant'
 import Tools from './Tools'
 import { Brand } from './Brand'
 import Landing from './Landing'
 import { AiStatus, HealthView, RulesView } from './System'
-import Case from './Case'
+import Case, { tones } from './Case'
+import { summaryPetals } from './controls'
+import { petals } from './engraving'
+import Gravure, { Mini } from './Gravure'
 import { Pieces } from './Pieces'
-import './experience.css'
-import './controls.css'
-import './connected.css'
 
 const Charts = lazy(() => import('./Charts'))
 const Parcours = lazy(() => import('./Parcours'))
 const Quality = lazy(() => import('./Quality'))
-const Questions = lazy(() => import('./Questions'))
 
 const statuses = [
   'À traiter',
@@ -36,8 +36,8 @@ const statuses = [
 type Entry = readonly [path: string, label: string, icon: typeof LayoutDashboard]
 const audits: Entry = ['/cockpit', 'Tableau de bord', LayoutDashboard]
 const dossiers: Entry = ['/dossiers', 'Dossiers', FolderOpen]
-const contrats: Entry = ['/contrats', 'Fournisseurs et contrats', BookOpen]
-const questions: Entry = ['/questions', 'Questions au contrat', MessageCircleQuestionMark]
+const contrats: Entry = ['/contrats', 'Contrats', BookOpen]
+const assistant: Entry = ['/assistant', 'Assistant', MessageCircleQuestionMark]
 const regles: Entry = ['/regles', 'Règles et tolérances', Scale]
 const qualite: Entry = ['/qualite', 'Qualité de l’IA', ChartNoAxesColumn]
 const sante: Entry = ['/sante', 'État du système', Activity]
@@ -45,17 +45,17 @@ const sante: Entry = ['/sante', 'État du système', Activity]
 /** Un groupe par question que se pose l'utilisateur ; chaque page n'apparaît qu'une fois. */
 const roleMenus: Record<Account['role'], readonly (readonly [string, readonly Entry[]])[]> = {
   analyste: [
-    ['Audits', [audits, dossiers]],
-    ['Références', [questions, contrats, regles, qualite]],
+    ['Audits', [audits, dossiers, assistant]],
+    ['Références', [contrats, regles, qualite]],
   ],
   approbateur: [
-    ['Décisions', [['/approbations', 'À approuver', CircleCheckBig], audits, dossiers]],
-    ['Contrôle', [questions, regles, qualite, ['/journal', 'Journal', History]]],
+    ['Décisions', [['/approbations', 'À approuver', CircleCheckBig], audits, dossiers, assistant]],
+    ['Contrôle', [regles, qualite, ['/journal', 'Journal', History]]],
   ],
   admin: [
     ['Système', [sante, qualite, ['/utilisateurs', 'Utilisateurs et rôles', Users], ['/journal', 'Journal', History]]],
-    ['Audits', [audits, dossiers]],
-    ['Références', [questions, contrats, regles]],
+    ['Audits', [audits, dossiers, assistant]],
+    ['Références', [contrats, regles]],
   ],
 }
 
@@ -68,16 +68,7 @@ function toChartRows(rows: Summary[]): Row[] {
   }))
 }
 
-function StatusBadge({ status }: { status: string }) {
-  const tone = status.startsWith('Conforme')
-    ? 'green'
-    : status.includes('non justifié') || status.startsWith('Erreur')
-      ? 'red'
-      : status === 'À vérifier'
-        ? 'amber'
-        : 'blue'
-  return <span className={'badge ' + tone}>{status}</span>
-}
+const StatusBadge = ({ status }: { status: string }) => <span className={'badge ' + tones(status)}>{status.replace(' — ', ', ')}</span>
 
 /** Avec `page`, seul le contenu est remplacé : le menu reste utilisable. */
 class Boundary extends Component<{ children: ReactNode; page?: boolean }> {
@@ -106,7 +97,9 @@ export default function Connected() {
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const navigate = useNavigate()
-  const [api] = useState(() => new HttpApi(setError))
+  /** « Demandé » : la plateforme exige un compte ; « ouvert » : la personne s’est connectée. */
+  const [session, setSession] = useState<'locale' | 'demandée' | 'ouverte'>('locale')
+  const [api] = useState(() => new HttpApi(message => { setAccount(undefined); setSession('demandée'); setError(message) }))
 
   useEffect(() => {
     demoPortfolio().then(setLandingData).catch(() => {})
@@ -117,7 +110,11 @@ export default function Connected() {
     setError('')
     api.switchRole(role).then(
       acc => { if (active) setAccount(acc) },
-      e => { if (active) setError(e instanceof Error ? e.message : 'Plateforme locale indisponible.') },
+      e => {
+        if (!active) return
+        if (e instanceof SignInNeeded) setSession('demandée')
+        else setError(e instanceof Error ? e.message : 'Plateforme locale indisponible.')
+      },
     )
     return () => { active = false }
   }, [api, role, attempt])
@@ -136,7 +133,7 @@ export default function Connected() {
     ...items.map(([path, label]) => [path, label] as const),
     ...(role === 'approbateur' ? [] : [['/nouveau', 'Nouveau dossier'] as const]),
     ...(role === 'admin' ? [] : [['/sante', 'État du système'] as const]),
-    ['/', 'Présentation en 3D'],
+    ['/', 'Présentation'],
   ], [items, role])
 
   const pageTitle = pathname === '/'
@@ -154,7 +151,7 @@ export default function Connected() {
       <Landing
         data={landingData}
         home="/cockpit"
-        tools={<Tools list={commands} landing />}
+        tools={<Tools list={commands}/>}
       />
     ) : <main role="status">Chargement…</main>
   }
@@ -165,7 +162,13 @@ export default function Connected() {
     {!account ? (
       <main className="signin"><div className="sheet stack">
         <Brand/>
-        {error ? <>
+        {session === 'demandée' ? <SignIn message={error} enter={async (email, password) => {
+          const found = await api.login(email, password)
+          setError('')
+          setSession('ouverte')
+          setRole(found.role)
+          setAccount(found)
+        }}/> : error ? <>
           <p role="alert">{error}</p>
           <button className="primary" onClick={() => setAttempt(a => a + 1)}>Réessayer</button>
         </> : <p role="status">Chargement de la plateforme locale…</p>}
@@ -173,6 +176,7 @@ export default function Connected() {
     ) : <>
       <aside>
         <Brand/>
+        <Tools list={commands}/>
         {create && <Link to="/nouveau" className="primary new-case"><FolderPlus size={17}/>Nouveau dossier</Link>}
         <nav aria-label="Menu principal">
           {roleMenus[role].map(([group, entries]) => <section key={group}>
@@ -182,30 +186,28 @@ export default function Connected() {
             ))}
           </section>)}
         </nav>
-        <Link className="explore" to="/">Présentation en 3D</Link>
-        <AiStatus api={api}/>
-      </aside>
-      <div className="workspace">
-        <header>
-          <span className="crumb"><b>{pageTitle}</b></span>
-          <Tools list={commands} landing={false}/>
-          <label className="role-switch">
-            Rôle
+        <div className="aside-foot">
+          {session === 'ouverte' ? <p className="role-switch">{account.email}
+            <button type="button" onClick={() => { api.logout(); setAccount(undefined); setSession('demandée') }}>Se déconnecter</button></p>
+          : <label className="role-switch">Rôle
             <select title={account.email} value={role} onChange={e => changeRole(e.target.value as Account['role'])}>
               <option value="analyste">Analyste</option>
               <option value="approbateur">Approbateur</option>
               <option value="admin">Admin</option>
             </select>
-          </label>
-        </header>
+          </label>}
+          <AiStatus api={api}/>
+        </div>
+      </aside>
+      <div className="workspace">
         <main><Boundary key={pathname} page><Suspense fallback={<p role="status">Chargement…</p>}><Routes>
           <Route path="/cockpit" element={<Dashboard key={role} api={api} create={!!create} overview title="Tableau de bord"/>}/>
           <Route path="/dossiers" element={<Dashboard key={role + '-d'} api={api} create={!!create} overview={false} title="Dossiers"/>}/>
           <Route path="/atelier" element={<AtelierRedirect key={role} api={api}/>}/>
           <Route path="/atelier/:id" element={<Case key={role + '-a'} api={api} account={account}/>}/>
           <Route path="/approbations" element={<Approvals key={role} api={api}/>}/>
-          <Route path="/contrats" element={<ContractsView key={role} api={api} title="Fournisseurs et contrats"/>}/>
-          <Route path="/fournisseurs" element={<ContractsView key={role + '-f'} api={api} title="Fournisseurs et contrats"/>}/>
+          <Route path="/contrats" element={<ContractsView key={role} api={api} title="Contrats fournisseurs"/>}/>
+          <Route path="/fournisseurs" element={<ContractsView key={role + '-f'} api={api} title="Contrats fournisseurs"/>}/>
           <Route path="/regles" element={<RulesView api={api}/>}/>
           <Route path="/sante" element={<HealthView api={api}/>}/>
           <Route path="/utilisateurs" element={<UsersView api={api} currentId={account.id}/>}/>
@@ -213,13 +215,30 @@ export default function Connected() {
           <Route path="/dossiers/:id" element={<Case key={role} api={api} account={account}/>}/>
           <Route path="/dossiers/:id/parcours" element={<Parcours api={api}/>}/>
           <Route path="/qualite" element={<Quality api={api}/>}/>
-          <Route path="/questions" element={<Questions key={role} api={api}/>}/>
+          <Route path="/assistant" element={<Assistant key={role} api={api}/>}/>
           <Route path="/journal" element={<Journal key={role} api={api} title="Journal"/>}/>
           <Route path="*" element={<Navigate to="/cockpit" replace/>}/>
         </Routes></Suspense></Boundary></main>
       </div>
     </>}
   </div></Boundary>
+}
+
+/** Demandé seulement quand la plateforme est ouverte depuis un autre poste. */
+function SignIn({ message, enter }: { message: string; enter: (email: string, password: string) => Promise<void> }) {
+  const { run, busy, notice } = useAction()
+  return <form className="stack" onSubmit={e => {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    run('Connexion', () => enter(String(data.get('email')), String(data.get('password'))))
+  }}>
+    <h1>Connexion</h1>
+    {message && !notice && <p role="alert">{message}</p>}
+    <label>E-mail<input name="email" type="email" autoComplete="username" required autoFocus/></label>
+    <label>Mot de passe<input name="password" type="password" autoComplete="current-password" required/></label>
+    {notice}
+    <button className="primary" disabled={busy}>Se connecter</button>
+  </form>
 }
 
 function AtelierRedirect({ api }: { api: HttpApi }) {
@@ -275,19 +294,39 @@ const needsAttention = (r: Summary) => isRisky(r)
 
 function DossierTable({ rows }: { rows: Summary[] }) {
   if (!rows.length) return <p>Aucun dossier pour ces critères.</p>
-  return <table><thead><tr>{['Fournisseur et dossier', 'Pièces', 'Contrat', 'Création', 'Statut', 'Risque', 'Montant HT', 'Pénalité'].map(t =>
+  return <table><thead><tr>{['Fournisseur et contrat', 'Pièces', 'Création', 'Statut', 'Risque', 'Montant HT', 'Pénalité'].map(t =>
     <th key={t}>{t}</th>)}</tr></thead><tbody>
     {rows.map(row => <tr key={row.id}>
-      <td><Link to={'/dossiers/' + row.id}><b>{row.supplier}</b><br/><small title={row.id}>N° {row.id.slice(0, 8)}</small></Link></td>
+      <td><Link className="case-link" to={'/dossiers/' + row.id}><Mini id={row.id} size={42} list={summaryPetals(row.types, row.status)}/>
+        <span><b>{row.supplier}</b><small title={'Dossier ' + row.id}>{row.contrat ?? 'Sans contrat'}</small></span></Link></td>
       <td>{row.pieces && <Pieces types={row.pieces}/>}</td>
-      <td><code>{row.contrat ?? missing}</code></td>
       <td>{date(row.date)}</td>
       <td><StatusBadge status={row.status}/></td>
-      <td>{row.risk ? <span className={row.risk}>{risks[row.risk]}</span> : missing}</td>
+      <td className="once">{row.risk ? <span className={row.risk}>{risks[row.risk]}</span> : '–'}</td>
       <td>{amount(row, 'symbol')}</td>
-      <td>{row.penalty == null ? missing : (row.penalty / 100).toLocaleString('fr-FR') + ' %'}</td>
+      <td className="once">{row.penalty == null ? '–' : (row.penalty / 100).toLocaleString('fr-FR') + ' %'}</td>
     </tr>)}
   </tbody></table>
+}
+
+/** Tout le portefeuille en une gravure : un pétale par dossier, déformé et rouge là où il faut regarder. */
+function Lead({ rows, urgent }: { rows: Summary[]; urgent: Summary[] }) {
+  const navigate = useNavigate()
+  const list = useMemo(() => petals(rows.map(r => {
+    const count = r.types.reduce((a, b) => a + b, 0), refused = r.status.includes('non justifié')
+    return { d: count ? Math.min(2, .6 + .35 * count) : needsAttention(r) ? .5 : 0, h: refused || isRisky(r) ? 1 : needsAttention(r) ? .45 : 0, label: r.supplier }
+  })), [rows])
+  const direct = rows.length <= 12
+  return <section className="lead" aria-label="Situation générale">
+    <div>
+      <h2>{urgent.length ? `${urgent.length} dossier${urgent.length > 1 ? 's' : ''} à regarder en premier` : 'Rien ne vous attend'}</h2>
+      <p>{urgent.length ? `Sur ${rows.length} dossier${rows.length > 1 ? 's' : ''}. Un écart, un doute de lecture ou un risque élevé demande une personne.`
+        : `${rows.length} dossier${rows.length > 1 ? 's' : ''} sans écart à régler.`}</p>
+      <Link className="primary" to={urgent.length ? '/dossiers/' + urgent[0].id : '/dossiers'}>{urgent.length ? 'Ouvrir ' + urgent[0].supplier : 'Voir les dossiers'}<ArrowRight size={16}/></Link>
+    </div>
+    <Gravure id="portefeuille" list={list} strands={14} tags={direct && rows.length > 2} choose={direct ? i => { if (rows[i]) navigate('/dossiers/' + rows[i].id) } : undefined}
+      label={`Gravure du portefeuille : ${urgent.length} dossier(s) en relief sur ${rows.length}`}/>
+  </section>
 }
 
 function Dashboard({ api, create, overview, title }: { api: HttpApi; create: boolean; overview: boolean; title: string }) {
@@ -322,22 +361,15 @@ function Dashboard({ api, create, overview, title }: { api: HttpApi; create: boo
       </div>
       const urgent = rows.filter(needsAttention).sort((a, b) => Number(isRisky(b)) - Number(isRisky(a)))
       return <>
-        {overview && <section className="lead" aria-label="Indicateurs clés">
-          <div>
-            <h2>{urgent.length ? `${urgent.length} dossier${urgent.length > 1 ? 's' : ''} à regarder en premier` : 'Rien ne vous attend'}</h2>
-            <p>{urgent.length ? `Sur ${rows.length} dossier${rows.length > 1 ? 's' : ''}. Un écart, un doute de lecture ou un risque élevé demande une personne.`
-              : `${rows.length} dossier${rows.length > 1 ? 's' : ''} sans écart à régler.`}</p>
-            <Link className="primary" to={urgent.length ? '/dossiers/' + urgent[0].id : '/dossiers'}>{urgent.length ? 'Ouvrir ' + urgent[0].supplier : 'Voir les dossiers'}<ArrowRight size={16}/></Link>
-          </div>
-          <dl>
-            <div><dt>Montant à risque, HT</dt><dd>{totals(visible.filter(isRisky))}</dd></div>
-            <div><dt>Montant cumulé, HT{period && ', mois choisi'}</dt><dd>{totals(visible)}</dd></div>
-            <div><dt>Pénalité maximale par dossier</dt><dd>{(k.penalty / 100).toLocaleString('fr-FR')} %</dd></div>
-            <div><dt>Valeurs lues à vérifier</dt><dd>{k.uncertain} <small>sur {k.fields}</small></dd></div>
-          </dl>
-        </section>}
+        {overview && <Lead rows={rows} urgent={urgent}/>}
+        {overview && <dl className="ledger">
+          <div data-tone={visible.some(isRisky) ? 'red' : undefined}><dt>Montant à risque, HT</dt><dd>{totals(visible.filter(isRisky))}</dd></div>
+          <div><dt>Montant cumulé, HT{period && ', mois choisi'}</dt><dd>{totals(visible)}</dd></div>
+          <div><dt>Pénalité maximale par dossier</dt><dd>{(k.penalty / 100).toLocaleString('fr-FR')} %</dd></div>
+          <div data-tone={k.uncertain ? 'amber' : undefined}><dt>Valeurs lues à vérifier</dt><dd>{k.uncertain} <small>sur {k.fields}</small></dd></div>
+        </dl>}
         {overview && <div className="sheet scroll">
-          <div className="line"><h2>À traiter en priorité <small>({urgent.length})</small></h2><Link to="/dossiers">Voir tous les dossiers</Link></div>
+          <div className="line"><h2>À traiter en priorité <small>{urgent.length}</small></h2><Link to="/dossiers">Voir tous les dossiers</Link></div>
           {urgent.length ? <DossierTable rows={urgent.slice(0, 5)}/> : <p>Rien d’urgent : aucun écart ni pièce à vérifier.</p>}
         </div>}
         {!overview && <div className="statuses">
@@ -373,13 +405,12 @@ function Approvals({ api }: { api: HttpApi }) {
     <Remote load={load}>{rows => {
       const pending = rows.filter(needsAttention)
       return <>
-        <div className="tiles indicators">
-          <div className="sheet"><strong>{pending.length}</strong>À décider</div>
-          <div className="sheet"><strong>{rows.filter(r => r.status === 'Écart non justifié détecté').length}</strong>Écarts non justifiés</div>
-          <div className="sheet"><strong>{rows.filter(r => r.status === 'Écart contractuellement justifié').length}</strong>Justifiés contrat</div>
-          <div className="sheet"><strong>{rows.filter(r => r.status === 'Conforme — à approuver').length}</strong>Conformes</div>
-        </div>
-        <div className="sheet scroll"><h2>File d’approbation prioritaire ({pending.length})</h2><DossierTable rows={pending}/></div>
+        <dl className="ledger">
+          <div><dt>À décider</dt><dd>{pending.length}</dd></div>
+          {([['Écarts non justifiés', 'Écart non justifié détecté'], ['Écarts admis par le contrat', 'Écart contractuellement justifié'], ['Conformes', 'Conforme — à approuver']] as const).map(([label, status]) =>
+            <div key={status}><dt>{label}</dt><dd>{rows.filter(r => r.status === status).length}</dd></div>)}
+        </dl>
+        <div className="sheet scroll"><h2>File d’approbation</h2><DossierTable rows={pending}/></div>
       </>
     }}</Remote>
   </>
@@ -399,15 +430,15 @@ function ContractsView({ api, title }: { api: HttpApi; title: string }) {
       }
       const list = [...grouped.values()]
       return <div className="sheet scroll">
-        <h2>{list.length} couple(s) fournisseur / contrat actifs</h2>
+        <h2>{list.length} contrat{list.length > 1 && 's'} fournisseur</h2>
         {!list.length ? <p>Aucun fournisseur ou contrat enregistré pour le moment.</p> : (
           <table><thead><tr><th>Fournisseur</th><th>Référence contrat</th><th>Dossiers liés</th><th>Dernier statut</th><th>Action</th></tr></thead><tbody>
             {list.map(item => <tr key={item.supplier + item.contrat}>
               <td><b>{item.supplier}</b></td>
-              <td><code>{item.contrat}</code></td>
+              <td>{item.contrat}</td>
               <td>{item.count}</td>
               <td><StatusBadge status={item.status}/></td>
-              <td><Link to={'/dossiers/' + item.latest}>Ouvrir le dossier</Link>{item.contrat !== missing && <> · <Link to={'/questions?contrat=' + item.contrat}>Poser une question</Link></>}</td>
+              <td className="links"><Link to={'/dossiers/' + item.latest}>Ouvrir le dossier</Link>{item.contrat !== missing && <Link to={'/assistant?contrat=' + item.contrat}>Interroger le contrat</Link>}</td>
             </tr>)}
           </tbody></table>
         )}
@@ -424,10 +455,10 @@ function UsersView({ api, currentId }: { api: HttpApi; currentId: string }) {
     <div className="heading"><h1>Utilisateurs et rôles</h1></div>
     {notice}
     <Remote load={load}>{data => <div className="sheet scroll">
-      <h2>{data.total} compte(s) locaux enregistrés</h2>
+      <h2>{data.total} compte{data.total > 1 && 's'}</h2>
       <table><thead><tr><th>E-mail</th><th>Rôle</th><th>Permissions</th><th>Statut</th></tr></thead><tbody>
         {data.items.map(u => <tr key={u.id}>
-          <td><b>{u.email}</b>{u.id === currentId && <small> (actif)</small>}</td>
+          <td><b>{u.email}</b>{u.id === currentId && <small>Compte en cours</small>}</td>
           <td>
             <select
               disabled={busy || u.id === currentId}
@@ -442,7 +473,7 @@ function UsersView({ api, currentId }: { api: HttpApi; currentId: string }) {
               <option value="admin">admin</option>
             </select>
           </td>
-          <td><small>{u.permissions.join(' · ')}</small></td>
+          <td><small>{u.permissions.join(', ')}</small></td>
           <td>{u.active ? 'Actif' : 'Désactivé'}</td>
         </tr>)}
       </tbody></table>
@@ -489,13 +520,13 @@ function Journal({ api, title }: { api: HttpApi; title: string }) {
   const go = (n: number) => change({ ...Object.fromEntries(params), page: String(n) })
   return <><h1>{title}</h1><Filters journal/>
     <Remote load={load}>{data => <div className="sheet scroll">
-      <div className="flow"><h2>{data.total} événements</h2>
-        <button disabled={page <= 1} onClick={() => go(page - 1)}>Précédent</button>
-        <button disabled={page * data.page_size >= data.total} onClick={() => go(page + 1)}>Suivant</button>
+      <div className="heading"><h2>{data.total} événements</h2>
+        <div className="flow"><button disabled={page <= 1} onClick={() => go(page - 1)}>Précédent</button>
+          <button disabled={page * data.page_size >= data.total} onClick={() => go(page + 1)}>Suivant</button></div>
       </div>
       <table><thead><tr><th>Date</th><th>Action</th><th>Dossier</th><th>Acteur</th></tr></thead>
         <tbody>{data.items.map(event => <tr key={event.id}><td>{timestamp(event.created_at)}</td><td>{event.action}</td>
-          <td>{event.dossier_id ? <Link to={'/dossiers/' + event.dossier_id}>{event.dossier_id}</Link> : missing}</td>
-          <td>{event.user_id ?? missing}</td></tr>)}</tbody></table>
+          <td>{event.dossier_id ? <Link to={'/dossiers/' + event.dossier_id} title={event.dossier_id}>{'N° ' + event.dossier_id.slice(0, 8)}</Link> : missing}</td>
+          <td title={event.user_id ?? undefined}>{event.user_id?.slice(0, 8) ?? missing}</td></tr>)}</tbody></table>
     </div>}</Remote></>
 }

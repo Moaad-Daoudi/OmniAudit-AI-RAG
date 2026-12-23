@@ -3,7 +3,7 @@ import { displayAmount } from './amount'
 import { demoPortfolio, type Row } from './api'
 import { matches } from './commands'
 import { metrics } from './model'
-import { twin } from './twin'
+import { controls } from './controls'
 
 it('place chaque preuve du dossier de démonstration dans sa page', async () => {
   const { docs, report } = await demoPortfolio()
@@ -35,8 +35,27 @@ it('garde la pénalité la plus forte au lieu d’additionner des taux', () => {
   expect(metrics([])).toMatchObject({ amount: 0, risk: 0, penalty: 0, types: [0, 0, 0] })
 })
 it('présente les valeurs exactes des écarts de démonstration', async () => {
-  const data = await demoPortfolio()
-  const model = twin(data)
-  expect(model.contract).toBe(data.report.contract_id)
-  expect(model.findings.map(f => f.value)).toEqual(['+5,04 %', '+10,00 %', '+5 jours'])
+  const { docs, report } = await demoPortfolio()
+  const rows = controls(docs, report, 'EUR')
+  expect(rows.map(r => [r.name, r.detail, r.gap, r.verdict])).toEqual([
+    ['Prix', 'Roulement à billes 6204', '+5,04 %', 'Refusé, plafond 3 %'],
+    ['Prix', 'Joint torique 40 mm', '0', 'Rien à signaler'],
+    ['Prix', 'Vis tête hexagonale M8x30', '0', 'Rien à signaler'],
+    ['Quantité', 'Roulement à billes 6204', '0', 'Rien à signaler'],
+    ['Quantité', 'Joint torique 40 mm', '+10,00 %', 'Refusé'],
+    ['Quantité', 'Vis tête hexagonale M8x30', '0', 'Rien à signaler'],
+    ['Date de livraison', '', '+5 jours', 'Pénalité due, 2,50 %'],
+  ])
+  expect(Object.values(rows[4].cells).map(c => c.text)).toEqual(['100', '100', '110'])
+  expect(rows[0].cells.invoice!.text).toBe('12,50')
+  // Chaque valeur garde sa place sur la page, et seuls les écarts déforment la gravure.
+  for (const r of rows) for (const c of Object.values(r.cells)) expect(c.place!.left + c.place!.width).toBeLessThanOrEqual(100)
+  expect(rows.map(r => r.petal.d > 0)).toEqual(rows.map(r => !!r.finding))
+})
+it('signale une valeur absente et garde un écart sans ligne', async () => {
+  const { docs, report } = await demoPortfolio()
+  const lonely = { ...report.findings[0], discrepancy_id: 'D-9', type: 'duplicate_invoice', line_reference: null, contract_analysis: null, deltas: {} } as never
+  const rows = controls({ ...docs, goods_received_note: null }, { findings: [lonely], contract_penalties: {} }, 'EUR')
+  expect(rows.find(r => r.id === 'quantite-VIS-M8-30')).toMatchObject({ verdict: 'Valeur absente', tone: 'grey', gap: '', petal: { d: 0 } })
+  expect(rows.at(-1)).toMatchObject({ id: 'D-9', verdict: 'À régler', tone: 'red', petal: { h: 1 } })
 })

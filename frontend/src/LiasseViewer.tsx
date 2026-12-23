@@ -1,11 +1,25 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useReducedMotion } from 'motion/react'
 import type { HttpApi, Piece } from './api/http'
 import type { ExtractionResult } from './api/schemas'
-import { FlatLiasse, hasWebgl, SceneBoundary } from './Landing'
-import { leaf, order, threads, type LeafKey, type Read } from './liasse'
+import { leaf, order, threads, type Leaf, type PageKey, type Read } from './liasse'
 
 const Scene = lazy(() => import('./LiasseScene'))
+
+class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? this.props.fallback : this.props.children }
+}
+const hasWebgl = () => {
+  const gl = document.createElement('canvas').getContext('webgl2')
+  gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  return !!gl
+}
+/** Les mêmes pages sans 3D, côte à côte. */
+const Flat = ({ leaves }: { leaves: Leaf[] }) => <div className="flat-liasse">{leaves.map(l =>
+  <figure key={l.key} data-piece={l.key}><figcaption>{l.title}<span>{l.number}</span></figcaption>
+    <div style={{ aspectRatio: l.aspect / l.crop }}><img src={l.src} alt=""/></div></figure>)}</div>
 
 /** Les trois vraies pièces du dossier, à tourner et à écarter : un fil relie chaque valeur à la même valeur ailleurs. */
 export default function LiasseViewer({ api, read }: { api: HttpApi; read: { piece: Piece; result: ExtractionResult }[] }) {
@@ -14,8 +28,8 @@ export default function LiasseViewer({ api, read }: { api: HttpApi; read: { piec
   const [webgl, setWebgl] = useState(false)
   const [failed, setFailed] = useState(false)
   const [spread, setSpread] = useState(1)
-  const [focus, setFocus] = useState<LeafKey | null>(null)
-  const progress = useRef(2)
+  const [focus, setFocus] = useState<PageKey | null>(null)
+  const lost = useCallback(() => setWebgl(false), [])
   const complete = order.every(key => read.some(r => r.piece.type === key && r.result.document && r.result.pages.length))
 
   useEffect(() => {
@@ -41,12 +55,11 @@ export default function LiasseViewer({ api, read }: { api: HttpApi; read: { piec
   if (failed) return <p>L’image des pièces n’est pas disponible pour la vue en 3D.</p>
   if (!model) return <p role="status">Préparation de la vue en 3D…</p>
   const broken = model.threads.filter(t => t.off)
-  const flat = <FlatLiasse leaves={model.leaves}/>
+  const flat = <Flat leaves={model.leaves}/>
   return <section className="viewer" aria-label="Pièces du dossier en 3D">
     <div className="viewer-stage">
       {webgl ? <SceneBoundary fallback={flat}><Suspense fallback={null}>
-        <Scene free leaves={model.leaves} threads={model.threads} progress={progress} spread={spread} focus={focus}
-          choose={key => setFocus(key as LeafKey | null)} still={!!reduced} failed={() => setWebgl(false)}/>
+        <Scene leaves={model.leaves} threads={model.threads} spread={spread} focus={focus} choose={setFocus} still={!!reduced} failed={lost}/>
       </Suspense></SceneBoundary> : flat}
     </div>
     <div className="viewer-tools">

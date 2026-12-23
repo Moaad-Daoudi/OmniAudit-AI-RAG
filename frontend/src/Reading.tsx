@@ -51,7 +51,7 @@ function Sheet({ api, id, result }: { api: HttpApi; id: string; result: Extracti
   const list = (items: ReadField[]) => <ul>{items.map(f =>
     <li key={f.path}><button type="button" aria-pressed={active === f.path} data-tone={states[f.status].tone} onClick={() => choose(f)}>
       <span>{f.label}</span><b>{f.shown}</b>
-      <small>{states[f.status].label}{f.reason && ' · ' + f.reason}</small>
+      <small>{states[f.status].label}{f.reason && '. ' + f.reason}</small>
     </button></li>)}</ul>
 
   return <>

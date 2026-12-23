@@ -3,9 +3,9 @@ import { ArrowUpRight, Moon, Search, Sun, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { matches, type Command } from './commands'
 
-function useTheme(landing: boolean) {
+function useTheme() {
   const [choice,setChoice]=useState(()=>localStorage.getItem('trivium.theme'))
-  const dark=choice ? choice==='dark' : landing
+  const dark=choice==='dark'
   const changeTheme=()=>{
     const next=dark?'light':'dark'
     localStorage.setItem('trivium.theme',next)
@@ -18,15 +18,8 @@ function useTheme(landing: boolean) {
   return {dark, label, changeTheme}
 }
 
-export function ThemeButton() {
-  const {dark, label, changeTheme} = useTheme(false)
-  return <button type="button" aria-label={label} title={label} onClick={changeTheme}>
-    {dark ? <Sun size={18}/> : <Moon size={18}/>}
-  </button>
-}
-
-export default function Tools({list,landing}:{list:Command[],landing:boolean}){
-  const {dark, label, changeTheme} = useTheme(landing)
+export default function Tools({list}:{list:Command[]}){
+  const {dark, label, changeTheme} = useTheme()
   const dialog=useRef<HTMLDialogElement>(null)
   const input=useRef<HTMLInputElement>(null)
   const [query,setQuery]=useState('')
@@ -56,7 +49,7 @@ export default function Tools({list,landing}:{list:Command[],landing:boolean}){
   },[])
   useEffect(()=>{if(dialog.current?.open)document.getElementById('cmd-'+index)?.scrollIntoView({block:'nearest'})},[index,query])
   return <div className="tools">
-    <button aria-label="Rechercher une commande" aria-keyshortcuts="Control+k Meta+k" onClick={open}><Search size={17}/><kbd>Ctrl K</kbd></button>
+    <button aria-label="Rechercher une commande" aria-keyshortcuts="Control+k Meta+k" onClick={open}><Search size={16}/><span>Rechercher</span><kbd>Ctrl K</kbd></button>
     <button aria-label={label} title={label} onClick={changeTheme}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
     <dialog ref={dialog} aria-label="Palette de commandes"
       onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dialog.current?.close()}}}
@@ -80,8 +73,8 @@ export default function Tools({list,landing}:{list:Command[],landing:boolean}){
         {results.map(([url,name],i)=><li id={'cmd-'+i} key={url} role="option" aria-selected={i===index}
           onMouseDown={e=>e.preventDefault()} onClick={()=>run(url)}>{name}<ArrowUpRight size={16}/></li>)}
       </ul>
-      {!results.length&&<p role="status">Aucun résultat. Essayez « revue » ou « thème ».</p>}
-      <small>↑ ↓ Parcourir · Entrée Ouvrir · Échap Fermer</small></div>
+      {!results.length&&<p role="status">Aucun résultat. Essayez « dossier » ou « thème ».</p>}
+      <small>↑ ↓ pour parcourir, Entrée pour ouvrir, Échap pour fermer</small></div>
     </dialog>
   </div>
 }

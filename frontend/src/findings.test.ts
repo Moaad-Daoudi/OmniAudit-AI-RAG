@@ -28,9 +28,9 @@ it('dit ce que le contrat autorise face à ce qui est constaté', () => {
   expect(contractCheck({ contract_cap_percent: '3.00', observed_delta_percent: '5.04' }))
     .toBe('Le contrat plafonne la hausse à 3 % ; elle est de 5,04 %.')
   const late = { delay_days: '5', rate_percent_per_day: '0.5', cap_percent: '10', computed_penalty_percent: '2.50' }
-  expect(contractCheck(late)).toBe('5 jour(s) à 0,5 % par jour : 2,50 % de pénalité (plafond : 10 %).')
+  expect(contractCheck(late)).toBe('5 jours à 0,5 % par jour : 2,50 % de pénalité (plafond : 10 %).')
   expect(contractCheck({ ...late, delay_days: '30', computed_penalty_percent: '10.00' }))
-    .toBe('30 jour(s) à 0,5 % par jour : 10 % de pénalité, le plafond du contrat.')
+    .toBe('30 jours à 0,5 % par jour : 10 % de pénalité, le plafond du contrat.')
   expect(contractCheck(undefined)).toBeNull()
   expect(penalty({ contract_penalties: { 'D-003': late } } as unknown as AuditReport)).toBe('2,50')
 })

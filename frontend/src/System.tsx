@@ -28,7 +28,7 @@ export function aiMode({ services: list }: Health): { label: string; tone: strin
   if (used.some(s => s.ia.mode === 'simulee')) return modes.simulee
   if (!used.length || used.some(s => s.ia.mode !== 'reelle')) return modes.inconnue
   const names = [...new Set(used.map(s => s.ia.modele))].join(', ')
-  return { label: 'IA réelle · ' + names, tone: 'green' }
+  return { label: 'IA réelle, ' + names, tone: 'green' }
 }
 
 export function AiStatus({ api }: { api: HttpApi }) {
@@ -43,7 +43,7 @@ export function AiStatus({ api }: { api: HttpApi }) {
     const timer = window.setInterval(read, 60000)
     return () => { active = false; window.clearInterval(timer) }
   }, [api])
-  return <Link to="/sante" className="local ai-status" data-tone={mode?.tone}>
+  return <Link to="/sante" className="ai-status" data-tone={mode?.tone}>
     <Cpu size={18}/><span>{mode?.label ?? 'Vérification…'}<small>État du système</small></span>
   </Link>
 }

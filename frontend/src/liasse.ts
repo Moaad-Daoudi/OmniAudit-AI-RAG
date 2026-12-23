@@ -2,22 +2,19 @@ import type { Portfolio } from './api'
 import type { ExtractionResult, GoodsReceivedNote, Invoice, PurchaseOrder, TextField } from './api/schemas'
 import { readFields } from './fields'
 
-/** Chaque pièce garde la même couleur partout, comme les feuillets d’une liasse autocopiante. */
+/** Chaque pièce garde la même encre partout : dans la gravure, la table et la vue 3D. */
 export const tints = {
-  purchase_order: { paper: '#ffd94f', strip: '#f0b400' },
-  goods_received_note: { paper: '#93e6cf', strip: '#2fbf9c' },
-  invoice: { paper: '#ffa9c2', strip: '#f2648d' },
-  contract: { paper: '#5b2277', strip: '#7d3a9e' },
+  purchase_order: { paper: '#eef3f0', strip: '#0f2f2b' },
+  goods_received_note: { paper: '#ebf1f4', strip: '#3f6474' },
+  invoice: { paper: '#f6f0e2', strip: '#8a6a22' },
 } as const
-export type LeafKey = keyof typeof tints
-export type PageKey = Exclude<LeafKey, 'contract'>
+export type PageKey = keyof typeof tints
 export const order: PageKey[] = ['purchase_order', 'goods_received_note', 'invoice']
 
 /** Une zone de la page, en fractions de sa largeur et de sa hauteur. */
 export type Mark = { x: number; y: number; w: number; h: number }
 export type Leaf = { key: PageKey; title: string; number: string; src: string; aspect: number; crop: number; boxes: Mark[] }
 export type Thread = { id: string; label: string; off: boolean; stops: { key: PageKey; mark: Mark; value: string }[] }
-export type Clause = { article: string; page: number; quote: string }
 export type Read = {
   purchase_order: ExtractionResult & { document: PurchaseOrder }
   goods_received_note: ExtractionResult & { document: GoodsReceivedNote }
@@ -60,7 +57,7 @@ export function threads(read: Read): Thread[] {
         return mark && field?.value != null ? [{ key, mark, value: field.value }] : []
       })
       if (stops.length < 2) return []
-      return [{ id: label + reference, label: `${label} · ${reference}`, stops, off: new Set(stops.map(s => Number(s.value))).size > 1 }]
+      return [{ id: label + reference, label: `${label}, ${reference}`, stops, off: new Set(stops.map(s => Number(s.value))).size > 1 }]
     }
     return [
       ...build('Quantité', [['purchase_order', ordered?.quantity], ['goods_received_note', received?.quantity_received], ['invoice', line.quantity]]),
@@ -69,10 +66,6 @@ export function threads(read: Read): Thread[] {
   })
 }
 
-export function demoLiasse({ docs, report }: Portfolio) {
-  const clauses: Clause[] = report.findings.flatMap(f => f.contract_analysis!.citations.map(c => ({ article: c.clause_number, page: c.page, quote: c.quote })))
-  return {
-    leaves: order.map(key => leaf(key, docs[key], `/evidence/${key}-1.png`)),
-    threads: threads(docs), clauses, contract: report.contract_id ?? '',
-  }
-}
+export const demoLiasse = ({ docs }: Portfolio) => ({
+  leaves: order.map(key => leaf(key, docs[key], `/evidence/${key}-1.png`)), threads: threads(docs),
+})

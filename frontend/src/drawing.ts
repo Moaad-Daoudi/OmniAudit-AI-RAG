@@ -1,10 +1,10 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
-import { tints, type Clause, type Leaf, type Mark } from './liasse'
+import { tints, type Leaf, type Mark } from './liasse'
 
-/** Dessine les feuillets : la vraie page teintée, sous une bande perforée comme sur un carnet autocopiant. */
+/** Dessine les feuillets : la vraie page teintée, sous une bande perforée comme dans un classeur. */
 const WIDTH = 1240
 export const STRIP = .09 // hauteur de la bande, en fraction de la largeur
-export const INK = '#2a1038'
+const INK = '#0f2f2b'
 
 export type Drawn = { texture: CanvasTexture; ratio: number; marks?: CanvasTexture }
 
@@ -20,13 +20,13 @@ function finish(canvas: HTMLCanvasElement) {
   texture.anisotropy = 8
   return texture
 }
-function strip(ctx: CanvasRenderingContext2D, color: string, left: string, right: string, ink: string) {
+function strip(ctx: CanvasRenderingContext2D, color: string, left: string, right: string) {
   const h = STRIP * WIDTH
   ctx.fillStyle = color
   ctx.fillRect(0, 0, WIDTH, h)
-  ctx.fillStyle = ink
+  ctx.fillStyle = '#fff'
   ctx.textBaseline = 'middle'
-  ctx.font = '700 46px "Bricolage Grotesque", sans-serif'
+  ctx.font = '500 46px "Bricolage Grotesque", sans-serif'
   ctx.fillText(left, 84, h / 2 + 3)
   ctx.font = '500 32px Inter, sans-serif'
   ctx.textAlign = 'right'
@@ -40,19 +40,6 @@ function strip(ctx: CanvasRenderingContext2D, color: string, left: string, right
   }
   ctx.globalCompositeOperation = 'source-over'
 }
-function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, width: number, height: number) {
-  let line = ''
-  for (const word of text.split(' ')) {
-    if (line && ctx.measureText(line + ' ' + word).width > width) {
-      ctx.fillText(line, x, y)
-      y += height
-      line = word
-    } else line = line ? line + ' ' + word : word
-  }
-  ctx.fillText(line, x, y)
-  return y + height
-}
-
 const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
   const image = new Image()
   image.onload = () => resolve(image)
@@ -82,7 +69,7 @@ export async function drawLeaf(leaf: Leaf): Promise<Drawn> {
   ctx.fillStyle = tint.paper
   ctx.fillRect(0, top, WIDTH, canvas.height)
   ctx.globalCompositeOperation = 'source-over'
-  strip(ctx, tint.strip, leaf.title, leaf.number, INK)
+  strip(ctx, tint.strip, leaf.title, leaf.number)
 
   const over = sheet(ratio)
   over.ctx.strokeStyle = INK
@@ -95,65 +82,4 @@ export async function drawLeaf(leaf: Leaf): Promise<Drawn> {
   return { texture: finish(canvas), marks: finish(over.canvas), ratio }
 }
 
-export function drawContract(contract: string, clauses: Clause[], active: number): Drawn {
-  const ratio = .8
-  const { canvas, ctx } = sheet(ratio)
-  ctx.fillStyle = tints.contract.paper
-  ctx.fillRect(0, 0, WIDTH, canvas.height)
-  strip(ctx, tints.contract.strip, 'Contrat', contract, '#ffffff')
-  let y = 190
-  clauses.slice(0, 4).forEach((clause, i) => {
-    const on = i === active
-    ctx.font = `${on ? 600 : 400} 34px Inter, sans-serif`
-    if (on) {
-      // Hauteur du passage retenu, mesurée avant de le surligner.
-      const probe = document.createElement('canvas').getContext('2d')!
-      probe.font = ctx.font
-      const end = wrap(probe, `« ${clause.quote} »`, 0, 0, WIDTH - 200, 46)
-      ctx.fillStyle = '#ffd94f'
-      ctx.beginPath()
-      ctx.roundRect(66, y - 42, WIDTH - 132, end + 92, 16)
-      ctx.fill()
-    }
-    ctx.fillStyle = on ? INK : '#d9c3e6'
-    ctx.font = '700 32px "Bricolage Grotesque", sans-serif'
-    ctx.fillText(`Article ${clause.article}, page ${clause.page}`, 100, y)
-    ctx.font = `${on ? 600 : 400} 34px Inter, sans-serif`
-    y = wrap(ctx, `« ${clause.quote} »`, 100, y + 50, WIDTH - 200, 46) + 40
-  })
-  return { texture: finish(canvas), ratio }
-}
-
-export function drawReport(rows: { label: string; value: string }[]): Drawn {
-  const ratio = .74
-  const { canvas, ctx } = sheet(ratio)
-  ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, WIDTH, canvas.height)
-  strip(ctx, INK, 'Rapport d’audit', `${rows.length} écarts`, '#ffffff')
-  rows.forEach(({ label, value }, i) => {
-    const y = 210 + i * 110
-    ctx.fillStyle = INK
-    ctx.font = '500 40px Inter, sans-serif'
-    ctx.fillText(label, 84, y)
-    ctx.font = '700 50px "Bricolage Grotesque", sans-serif'
-    ctx.textAlign = 'right'
-    ctx.fillStyle = '#c22a22'
-    ctx.fillText(value, WIDTH - 84, y)
-    ctx.textAlign = 'left'
-    ctx.fillStyle = '#e6dcec'
-    ctx.fillRect(84, y + 48, WIDTH - 168, 3)
-  })
-  const y = canvas.height - 210
-  ctx.strokeStyle = INK
-  ctx.lineWidth = 4
-  ctx.setLineDash([16, 12])
-  ctx.beginPath()
-  ctx.roundRect(84, y, WIDTH - 168, 140, 16)
-  ctx.stroke()
-  ctx.fillStyle = INK
-  ctx.font = '700 42px "Bricolage Grotesque", sans-serif'
-  ctx.fillText('Votre décision', 120, y + 72)
-  return { texture: finish(canvas), ratio }
-}
-
-export const fontsReady = () => Promise.all(['700 46px "Bricolage Grotesque"', '400 34px Inter', '500 34px Inter', '600 34px Inter'].map(f => document.fonts?.load(f)))
+export const fontsReady = () => Promise.all(['500 46px "Bricolage Grotesque"', '400 34px Inter', '500 34px Inter', '600 34px Inter'].map(f => document.fonts?.load(f)))

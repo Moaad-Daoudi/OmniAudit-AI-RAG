@@ -16,7 +16,8 @@ from sqlalchemy.orm import Session
 from .models import Dossier, Role, User, utcnow
 
 HASHER = PasswordHasher()
-TTL = timedelta(minutes=15)
+# Une présentation tient dans une heure ; le jeton n'est gardé que dans l'onglet ouvert.
+TTL = timedelta(hours=1)
 LOCAL = {"127.0.0.1", "::1"}
 LOCAL_NAMES = {"127.0.0.1", "::1", "localhost"}
 # Un tunnel ou un relais appelle depuis ce poste, mais ajoute toujours l'un de ces en-têtes.

@@ -18,20 +18,33 @@ Vite transmet `/api` et `/auth` au port 8003. Ne jamais préfixer un secret par 
 
 | Fichier | Rôle |
 | :--- | :--- |
-| `src/Connected.tsx` | Adresses, menus par rôle, tableau de bord, dossiers, journal |
-| `src/Case.tsx`, `Parcours.tsx`, `Reading.tsx`, `ReviewPanel.tsx` | Un dossier : pièces, preuves, rapport, lecture et décision |
-| `src/Questions.tsx` | Questions au contrat |
+| `src/Connected.tsx` | Adresses, connexion, menus par rôle, tableau de bord, dossiers, journal |
+| `src/Case.tsx`, `AuditTable.tsx`, `controls.ts` | Un dossier : la table d'audit, une ligne par contrôle, avec la preuve de la ligne choisie |
+| `src/Parcours.tsx`, `Reading.tsx`, `ReviewPanel.tsx` | Étapes suivies, lecture d'une pièce, décision |
+| `src/Assistant.tsx` | Questions sur les dossiers et les contrats, avec leurs preuves |
 | `src/Quality.tsx` | Mesures de l'IA, lues dans `evaluation/results` |
-| `src/Landing.tsx`, `LiasseScene.tsx` | Présentation et dossier en 3D |
+| `src/Landing.tsx` | Présentation |
+| `src/engraving.ts`, `Gravure.tsx` | La gravure 3D d'un dossier |
+| `src/LiasseScene.tsx`, `LiasseViewer.tsx` | Les trois pièces en 3D, reliées par leurs valeurs |
+| `src/style.css` | Toutes les couleurs et tous les styles |
 | `src/api/http.ts` | Tous les appels à la plateforme |
 | `src/api/schemas.ts`, `src/data/demo.json` | Générés par `scripts/build_demo_data.py` |
+
+## La gravure
+
+Elle montre l'état d'un dossier d'un coup d'œil, comme le motif d'un billet : une copie fausse se voit parce que le dessin est rompu.
+
+- Un pétale par contrôle, dans l'ordre de la table d'audit. Au-delà de douze, des voisins partagent un pétale et le plus grave l'emporte.
+- Trois familles de traits : commande, réception, facture.
+- La taille de l'écart déforme le pétale. La réponse du contrat donne la couleur : rouge si l'écart est refusé, sans couleur s'il est admis.
+- L'information n'est jamais portée par la gravure seule : la table et les textes la donnent aussi.
 
 ## Règles suivies
 
 - Une valeur absente s'affiche « Non disponible ». Elle n'est jamais remplacée par zéro.
 - Un total ne mélange pas deux devises.
-- Aucun nombre de la présentation n'est écrit à la main : il vient des réponses enregistrées des services.
-- Sans WebGL 2, les pièces sont montrées à plat. Avec « réduire les animations », les vues changent sans mouvement.
+- Les résultats de la présentation viennent des réponses enregistrées des services. Seules les trois réglettes recalculent, avec les seuils du contrat de démonstration.
+- Sans WebGL, la gravure et les pièces sont montrées à plat. Avec « réduire les animations », les vues changent sans mouvement.
 - Les polices sont embarquées : aucune requête ne part vers un autre site.
 
 ## Vérifier

@@ -42,7 +42,7 @@ def login(send, role, path="/auth/login"):
         method="POST",
     )
     assert response.status_code == 200
-    assert response.json()["expires_in"] == 900
+    assert response.json()["expires_in"] == 3600
     return response.json()["access_token"]
 
 
@@ -76,7 +76,7 @@ def test_jwt(request_api, seeded):
     secret = os.environ["PLATFORM_JWT_SECRET"]
     claims = jwt.decode(token, secret, algorithms=["HS256"])
     assert set(claims) == {"sub", "exp", "iat"}
-    assert claims["exp"] - claims["iat"] == 900
+    assert claims["exp"] - claims["iat"] == 3600
     for invalid in (
         None,
         "invalide",

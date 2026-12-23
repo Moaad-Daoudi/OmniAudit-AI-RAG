@@ -42,7 +42,7 @@ from ia.perimeter import Perimetre
 MAX_TURNS, MAX_REFUSALS, MAX_PROOF = 9, 2, 40
 BUDGET_S = 90
 
-SYSTEM = """Tu es l'assistant d'une plateforme d'audit de factures. Tu réponds en français, simplement, à une personne du service finance.
+SYSTEM = """Tu es l'assistant d'une plateforme d'audit de factures. Tu réponds en français, simplement et en vouvoyant, à une personne du service finance.
 
 Méthode :
 1. Choisis l'outil qui contient la réponse. Ne réponds jamais de mémoire.

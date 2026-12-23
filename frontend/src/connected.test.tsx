@@ -62,7 +62,7 @@ it.each(['analyste', 'admin'])('autorise le traitement sans décision pour %s', 
   fireEvent.click(screen.getByRole('button', { name: 'Décision' }))
   expect(screen.queryByLabelText('Motif obligatoire')).toBeNull()
   // Dernière étape : rien ne ramène au début.
-  expect(screen.getAllByRole('button', { name: /^(Pièces|Preuves|Rapport|Décision)$/ })).toHaveLength(4)
+  expect(screen.getAllByRole('button', { name: /^(Table d’audit|Pièces|Rapport et courrier|Décision)$/ })).toHaveLength(4)
 })
 it('réserve la revue à l’approbateur et transmet le champ extrait avec sa valeur initiale', async () => {
   const request = await open('approbateur')
@@ -110,7 +110,7 @@ it('prévient quand l’IA est simulée', async () => {
   expect(screen.queryByText(/IA réelle/)).toBeNull()
 })
 it('n’annonce l’IA réelle que si tous les services le confirment', () => {
-  expect(aiMode(health('reelle')).label).toBe('IA réelle · qwen3:8b')
+  expect(aiMode(health('reelle')).label).toBe('IA réelle, qwen3:8b')
   const mixed = health('reelle')
   mixed.services[2].ia.mode = 'inconnue'
   expect(aiMode(mixed).label).toBe('Mode IA inconnu')
@@ -139,8 +139,36 @@ it('explique les écarts en français et garde le texte du service sinon', () =>
   expect(explain(f('quantity_over_po', { invoiced_quantity: '110', admissible_quantity: '100', delta_quantity: '10' })))
     .toBe('Référence A-1 : 110 unités facturées pour 100 admissibles, soit 10 de trop.')
   expect(explain(f('late_delivery', { delay_days: '5', expected_delivery_date: '2026-11-23', actual_delivery_date: '2026-11-28' })))
-    .toBe('Livraison reçue le 28/11/2026, prévue le 23/11/2026 : 5 jour(s) de retard.')
+    .toBe('Livraison reçue le 28/11/2026, prévue le 23/11/2026 : 5 jours de retard.')
   expect(explain(f('duplicate_invoice', {}))).toBe('Service text.')
+})
+
+it('demande un compte quand la plateforme est ouverte depuis un autre poste', async () => {
+  const user = { id: 'user', email: 'approbateur@local', role: 'approbateur', permissions: ['dossiers:decision'] }
+  let open = false
+  vi.stubGlobal('fetch', vi.fn(async (path: string, init: RequestInit) => {
+    if (path === '/auth/login') {
+      open = JSON.parse(String(init.body)).password === 'fictif'
+      return open ? Response.json({ access_token: 'test', expires_in: 3600 }) : new Response(null, { status: 401 })
+    }
+    if (!open || !new Headers(init.headers).has('Authorization')) return new Response(null, { status: 401 })
+    return Response.json(path.endsWith('/me') ? user : path.endsWith('/sante') ? health('reelle') : { items: [], total: 0 })
+  }))
+  render(<MemoryRouter initialEntries={['/cockpit']}><Connected/></MemoryRouter>)
+  const enter = (password: string) => {
+    fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: password } })
+    fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+  }
+  fireEvent.change(await screen.findByLabelText('E-mail'), { target: { value: 'approbateur@local' } })
+  expect(screen.queryByRole('navigation')).toBeNull()
+  enter('faux')
+  expect((await screen.findByRole('alert')).textContent).toContain('incorrect')
+  enter('fictif')
+  expect(await screen.findByRole('navigation', { name: 'Menu principal' })).toBeTruthy()
+  // Le rôle vient du compte : il ne se choisit plus dans le menu.
+  expect(screen.queryByLabelText('Rôle')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }))
+  expect(await screen.findByLabelText('Mot de passe')).toBeTruthy()
 })
 
 it('n’attribue pas la synthèse simulée à une IA', () => {

@@ -62,7 +62,7 @@ export function readFields(result: ExtractionResult): ReadField[] {
   }
   function visit(node: unknown, path: string, prefix: string) {
     if (Array.isArray(node)) {
-      node.forEach((line, i) => visit(line, `${path}[${i}]`, `Ligne ${i + 1} · `))
+      node.forEach((line, i) => visit(line, `${path}[${i}]`, `Ligne ${i + 1}, `))
     } else if (isField(node)) {
       const key = path.replace(/^document\./, '').replace(/^lines\[\d+\]\./, '')
       const box = node.evidence?.bbox

@@ -17,17 +17,16 @@ it('ne rompt un fil que si les valeurs lues diffèrent', async () => {
   const { threads } = await demo()
   expect(threads).toHaveLength(6)
   expect(threads.filter(t => t.off).map(t => [t.label, t.stops.map(s => s.value)])).toEqual([
-    ['Prix unitaire · ROUL-6204', ['11.90', '12.50']],
-    ['Quantité · JOINT-T40', ['100', '100', '110']],
+    ['Prix unitaire, ROUL-6204', ['11.90', '12.50']],
+    ['Quantité, JOINT-T40', ['100', '100', '110']],
   ])
 })
 it('montre les trois pièces dans l’ordre, sans couper une valeur lue', async () => {
-  const { leaves, clauses } = await demo()
+  const { leaves } = await demo()
   expect(leaves.map(l => l.key)).toEqual(order)
   expect(leaves.map(l => l.number)).toEqual(['PO-2026-0081', 'BR-2026-0215', 'FA-2026-0342'])
   for (const { boxes, crop } of leaves) {
     expect(boxes.length).toBeGreaterThan(5)
     for (const b of boxes) expect(b.y + b.h).toBeLessThan(crop)
   }
-  expect(clauses.map(c => c.article)).toContain('9')
 })
