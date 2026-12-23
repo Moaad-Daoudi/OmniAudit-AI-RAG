@@ -1,12 +1,12 @@
 # Trivium AI — Sovereign Accounts Payable & Contract Intelligence Platform
 
 ![Offline Sovereign](https://img.shields.io/badge/Deployment-100%25%20Offline%20On--Premise-0F172A?style=flat-square)
-![Hardware Budget](https://img.shields.io/badge/Hardware-4%20GB%20VRAM%20%7C%2016%20GB%20RAM-2563EB?style=flat-square)
+![Hardware Budget](https://img.shields.io/badge/Hardware-8%20GB%20VRAM%20%7C%2016%20GB%20RAM-2563EB?style=flat-square)
 ![Python](https://img.shields.io/badge/Backend-Python%20%7C%20FastAPI%20%7C%20PostgreSQL%20pgvector-16A34A?style=flat-square)
 ![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%7C%20TypeScript%20%7C%20Three.js-0284C7?style=flat-square)
 ![Tests](https://img.shields.io/badge/Automated%20Tests-GitHub%20Actions-15803D?style=flat-square)
 
-**Trivium AI** is an enterprise-grade, **100% local and sovereign** Accounts Payable (AP) auditing and contract verification platform. It automates three-way matching (**Invoice ↔ Purchase Order ↔ Goods Received Note**) and verifies every financial discrepancy directly against supplier contracts with verbatim, page-level citations — without sending a single byte of sensitive financial data to external cloud AI APIs.
+**Trivium AI** is a **100% local and sovereign** Accounts Payable (AP) auditing and contract verification platform. It automates three-way matching (**Invoice ↔ Purchase Order ↔ Goods Received Note**) and verifies every financial discrepancy directly against supplier contracts with verbatim, page-level citations — without sending a single byte of sensitive financial data to external cloud AI APIs.
 
 ---
 
@@ -25,7 +25,8 @@ Finance teams can miss unit-price overbilling, quantity discrepancies against wa
 
 - **Edge & Sovereign Hardware Optimization:** Runs the full stack — CPU OCR (`RapidOCR` ONNX), CPU multilingual embeddings (`FastEmbed`), PostgreSQL + `pgvector`, Redis/Celery, MinIO, and quantized local LLM inference via Ollama (`qwen2.5:7b`, about 5 GB of VRAM). `phi3.5:3.8b` fits a 4 GB GPU, without the audit agent.
 - **Bounded Audit Agent (`LangGraph`):** For each discrepancy, a local model chooses its tools: search a clause, re-read a page, recompute, compare past invoices. The code does every calculation, refuses a value that is not written in the contract, and sends the case to a person when evidence is missing ([design and measure](./docs/agent.md)).
-- **Ask the Contract:** A question in plain language gets an answer with its article, the exact quote and its place highlighted on the PDF page. When no article answers, the screen says so instead of writing one ([method and measure](./docs/recherche.md)).
+- **Trivium Assistant (`LangGraph`):** Ask about a case, a contract or the whole portfolio in plain language. The model picks its tools, the code reads, computes and checks: every figure and quote must exist in what the tools returned, a second pass re-reads the answer, and each source opens at its place on the page. It sees only what the user's role allows, and says when nothing proves an answer ([search in contracts](./docs/recherche.md)).
+- **One Engraving per Case:** Each case gets a 3D guilloche, like the fine pattern of a banknote, drawn from its own checks: one petal per check, broken where a value does not match. The audit table next to it always gives the same information in words ([how it is drawn](./frontend/README.md)).
 - **Deterministic Multi-Agent State Machine (`A1 → A2 → [A3] → A4`):** Keeps the audit predictable by combining deterministic routing, conditional RAG invocation, per-step latency telemetry (`duration_ms`), fault isolation, and optional **Semantic Kernel** plugin integration.
 - **Adversarial AI Security & Fail-Closed Guardrails:** Tested against embedded PDF prompt injection (`CTR-INJ-001`), missing-clause abstention (`CTR-NOANS-001`), and deterministic `Decimal` overrides that prevent the LLM from excusing over-cap price hikes or unapplied late-delivery penalties.
 - **End-to-End Traceability:** Every extracted value carries its source document, page number, and bounding-box coordinates (`bbox`), allowing finance reviewers to visually inspect highlighted evidence alongside draft supplier dispute letters.
@@ -36,7 +37,7 @@ Finance teams can miss unit-price overbilling, quantity discrepancies against wa
 
 ```mermaid
 flowchart TB
-    UI["frontend (:5173)<br/>React 19 · TypeScript · Tailwind · 3D dossier view (Three.js)<br/>Role-Based Views: Analyste · Approbateur · Admin"]
+    UI["frontend (:5173)<br/>React 19 · TypeScript · Tailwind · 3D engraving and documents (Three.js)<br/>Role-Based Views: Analyste · Approbateur · Admin"]
     API["platform_api (:8003)<br/>FastAPI · Argon2id + HS256 JWT · RBAC · Report Versioning · Immutable Audit Log"]
     DOC["doc_service (:8001)<br/>PyMuPDF · RapidOCR ONNX (CPU) · Layout Parser · Presidio PII Masking"]
     RAG["rag_service (:8000)<br/>FastEmbed CPU · pgvector + BM25 + RRF · Ollama · Quote Verifier"]
@@ -85,15 +86,16 @@ flowchart TB
 
 ## Measured Benchmarks & Quality Assurance
 
-Each part is measured on its own, on documents whose right answer is known. Most are synthetic; the source and the limits of every dataset are in the linked pages.
+Each part is measured on its own, on documents whose right answer is known. Most are synthetic; the source and the limits of every dataset are in the linked pages. Every push runs all these tests on GitHub (counts of 23 December 2026).
 
 | Component | Automated Suite | Measured results |
 | :--- | :---: | :--- |
-| **OCR (`doc_service`)** | **2,203 pytest passed** | **FATURA `dev`:** `92.0%` field accuracy (`2.02s` median) · **FATURA `test`:** `90.7%` field accuracy (`2.39s` median, `0` silent errors) |
-| **Contract RAG (`rag_service`)** | **506 pytest passed** | **47-question gold set (`FastEmbed`):** Hybrid RRF `Recall@1 = 95.0%`, `Recall@3 = 100%`, `Recall@5 = 100%`, `MRR = 0.975`. **134 questions on real public contracts:** right passage first `42.5%`, then `65.7%` with reranking ([method](./docs/recherche.md)) |
-| **Agents & Math (`reconciliation_service`)** | **55 pytest passed** | Full coverage of 7 deterministic edge cases (`case_01`–`case_07`), prompt-injection (`CTR-INJ-001`), and abstention (`CTR-NOANS-001`) |
-| **Audit agent (`ia`)** | **pytest with a scripted model** | 48 hand-labelled discrepancies on 8 synthetic contracts: 46 right verdicts, against 30 for the fixed steps ([limits](./docs/agent.md#mesure)) |
-| **Frontend (`frontend`)** | **TypeScript strict (`tsc`) + Vitest** | No type error |
+| **OCR (`doc_service`)** | **2,287 pytest** | **FATURA `dev`:** `92.0%` field accuracy (`2.02s` median) · **FATURA `test`:** `90.7%` field accuracy (`2.39s` median, `0` silent errors) |
+| **Contract RAG (`rag_service`)** | **506 pytest** | **47-question gold set (`FastEmbed`):** Hybrid RRF `Recall@1 = 95.0%`, `Recall@3 = 100%`, `Recall@5 = 100%`, `MRR = 0.975`. **134 questions on real public contracts:** right passage first `42.5%`, then `65.7%` with reranking ([method](./docs/recherche.md)) |
+| **Agents & Math (`reconciliation_service`)** | **55 pytest** | Full coverage of 7 deterministic edge cases (`case_01`–`case_07`), prompt-injection (`CTR-INJ-001`), and abstention (`CTR-NOANS-001`) |
+| **Audit agent (`ia`)** | **114 pytest, with a scripted model** | 48 hand-labelled discrepancies on 8 synthetic contracts: 46 right verdicts, against 30 for the fixed steps ([limits](./docs/agent.md#mesure)) |
+| **Platform (`platform_api`)** | **51 pytest** | Roles, versions, audit log, access from outside |
+| **Frontend (`frontend`)** | **69 Vitest, strict TypeScript** | No type error |
 
 ---
 
@@ -166,7 +168,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run-all-tests.ps1 -Notify
 | **`rag_service`** | `:8000` | [`rag_service/README.md`](./rag_service/README.md) · [`docs/01–06`](./rag_service/docs/) — ADRs, chunking, hybrid RRF, security & benchmarks |
 | **`reconciliation_service`** | `:8002` | [`reconciliation_service/README.md`](./reconciliation_service/README.md) — `Decimal` engine, A1–A4 state machine, fixtures |
 | **`platform_api`** | `:8003` | [`platform_api/README.md`](./platform_api/README.md) — Auth/RBAC, Alembic migrations, audit triggers |
-| **`frontend`** | `:5173` | [`frontend/README.md`](./frontend/README.md) — React 19 UI, 3D dossier view |
+| **`frontend`** | `:5173` | [`frontend/README.md`](./frontend/README.md) — React 19 UI, case engraving, audit table |
 
 ---
 

@@ -89,7 +89,7 @@ Les temps sont indicatifs, car des audits tournaient sur la même carte graphiqu
 | Les deux ensemble (utilisée) | 95,0 % | 100 % | 85,1 % |
 
   La recherche par les mots fait mieux ici, sur des questions proches du texte des contrats. Sur de vrais contrats, garder les deux recherches fait mieux que les mots seuls : 42,5 % contre 35,8 % ([étape 4](recherche.md)).
-- Reste : lancer les tests à chaque envoi sur GitHub.
+- Tous les tests passent sur GitHub à chaque envoi.
 
 Minimum pour le 29 décembre : étapes 1, 2 et 3. Les étapes 4 et 5 viennent si le temps le permet.
 
