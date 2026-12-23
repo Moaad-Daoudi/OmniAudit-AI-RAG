@@ -50,23 +50,40 @@ Mêmes dossiers, mêmes contrats et même recherche pour les deux méthodes. Seu
 | Mesure | Étapes fixes | Agent |
 | :--- | ---: | ---: |
 | Verdicts justes | 30 sur 48 | **46 sur 48** |
-| Écarts justifiés à tort | 3 | **0** |
+| Écarts justifiés à tort | 3 | **1** |
 | Bon article cité | 34 sur 42 | **40 sur 42** |
 | Pénalités calculées sans erreur | 5 sur 9 | **9 sur 9** |
-| Temps médian par écart | < 0,1 s | 3,9 s |
+| Temps médian par écart | < 0,1 s | 4,3 s |
 
 **Comment.** 8 contrats, 17 dossiers et 48 écarts, écrits avec leur bonne réponse avant la première exécution.
 Un autre jeu (4 contrats, 19 écarts) a servi à mettre au point les consignes. Le code et le jeu de mesure
-ont été figés avant de mesurer, et rien n'a été réglé ensuite sur les erreurs trouvées.
+ont été figés avant de mesurer. Une erreur vue ici a ensuite conduit à une règle de plus : elle est jugée sur un second jeu, plus bas.
 
-**Stabilité.** La mesure a été faite 3 fois, car un modèle sur carte graphique ne répond pas toujours au mot près. Verdicts justes de l'agent : 46, 46 et 46 sur 48. Écarts justifiés à tort : 0, 0 et 0. Le tableau montre le premier passage.
+**Stabilité.** La mesure a été faite 3 fois, car un modèle sur carte graphique ne répond pas toujours au mot près. Verdicts justes de l'agent : 46, 46 et 46 sur 48. Écarts justifiés à tort : 1, 1 et 1. Le tableau montre le premier passage.
 
 **Les erreurs de l'agent.**
 
-- Il applique parfois une dérogation à une référence qu'elle ne vise pas (plafond des pièces détachées appliqué à une vitrine).
-- Face à un contrat qui ne dit rien des prix, il conclut « non justifié » en citant un article sans rapport, au lieu d'« aucune clause ».
+- Il applique parfois une dérogation à une référence qu'elle ne vise pas (plafond des pièces détachées appliqué à une vitrine). Il est alors trop sévère.
+- Face à un contrat qui ne dit rien des prix, il a justifié une hausse de 5 % avec le plafond de 5 % des intérêts de retard de paiement.
+  Le nombre était bien imprimé dans le contrat, mais il parlait d'autre chose. C'est l'erreur la plus grave : un paiement accordé à tort.
 
-Dans les deux cas il est trop sévère : le paiement n'est pas accordé à tort.
+### Une règle de plus, vérifiée sur un second jeu
+
+Le code vérifie maintenant que la phrase citée parle de l'écart étudié. Le premier jeu a montré l'erreur : il ne peut plus juger
+la correction. Un second jeu a donc été écrit, puis figé : 4 contrats, 12 dossiers, 27 écarts, dont ce même piège, placé exprès.
+
+| Second jeu | Étapes fixes | Agent sans la règle | Agent actuel |
+| :--- | ---: | ---: | ---: |
+| Verdicts justes | 7 sur 27 | 25 sur 27 | **26 sur 27** |
+| Écarts justifiés à tort | 2 | 1 | **0** |
+| Bon article cité | 11 sur 23 | 22 sur 23 | **22 sur 23** |
+| Pénalités calculées sans erreur | 0 sur 5 | 5 sur 5 | **5 sur 5** |
+
+L'agent actuel a été mesuré trois fois, avec le même résultat ; les deux autres, une fois. Les étapes fixes ne reconnaissent que certaines tournures :
+face à un contrat écrit autrement, elles renvoient surtout l'écart à une personne. C'est prudent, mais peu utile.
+
+Refaite sur le premier jeu, la mesure donne 45 verdicts justes sur 48 au lieu de 46, et aucun écart justifié à tort au lieu d'un.
+La règle rend donc l'agent plus prudent, pas meilleur partout.
 
 **Limites.**
 

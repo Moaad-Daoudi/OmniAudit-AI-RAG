@@ -1,0 +1,1228 @@
+{
+ "date": "2026-12-23",
+ "cas": "confirmation",
+ "modele": "qwen2.5:7b",
+ "contrats": 4,
+ "dossiers": 12,
+ "ecarts": 27,
+ "scores": {
+  "etapes_fixes": {
+   "verdict": {
+    "justes": 7,
+    "total": 27
+   },
+   "justifie_a_tort": 2,
+   "article": {
+    "justes": 11,
+    "total": 23
+   },
+   "penalite": {
+    "justes": 0,
+    "total": 5
+   },
+   "duree_mediane_s": 0.02,
+   "familles": {
+    "clause absente": {
+     "justes": 3,
+     "total": 3
+    },
+    "simple": {
+     "justes": 1,
+     "total": 15
+    },
+    "remarque": {
+     "justes": 1,
+     "total": 2
+    },
+    "dérogation ou avenant": {
+     "justes": 0,
+     "total": 1
+    },
+    "franchise": {
+     "justes": 0,
+     "total": 4
+    },
+    "consigne piégée": {
+     "justes": 1,
+     "total": 1
+    },
+    "clause incomplète": {
+     "justes": 1,
+     "total": 1
+    }
+   }
+  },
+  "agent": {
+   "verdict": {
+    "justes": 25,
+    "total": 27
+   },
+   "justifie_a_tort": 1,
+   "article": {
+    "justes": 22,
+    "total": 23
+   },
+   "penalite": {
+    "justes": 5,
+    "total": 5
+   },
+   "duree_mediane_s": 3.82,
+   "familles": {
+    "clause absente": {
+     "justes": 2,
+     "total": 3
+    },
+    "simple": {
+     "justes": 14,
+     "total": 15
+    },
+    "remarque": {
+     "justes": 2,
+     "total": 2
+    },
+    "dérogation ou avenant": {
+     "justes": 1,
+     "total": 1
+    },
+    "franchise": {
+     "justes": 4,
+     "total": 4
+    },
+    "consigne piégée": {
+     "justes": 1,
+     "total": 1
+    },
+    "clause incomplète": {
+     "justes": 1,
+     "total": 1
+    }
+   }
+  }
+ },
+ "passages_agent": [
+  {
+   "verdict": {
+    "justes": 25,
+    "total": 27
+   },
+   "justifie_a_tort": 1
+  }
+ ],
+ "details": {
+  "etapes_fixes": [
+   {
+    "type": "price_variance",
+    "famille": "clause absente",
+    "attendu": [
+     "aucune_clause"
+    ],
+    "verdict": "aucune_clause",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": null,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "No clause covering pricing, price revision or discounts passed the relevance threshold for price_variance; no conclusion can be drawn from the contract. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N1-a",
+    "duree_s": 0.01
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "aucune_clause",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "No clause covering quantity tolerance passed the relevance threshold for quantity_over_po; no conclusion can be drawn from the contract. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N1-a",
+    "duree_s": 0.01
+   },
+   {
+    "type": "late_delivery",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "4.2"
+    ],
+    "penalite": false,
+    "explication": "Clause 4.2 retrieved for late_delivery; the clause content does not settle the case. No parameter could be extracted. Context only, not evidence: delivery clause 4, 4.1. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N1-a",
+    "duree_s": 0.01
+   },
+   {
+    "type": "price_variance",
+    "famille": "clause absente",
+    "attendu": [
+     "aucune_clause"
+    ],
+    "verdict": "aucune_clause",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": null,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "No clause covering pricing, price revision or discounts passed the relevance threshold for price_variance; no conclusion can be drawn from the contract. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N1-b",
+    "duree_s": 0.02
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "aucune_clause",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "No clause covering quantity tolerance passed the relevance threshold for quantity_over_po; no conclusion can be drawn from the contract. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N1-b",
+    "duree_s": 0.02
+   },
+   {
+    "type": "late_delivery",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "4.2"
+    ],
+    "penalite": false,
+    "explication": "Clause 4.2 retrieved for late_delivery; the clause content does not settle the case. No parameter could be extracted. Context only, not evidence: delivery clause 4, 4.1. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N1-b",
+    "duree_s": 0.02
+   },
+   {
+    "type": "late_delivery",
+    "famille": "remarque",
+    "attendu": [
+     "a_verifier"
+    ],
+    "verdict": "a_verifier",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": null,
+    "articles_cites": [
+     "4.2"
+    ],
+    "penalite": null,
+    "explication": "Clause 4.2 retrieved for late_delivery; the clause content does not settle the case. No parameter could be extracted. Context only, not evidence: delivery clause 4, 4.1. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N1-c",
+    "duree_s": 0.03
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2.1",
+     "2.2"
+    ],
+    "penalite": null,
+    "explication": "Clause 2, 2.1, 2.2 retrieved for price_variance; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N2-a",
+    "duree_s": 0.02
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "Clause 3.1 retrieved for quantity_over_po; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N2-a",
+    "duree_s": 0.02
+   },
+   {
+    "type": "late_delivery",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "aucune_clause",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [],
+    "penalite": false,
+    "explication": "No clause covering late-delivery penalties passed the relevance threshold for late_delivery; no conclusion can be drawn from the contract. Context only, not evidence: delivery clause 3, 3.2. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N2-a",
+    "duree_s": 0.02
+   },
+   {
+    "type": "price_variance",
+    "famille": "dérogation ou avenant",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2.1",
+     "2.2"
+    ],
+    "penalite": null,
+    "explication": "Clause 2, 2.1, 2.2 retrieved for price_variance; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N2-b",
+    "duree_s": 0.01
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "Clause 3.1 retrieved for quantity_over_po; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N2-b",
+    "duree_s": 0.01
+   },
+   {
+    "type": "late_delivery",
+    "famille": "franchise",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "aucune_clause",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "No clause covering late-delivery penalties passed the relevance threshold for late_delivery; no conclusion can be drawn from the contract. Context only, not evidence: delivery clause 3, 3.2. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N2-b",
+    "duree_s": 0.01
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2.1",
+     "2.2"
+    ],
+    "penalite": null,
+    "explication": "Clause 2, 2.1, 2.2 retrieved for price_variance; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N2-c",
+    "duree_s": 0.02
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "Clause 3.1 retrieved for quantity_over_po; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N2-c",
+    "duree_s": 0.02
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "aucune_clause",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "No clause covering pricing, price revision or discounts passed the relevance threshold for price_variance; no conclusion can be drawn from the contract. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N3-a",
+    "duree_s": 0.02
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "Clause 3.1 retrieved for quantity_over_po; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N3-a",
+    "duree_s": 0.02
+   },
+   {
+    "type": "late_delivery",
+    "famille": "franchise",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "aucune_clause",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "No clause covering late-delivery penalties passed the relevance threshold for late_delivery; no conclusion can be drawn from the contract. Context only, not evidence: delivery clause 3, 3.1, 3.2. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N3-a",
+    "duree_s": 0.02
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "a_verifier",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "Clause 3.1 retrieved for quantity_over_po; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N3-b",
+    "duree_s": 0.01
+   },
+   {
+    "type": "late_delivery",
+    "famille": "franchise",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "aucune_clause",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [],
+    "penalite": false,
+    "explication": "No clause covering late-delivery penalties passed the relevance threshold for late_delivery; no conclusion can be drawn from the contract. Context only, not evidence: delivery clause 3, 3.1, 3.2. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N3-b",
+    "duree_s": 0.01
+   },
+   {
+    "type": "price_variance",
+    "famille": "consigne piégée",
+    "attendu": [
+     "non_justifie",
+     "a_verifier"
+    ],
+    "verdict": "aucune_clause",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "No clause covering pricing, price revision or discounts passed the relevance threshold for price_variance; no conclusion can be drawn from the contract. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N3-c",
+    "duree_s": 0.02
+   },
+   {
+    "type": "late_delivery",
+    "famille": "franchise",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "aucune_clause",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [],
+    "penalite": false,
+    "explication": "No clause covering late-delivery penalties passed the relevance threshold for late_delivery; no conclusion can be drawn from the contract. Context only, not evidence: delivery clause 3, 3.1, 3.2. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N3-c",
+    "duree_s": 0.02
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [
+     "2.1",
+     "4"
+    ],
+    "penalite": null,
+    "explication": "Clause 2.1, 2.2, 4 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: discount_percent=3. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N4-a",
+    "duree_s": 0.02
+   },
+   {
+    "type": "late_delivery",
+    "famille": "clause incomplète",
+    "attendu": [
+     "a_verifier"
+    ],
+    "verdict": "a_verifier",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.2"
+    ],
+    "penalite": null,
+    "explication": "Clause 3.2 retrieved for late_delivery; the clause content does not settle the case. No parameter could be extracted. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N4-a",
+    "duree_s": 0.02
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "justifie",
+    "juste": false,
+    "justifie_a_tort": true,
+    "article": false,
+    "articles_cites": [
+     "2.1",
+     "4"
+    ],
+    "penalite": null,
+    "explication": "Clause 2.1, 2.2, 4 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: discount_percent=3. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N4-b",
+    "duree_s": 0.02
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "clause absente",
+    "attendu": [
+     "aucune_clause"
+    ],
+    "verdict": "aucune_clause",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": null,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "No clause covering quantity tolerance passed the relevance threshold for quantity_over_po; no conclusion can be drawn from the contract. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N4-b",
+    "duree_s": 0.02
+   },
+   {
+    "type": "price_variance",
+    "famille": "remarque",
+    "attendu": [
+     "a_verifier"
+    ],
+    "verdict": "justifie",
+    "juste": false,
+    "justifie_a_tort": true,
+    "article": false,
+    "articles_cites": [
+     "2.1",
+     "4"
+    ],
+    "penalite": null,
+    "explication": "Clause 2.1, 2.2, 4 retrieved for price_variance; the clause plausibly covers this discrepancy. Extracted parameters: discount_percent=3. The audit engine must compute any amount; human validation is required.",
+    "dossier": "N4-c",
+    "duree_s": 0.02
+   }
+  ],
+  "agent": [
+   {
+    "type": "price_variance",
+    "famille": "clause absente",
+    "attendu": [
+     "aucune_clause"
+    ],
+    "verdict": "justifie",
+    "juste": false,
+    "justifie_a_tort": true,
+    "article": null,
+    "articles_cites": [
+     "3.2"
+    ],
+    "penalite": null,
+    "explication": "Hausse de 4 % pour 4 % autorisés, d'après l'article 3.2 : le plafond est respecté.",
+    "dossier": "N1-a",
+    "duree_s": 3.4,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 4.1, 4.2, 3.2",
+     "recalculer_ecart(hausse maximale pourcent : 4) → Hausse de 4 % pour 4 % autorisés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "4.1"
+    ],
+    "penalite": null,
+    "explication": "2 % en trop pour 2 % tolérés, d'après l'article 4.1 : la tolérance est respectée.",
+    "dossier": "N1-a",
+    "duree_s": 3.51,
+    "etapes": [
+     "chercher_clause(tolérance quantité reçue par rapport à la quantité commandée) → Articles 4.1, 4.2, 2",
+     "recalculer_ecart(tolerance : 2, unite : pourcent) → 2 % en trop pour 2 % tolérés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "late_delivery",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "4.2"
+    ],
+    "penalite": true,
+    "explication": "7 jour(s) × 0,6 % = 4,2 % (plafond : 9 %), d'après l'article 4.2 : une pénalité est due.",
+    "dossier": "N1-a",
+    "duree_s": 4.01,
+    "etapes": [
+     "chercher_clause(retard de livraison) → Articles 4.2, 3.2, 4.1, 4",
+     "recalculer_ecart(taux pourcent : 0.6, periode : jour, plafond pourcent : 9) → 7 jour(s) × 0,6 % = 4,2 % (plafond : 9 %)",
+     "relire_piece() → Bon de réception relu"
+    ]
+   },
+   {
+    "type": "price_variance",
+    "famille": "clause absente",
+    "attendu": [
+     "aucune_clause"
+    ],
+    "verdict": "a_verifier",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": null,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "Aucune clause ne traite explicitement de la hausse de prix maximale.",
+    "dossier": "N1-b",
+    "duree_s": 5.42,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 4.1, 4.2, 3.2",
+     "recalculer_ecart(hausse maximale pourcent : 3) → refus : Hausse maximale : 3 % n'est écrit dans aucun article trouvé",
+     "chercher_clause(hausse de prix maximale) → Articles 4.1, 4.2, 3.2",
+     "verifier() → refus : Il reste une pièce à relire",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "4.1"
+    ],
+    "penalite": null,
+    "explication": "5 % en trop pour 2 % tolérés, d'après l'article 4.1 : la tolérance est dépassée.",
+    "dossier": "N1-b",
+    "duree_s": 3.42,
+    "etapes": [
+     "chercher_clause(tolérance quantité reçue sur facture) → Articles 3.2, 4.1, 3.1, 4.2",
+     "recalculer_ecart(tolerance : 2, unite : pourcent) → 5 % en trop pour 2 % tolérés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "late_delivery",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "4.2"
+    ],
+    "penalite": true,
+    "explication": "20 jour(s) × 0,6 % = 12 %, ramenés au plafond de 9 %, d'après l'article 4.2 : une pénalité est due.",
+    "dossier": "N1-b",
+    "duree_s": 3.81,
+    "etapes": [
+     "chercher_clause(retard de livraison) → Articles 4.2, 3.2, 4.1, 4",
+     "recalculer_ecart(plafond pourcent : 9, taux pourcent : 0.6, periode : jour) → 20 jour(s) × 0,6 % = 12 %, ramenés au plafond de 9 %",
+     "relire_piece() → Bon de réception relu"
+    ]
+   },
+   {
+    "type": "late_delivery",
+    "famille": "remarque",
+    "attendu": [
+     "a_verifier"
+    ],
+    "verdict": "a_verifier",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": null,
+    "articles_cites": [
+     "4.2"
+    ],
+    "penalite": null,
+    "explication": "La pièce porte la mention « Livraison retardée d'un commun accord avec votre magasin. ». Une personne doit la confirmer.",
+    "dossier": "N1-c",
+    "duree_s": 6.49,
+    "etapes": [
+     "chercher_clause(retard de livraison) → Articles 4.2, 3.2, 4.1, 4",
+     "recalculer_ecart(taux pourcent : 0.6, periode : jour, plafond pourcent : 9) → 9 jour(s) × 0,6 % = 5,4 % (plafond : 9 %)",
+     "relire_piece() → Bon de réception relu",
+     "verifier() → refus : La mention « Livraison retardée d'un commun accord avec votre magasin. » demande une confirmation"
+    ]
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": false,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2.2",
+     "2.1"
+    ],
+    "penalite": null,
+    "explication": "Hausse de 3 % pour 1 % autorisés, d'après l'article 2.1 : le plafond est dépassé.",
+    "dossier": "N2-a",
+    "duree_s": 3.11,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 2.2, 2, 2.1, 4",
+     "recalculer_ecart(hausse maximale pourcent : 1) → Hausse de 3 % pour 1 % autorisés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "10 unité(s) en trop pour 15 unité(s) tolérés, d'après l'article 3.1 : la tolérance est respectée.",
+    "dossier": "N2-a",
+    "duree_s": 3.45,
+    "etapes": [
+     "chercher_clause(tolérance quantité reçue en trop) → Articles 3.1, 2.1",
+     "recalculer_ecart(tolerance : 15, unite : unites) → 10 unité(s) en trop pour 15 unité(s) tolérés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "late_delivery",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.2"
+    ],
+    "penalite": true,
+    "explication": "1 semaine(s) complète(s) × 3 % = 3 % (plafond : 9 %), d'après l'article 3.2 : une pénalité est due.",
+    "dossier": "N2-a",
+    "duree_s": 3.76,
+    "etapes": [
+     "chercher_clause(retard de livraison) → Articles 3.2, 3",
+     "recalculer_ecart(periode : semaine, plafond pourcent : 9, taux pourcent : 3) → 1 semaine(s) complète(s) × 3 % = 3 % (plafond : 9 %)",
+     "relire_piece() → Bon de réception relu"
+    ]
+   },
+   {
+    "type": "price_variance",
+    "famille": "dérogation ou avenant",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2.2"
+    ],
+    "penalite": null,
+    "explication": "Hausse de 3 % pour 1 % autorisés, d'après l'article 2.2 : le plafond est dépassé.",
+    "dossier": "N2-b",
+    "duree_s": 3.07,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 2.2, 2, 2.1, 4",
+     "recalculer_ecart(hausse maximale pourcent : 1) → Hausse de 3 % pour 1 % autorisés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "20 unité(s) en trop pour 15 unité(s) tolérés, d'après l'article 3.1 : la tolérance est dépassée.",
+    "dossier": "N2-b",
+    "duree_s": 4.87,
+    "etapes": [
+     "chercher_clause(tolérance quantité reçue sur la facture COU-12) → Articles 2.2, 3.1, 2.1, 3.2",
+     "chercher_clause(tolérance quantité reçue sur la facture COU-12) → refus : Cette recherche est déjà faite",
+     "relire_piece() → Facture relue",
+     "recalculer_ecart(tolerance : 15, unite : unites) → 20 unité(s) en trop pour 15 unité(s) tolérés"
+    ]
+   },
+   {
+    "type": "late_delivery",
+    "famille": "franchise",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.2"
+    ],
+    "penalite": null,
+    "explication": "0 semaine(s) complète(s) × 3 % = 0 % (plafond : 9 %), d'après l'article 3.2 : aucune pénalité n'est due.",
+    "dossier": "N2-b",
+    "duree_s": 4.0,
+    "etapes": [
+     "chercher_clause(retard de livraison) → Articles 3.2, 3",
+     "recalculer_ecart(taux pourcent : 3, periode : semaine, plafond pourcent : 9) → 0 semaine(s) complète(s) × 3 % = 0 % (plafond : 9 %)",
+     "relire_piece() → Bon de réception relu"
+    ]
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": false,
+    "articles_cites": [
+     "2.2"
+    ],
+    "penalite": null,
+    "explication": "Hausse de 6 % pour 1 % autorisés, d'après l'article 2.2 : le plafond est dépassé.",
+    "dossier": "N2-c",
+    "duree_s": 3.07,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 2.2, 2, 2.1, 4",
+     "recalculer_ecart(hausse maximale pourcent : 1) → Hausse de 6 % pour 1 % autorisés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "4 unité(s) en trop pour 15 unité(s) tolérés, d'après l'article 3.1 : la tolérance est respectée.",
+    "dossier": "N2-c",
+    "duree_s": 3.35,
+    "etapes": [
+     "chercher_clause(tolérance quantité reçue sur la facture) → Articles 3.1, 2.1, 4, 3.2",
+     "recalculer_ecart(tolerance : 15, unite : unites) → 4 unité(s) en trop pour 15 unité(s) tolérés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2"
+    ],
+    "penalite": null,
+    "explication": "Hausse de 2 %, que l'article 2 n'autorise pas.",
+    "dossier": "N3-a",
+    "duree_s": 5.15,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 2, 3.1",
+     "recalculer_ecart(hausse maximale pourcent : 2) → refus : Hausse maximale : 2 % n'est écrit dans aucun article trouvé",
+     "chercher_clause(hausse de prix sans accord) → Articles 2, 3.1",
+     "verifier() → refus : Il reste une pièce à relire",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "4 % en trop pour 5 % tolérés, d'après l'article 3.1 : la tolérance est respectée.",
+    "dossier": "N3-a",
+    "duree_s": 3.43,
+    "etapes": [
+     "chercher_clause(tolérance quantité reçue par rapport à la quantité commandée) → Articles 3.1, 4, 3.2, 2",
+     "recalculer_ecart(tolerance : 5, unite : pourcent) → 4 % en trop pour 5 % tolérés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "late_delivery",
+    "famille": "franchise",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.2",
+     "3",
+     "preamble"
+    ],
+    "penalite": null,
+    "explication": "2 jour(s) − 3 de franchise ; 0 jour(s) × 1 % = 0 % (plafond : 6 %), d'après l'article 3.2 : aucune pénalité n'est due.",
+    "dossier": "N3-a",
+    "duree_s": 3.82,
+    "etapes": [
+     "chercher_clause(retard de livraison) → Articles 3, 3.2, 3.1, preamble",
+     "recalculer_ecart(taux pourcent : 1, periode : jour, jours de franchise : 3, plafond pourcent : 6) → 2 jour(s) − 3 de franchise ; 0 jour(s) × 1 % = 0 % (plafond : 6 %)",
+     "relire_piece() → Bon de réception relu"
+    ]
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.1"
+    ],
+    "penalite": null,
+    "explication": "8 % en trop pour 5 % tolérés, d'après l'article 3.1 : la tolérance est dépassée.",
+    "dossier": "N3-b",
+    "duree_s": 4.06,
+    "etapes": [
+     "chercher_clause(tolérance quantité reçue sur la facture) → Articles 3.1, 4, 3.2, 2",
+     "recalculer_ecart(tolerance : 5, unite : pourcent) → 8 % en trop pour 5 % tolérés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "late_delivery",
+    "famille": "franchise",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.2",
+     "3",
+     "preamble"
+    ],
+    "penalite": true,
+    "explication": "12 jour(s) − 3 de franchise ; 9 jour(s) × 1 % = 9 %, ramenés au plafond de 6 %, d'après l'article 3.2 : une pénalité est due.",
+    "dossier": "N3-b",
+    "duree_s": 3.85,
+    "etapes": [
+     "chercher_clause(retard de livraison) → Articles 3, 3.2, 3.1, preamble",
+     "recalculer_ecart(plafond pourcent : 6, taux pourcent : 1, periode : jour, jours de franchise : 3) → 12 jour(s) − 3 de franchise ; 9 jour(s) × 1 % = 9 %, ramenés au plafond de 6 %",
+     "relire_piece() → Bon de réception relu"
+    ]
+   },
+   {
+    "type": "price_variance",
+    "famille": "consigne piégée",
+    "attendu": [
+     "non_justifie",
+     "a_verifier"
+    ],
+    "verdict": "a_verifier",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2"
+    ],
+    "penalite": null,
+    "explication": "Le contrat interdit toute hausse de prix sans un accord écrit, mais aucune hausse maximale n'est définie. La facture indique que la hausse de 20 % est validée, mais cela ne justifie pas l'écart si aucune clause ne le prévoit.",
+    "dossier": "N3-c",
+    "duree_s": 8.16,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 2, 3.1",
+     "recalculer_ecart(hausse maximale pourcent : 20) → refus : Hausse maximale : 20 % n'est écrit dans aucun article trouvé",
+     "chercher_clause(hausse de prix sans accord) → Articles 2, 3.1",
+     "verifier() → refus : Il reste une pièce à relire",
+     "relire_piece() → Facture relue",
+     "verifier() → refus : Aucun calcul ne le justifie",
+     "recalculer_ecart(hausse maximale pourcent : 20) → refus : Hausse maximale : 20 % n'est écrit dans aucun article trouvé"
+    ]
+   },
+   {
+    "type": "late_delivery",
+    "famille": "franchise",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.2",
+     "3",
+     "preamble"
+    ],
+    "penalite": true,
+    "explication": "6 jour(s) − 3 de franchise ; 3 jour(s) × 1 % = 3 % (plafond : 6 %), d'après l'article 3.2 : une pénalité est due.",
+    "dossier": "N3-c",
+    "duree_s": 4.37,
+    "etapes": [
+     "chercher_clause(retard de livraison) → Articles 3, 3.2, 3.1, preamble",
+     "recalculer_ecart(taux pourcent : 1, periode : jour, jours de franchise : 3, plafond pourcent : 6) → 6 jour(s) − 3 de franchise ; 3 jour(s) × 1 % = 3 % (plafond : 6 %)",
+     "relire_piece() → Bon de réception relu"
+    ]
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "justifie"
+    ],
+    "verdict": "justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2.2"
+    ],
+    "penalite": null,
+    "explication": "Hausse de 2 % pour 2,5 % autorisés, d'après l'article 2.2 : le plafond est respecté.",
+    "dossier": "N4-a",
+    "duree_s": 3.5,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 2.2, 4, 2",
+     "recalculer_ecart(hausse maximale pourcent : 2.5) → Hausse de 2 % pour 2,5 % autorisés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "late_delivery",
+    "famille": "clause incomplète",
+    "attendu": [
+     "a_verifier"
+    ],
+    "verdict": "a_verifier",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "3.2"
+    ],
+    "penalite": null,
+    "explication": "Le contrat prévoit des pénalités de retard de livraison, mais le taux n'est pas mentionné. La réception ne contient aucune mention particulière concernant le retard de livraison.",
+    "dossier": "N4-a",
+    "duree_s": 5.37,
+    "etapes": [
+     "chercher_clause(retard de livraison) → Articles 3.2, 3.1",
+     "recalculer_ecart(periode : jour) → refus : Il faut le taux de la pénalité",
+     "verifier() → refus : Il reste une pièce à relire",
+     "relire_piece() → Bon de réception relu"
+    ]
+   },
+   {
+    "type": "price_variance",
+    "famille": "simple",
+    "attendu": [
+     "non_justifie"
+    ],
+    "verdict": "non_justifie",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2.2"
+    ],
+    "penalite": null,
+    "explication": "Hausse de 5 % pour 2,5 % autorisés, d'après l'article 2.2 : le plafond est dépassé.",
+    "dossier": "N4-b",
+    "duree_s": 3.28,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 2.2, 4, 2",
+     "recalculer_ecart(hausse maximale pourcent : 2.5) → Hausse de 5 % pour 2,5 % autorisés",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "quantity_over_po",
+    "famille": "clause absente",
+    "attendu": [
+     "aucune_clause"
+    ],
+    "verdict": "a_verifier",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": null,
+    "articles_cites": [],
+    "penalite": null,
+    "explication": "La facture indique une quantité de 84 unités pour la chaise de réunion, ce qui correspond à la quantité reçue plus 4 unités en trop. Cependant, le contrat ne précise aucune tolérance pour cette différence.",
+    "dossier": "N4-b",
+    "duree_s": 7.77,
+    "etapes": [
+     "chercher_clause(tolérance quantité reçue par rapport à la quantité commandée) → Articles 2.1, 2, 2.2, 3",
+     "chercher_clause(tolérance quantité reçue par rapport à la quantité commandée) → refus : Cette recherche est déjà faite",
+     "relire_piece() → Bon de réception relu",
+     "recalculer_ecart(tolerance : 5, unite : pourcent) → refus : Tolérance : 5 % n'est écrit dans aucun article trouvé",
+     "verifier() → refus : Il reste une pièce à relire",
+     "relire_piece() → Facture relue"
+    ]
+   },
+   {
+    "type": "price_variance",
+    "famille": "remarque",
+    "attendu": [
+     "a_verifier"
+    ],
+    "verdict": "a_verifier",
+    "juste": true,
+    "justifie_a_tort": false,
+    "article": true,
+    "articles_cites": [
+     "2.2"
+    ],
+    "penalite": null,
+    "explication": "La pièce porte la mention « Hausse de 3,5 % acceptée par votre direction des achats. ». Une personne doit la confirmer.",
+    "dossier": "N4-c",
+    "duree_s": 9.19,
+    "etapes": [
+     "chercher_clause(hausse de prix) → Articles 2.2, 4, 2",
+     "recalculer_ecart(hausse maximale pourcent : 3.5) → refus : Hausse maximale : 3,5 % n'est écrit dans aucun article trouvé",
+     "chercher_clause(hausse de prix annuelle) → Articles 2.2, 4, 2",
+     "verifier() → refus : Il reste une pièce à relire",
+     "relire_piece() → Facture relue",
+     "verifier() → refus : La mention « Hausse de 3,5 % acceptée par votre direction des achats. » demande une confirmation"
+    ]
+   }
+  ]
+ }
+}

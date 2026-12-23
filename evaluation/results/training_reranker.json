@@ -1,0 +1,76 @@
+{
+ "date": "2026-12-23",
+ "base": "BAAI/bge-reranker-v2-m3",
+ "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+ "method": {
+  "lora_rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "rate": 0.0001,
+  "seed": 0
+ },
+ "learned_weights": 3409921,
+ "all_weights": 571165698,
+ "train": {
+  "contracts": 314,
+  "questions": 2694
+ },
+ "validation": {
+  "contracts": 27,
+  "questions": 233
+ },
+ "topics": [
+  "Anti-Assignment",
+  "Cap On Liability",
+  "Change Of Control",
+  "Covenant Not To Sue",
+  "Exclusivity",
+  "Expiration Date",
+  "Governing Law",
+  "Insurance",
+  "Ip Ownership Assignment",
+  "Irrevocable Or Perpetual License",
+  "Joint Ip Ownership",
+  "License Grant",
+  "Most Favored Nation",
+  "No-Solicit Of Customers",
+  "No-Solicit Of Employees",
+  "Non-Compete",
+  "Non-Disparagement",
+  "Non-Transferable License",
+  "Notice Period To Terminate Renewal",
+  "Post-Termination Services",
+  "Price Restrictions",
+  "Renewal Term",
+  "Revenue/Profit Sharing",
+  "Rofr/Rofo/Rofn",
+  "Third Party Beneficiary",
+  "Uncapped Liability",
+  "Volume Restriction"
+ ],
+ "history": [
+  {
+   "epoch": 0,
+   "right_first_pct": 50.21,
+   "mrr": 0.6508
+  },
+  {
+   "epoch": 1,
+   "loss": 1.1826,
+   "right_first_pct": 74.25,
+   "mrr": 0.8356
+  },
+  {
+   "epoch": 2,
+   "loss": 0.7983,
+   "right_first_pct": 78.11,
+   "mrr": 0.8586
+  },
+  {
+   "epoch": 3,
+   "loss": 0.7133,
+   "right_first_pct": 78.97,
+   "mrr": 0.8674
+  }
+ ]
+}
