@@ -1,0 +1,1483 @@
+{
+ "source": "CUAD v1, CC BY 4.0",
+ "texts": {
+  "349": "63c4ce209111a2920d803f15cb0f1ca5c1919368cad08862fea3ce0923870e55",
+  "482": "691241b8540fc279c2ee8d72640cbfd5462e32ee7b6d991a7693b82227c88eb6",
+  "422": "f977f905f4d6e967aba6af3d7f2f1cb52f8e8d0ff505560962f90a6a1b8587dc",
+  "219": "6d43065ff242642866da6be6b83f9849ad898e6eea9c1e71b0c2853dd3822c5a",
+  "198": "c834764d9aec864afac1c8794a3afdb47fed6d81256548544c47ac63c8ec2cd3",
+  "155": "1b4a0744754138176a7a3081a9c89a859248df2013a56f6ef13eeccbc264c9a1",
+  "17": "2135a565bb91e5f7a162f64ff162e18cb9e1235993c1874be87ccdf5060e0f04",
+  "278": "df60e354f88a3b0120135e0886e3c6ff141309d8a0c253c0ac4c5a5b9ed50ce6",
+  "483": "51d2e78315b1adab437d58922567571704bb637b575c9c730471d0bbc52486e9",
+  "378": "815163168842823c359e4f2147ff20e0c11ba52e92fc3b61a7bb6335f1409be6",
+  "430": "264aba6daf987e09c103aef01f08d38a75cac25738a949a26a6d3fad1ed148c7",
+  "423": "58a3602dd88ac590b470ca3fa7942fd838e1445c9d1e71a86a9ea3e00a33b83e",
+  "167": "5bb5aef1c2e4a4448b2869eee03527c163d6ff432fe3634fcb7b3b5d2b133fd5",
+  "447": "73c1a2a9f68cdab2e62518200def5559058e20553d14f8dff4a6b7574d516416",
+  "132": "a2b8a190b52643fe2dbfa748acca9ef8d40b455779627306680bd657cb963a98",
+  "340": "acf1fbe6de84c75f0410f1f51cb94315d533cc5c97ffeb364aa99e00fc8b3958",
+  "24": "579818d20eb50a9cb9893ff4dea109b70d2e74094c06489a994506b2079414fa",
+  "160": "2dfbd48812ceef61f37176296cc18ac26865a1fda32fd6f7dd42617d37a81b6d",
+  "78": "f8438559b293e8223834f2d6d9d3fd9d7e74c2356132851878b970d840db8d29",
+  "457": "5e5547691fe99cd023da22a15b906d7c5d506a416da4902a653efea4900170e4",
+  "235": "7c2390dde1298f7b6d6640069fd955d5dc762d409802e66e88bee173d8fc6843",
+  "325": "4d9af82e13bc95c4459e66c7d19439753237bc89e6e4bf10819aedcc4018534f",
+  "140": "93e278dfb01b1994b76f58b0c46d679979030e7ed3149e212ecc502b50ac7c10",
+  "107": "4db35cae428d32e800d78491fbda9306df3b93ae8bb5c4c48a899e4943eb21d8",
+  "379": "d806943ae391f6f5a4d5ee897e2b40107cc948056d0faff9d2e81d231fb059d8",
+  "116": "db9503241d99bb769627041be15e098f5f21b7fc0a14140e015f3bd0ddd007f4",
+  "222": "caf3ed803f22678ad41977cc950225b240d52506d14ad45a3e619f50a4f3fb5b",
+  "76": "edaae9dbe93477b73c5bf8edbe2fe2f7775af5198cad21d7c9ed5b971b561f4a",
+  "1": "8b34af224646d2837b3552c7380dd430403d3665a6141ef0bf5b1088e42fbb9a",
+  "89": "9efa34e33b135d9bdc6e0fa949b22953b5a1675efa39c7222cf7d2ddc2251ebf",
+  "188": "88b810fa9527044401daf4620d710ab0077db4a2e866e55a2d9a45d217521ddf",
+  "194": "e584820f6e143596f07de393907f376ef06e23b5d5d1a7a5048e45bd839d5431",
+  "120": "c08a73bd964c8116ae2b4badae2fb1faa040b362f479830e2edd73294de50399",
+  "74": "4ec6ade43e623807e2d21951b938a1f46b975b881b4fdee404782d678d3ed5b2",
+  "70": "f4aa702f1099605458b396fcb0faf9a85924bb550e59de31b8b1341a255439f7",
+  "486": "59b0d3dfd4d156a8bd7bb5a9ee77fe3886699636bfd79f7406b734bc7d100257",
+  "455": "058d89037c36c9dc486680c17a129f00339d791f21f5b7e49ea60517673e8ae9",
+  "310": "8107dbee4c50a6f200875fac0c8870cf33afbc7dbf018ebcda2167a43288db07",
+  "266": "9620281e798e7635c9b6a3397ca210d00c9f57ca344ae62dc9af356163cddef4",
+  "111": "f8634e3d4296d3254e8589ae7ae4b5fc2b887fb56ac1b288cc8125d855c02601",
+  "369": "cec5f04420ae88b3e5efd45a814f83d161cae9765f95a3b06404a81266f85caa",
+  "55": "7a5fbb1185c660bdcdcbdb340f92b50048a49f708ba3ab1051b40c700c0a00a6",
+  "59": "2d98d5344e92fe02c4726bc483ff9f00facbfa8161d3877cd522d8f6ac4ac2a1",
+  "69": "7c6e1cf6dd98979a0f32ffca628d15a3b51e560ed675bb7ae051a088c8a89fc7",
+  "35": "d172327b68fd725ed5c08ba20640023bb56b6e0904d75c65d53bb4acc97092d8",
+  "265": "defee8695f6aab9389fab7e5787a43b583db560688d8dcc698859c12903c4c6c",
+  "22": "9cb2a35f78070d574ac202873457b91f572981c78916cc28df9377424083f6da",
+  "331": "357149c870e8edc3d56935a44a10fe0ecdd4db2381e3cd1fd72c0eadbe200bde",
+  "262": "b4322d0d017a7c697dee87ca9b3d5aa963c4b5ca6f8b136c583fcc87e5f0e5c4",
+  "366": "b3db6d72f9b7e01afbc4f535c2c4475bdbe758225567ea89ac2b3105276d6993",
+  "356": "874eb07ae3632c67eb5eacb3f51e5927d112f8d6e7e0ba3c1a39d9614fb14f45",
+  "75": "e335c24cfd77dd661c0c18aa9277ea3f526ac9540b7d3af96ef0deaa0fd2938a",
+  "143": "eb41a9d9a47158b95d1354454f8f7ef9405ca779e671e849d5a80f77e4f6ffcd",
+  "239": "17ac5985ac36701f55353d870e6c8ad5686b6e105a82c5b49a033adc70b2d541",
+  "85": "15693ac6308963aaf092e3eae9d260fa6be9e455443f20b72697e699354b670b",
+  "99": "64d989b896faeaaf5faa295dff3acce9ce13bf3b8a223b39ec2da903240b25da",
+  "183": "871238d0e146f01c49d2cccba73c8b8cbaee1d6e5181cdae8d241d0c897200d2",
+  "299": "2489555c05b1ec60186a8e703b4c92f243afc1ee2d093328d3f3f60b6a741052",
+  "68": "4539ca9a496fc80305dc42d2f9ebcaa8a8e46a4fd406482846b69812c586b764",
+  "16": "8c63d9a33c82bdae898b8511f7e476205323844dfee40ce52765fc08e2a5f200"
+ },
+ "questions": [
+  {
+   "part": "reglage",
+   "contract": 349,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 349,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 349,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 349,
+   "topic": "Volume Restriction",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 482,
+   "topic": "Liquidated Damages",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 482,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 482,
+   "topic": "Minimum Commitment",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 482,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 422,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 422,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 422,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 422,
+   "topic": "Audit Rights",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 219,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 219,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 219,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 219,
+   "topic": "Volume Restriction",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 198,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 198,
+   "topic": "Minimum Commitment",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 198,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 198,
+   "topic": "Termination For Convenience",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 155,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 155,
+   "topic": "Minimum Commitment",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 155,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 155,
+   "topic": "Liquidated Damages",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 17,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 17,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 17,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 17,
+   "topic": "Minimum Commitment",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 278,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 278,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 278,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 278,
+   "topic": "Minimum Commitment",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 483,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 483,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 483,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 483,
+   "topic": "Liquidated Damages",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 378,
+   "topic": "Volume Restriction",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 378,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 378,
+   "topic": "Minimum Commitment",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 378,
+   "topic": "Renewal Term",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 430,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 430,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 430,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 430,
+   "topic": "Volume Restriction",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 423,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 423,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 423,
+   "topic": "Minimum Commitment",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 167,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 167,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 167,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 167,
+   "topic": "Liquidated Damages",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 447,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 447,
+   "topic": "Cap On Liability",
+   "answered": false
+  },
+  {
+   "part": "reglage",
+   "contract": 132,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 132,
+   "topic": "Exclusivity",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 132,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "reglage",
+   "contract": 132,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 340,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 340,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 340,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 340,
+   "topic": "Liquidated Damages",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 24,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 24,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 24,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 24,
+   "topic": "Price Restrictions",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 160,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 160,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 160,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 160,
+   "topic": "Warranty Duration",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 78,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 78,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 78,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 78,
+   "topic": "Exclusivity",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 457,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 457,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 457,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 457,
+   "topic": "Volume Restriction",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 235,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 235,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 235,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 235,
+   "topic": "Liquidated Damages",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 325,
+   "topic": "Liquidated Damages",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 325,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 325,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 325,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 140,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 140,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 140,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 140,
+   "topic": "Exclusivity",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 107,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 107,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 107,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 107,
+   "topic": "Volume Restriction",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 379,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 379,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 379,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 379,
+   "topic": "Insurance",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 116,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 116,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 116,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 116,
+   "topic": "Price Restrictions",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 222,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 222,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 222,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 222,
+   "topic": "Exclusivity",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 76,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 76,
+   "topic": "Exclusivity",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 76,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 76,
+   "topic": "Volume Restriction",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 1,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 1,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 1,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 1,
+   "topic": "Insurance",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 89,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 89,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 89,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 89,
+   "topic": "Volume Restriction",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 188,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 188,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 188,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 188,
+   "topic": "Minimum Commitment",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 194,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 194,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 194,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 194,
+   "topic": "Termination For Convenience",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 120,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 120,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 120,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 120,
+   "topic": "Liquidated Damages",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 74,
+   "topic": "Minimum Commitment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 74,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 74,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 74,
+   "topic": "Price Restrictions",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 70,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 70,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 70,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 70,
+   "topic": "Renewal Term",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 486,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 486,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 486,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 486,
+   "topic": "Price Restrictions",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 455,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 455,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 455,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 455,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 310,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 310,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 310,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 310,
+   "topic": "Warranty Duration",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 266,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 266,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 266,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 266,
+   "topic": "Minimum Commitment",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 111,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 111,
+   "topic": "Volume Restriction",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 111,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 111,
+   "topic": "Warranty Duration",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 369,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 369,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 369,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 369,
+   "topic": "Termination For Convenience",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 55,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 55,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 55,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 55,
+   "topic": "Warranty Duration",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 59,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 59,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 59,
+   "topic": "Anti-Assignment",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 69,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 69,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 69,
+   "topic": "Minimum Commitment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 69,
+   "topic": "Insurance",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 35,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 35,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 35,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 35,
+   "topic": "Exclusivity",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 265,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 265,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 265,
+   "topic": "Audit Rights",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 265,
+   "topic": "Price Restrictions",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 22,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 22,
+   "topic": "Volume Restriction",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 22,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 22,
+   "topic": "Cap On Liability",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 331,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 331,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 331,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 331,
+   "topic": "Warranty Duration",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 262,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 262,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 262,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 262,
+   "topic": "Price Restrictions",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 366,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 366,
+   "topic": "Minimum Commitment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 366,
+   "topic": "Exclusivity",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 366,
+   "topic": "Insurance",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 356,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 356,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 356,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 356,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 75,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 75,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 75,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 75,
+   "topic": "Price Restrictions",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 143,
+   "topic": "Warranty Duration",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 143,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 143,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 143,
+   "topic": "Exclusivity",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 239,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 239,
+   "topic": "Price Restrictions",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 239,
+   "topic": "Exclusivity",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 239,
+   "topic": "Minimum Commitment",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 85,
+   "topic": "Minimum Commitment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 85,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 85,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 85,
+   "topic": "Price Restrictions",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 99,
+   "topic": "Cap On Liability",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 99,
+   "topic": "Termination For Convenience",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 99,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 99,
+   "topic": "Price Restrictions",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 183,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 183,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 183,
+   "topic": "Liquidated Damages",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 183,
+   "topic": "Volume Restriction",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 299,
+   "topic": "Renewal Term",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 299,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 299,
+   "topic": "Notice Period To Terminate Renewal",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 299,
+   "topic": "Liquidated Damages",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 68,
+   "topic": "Minimum Commitment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 68,
+   "topic": "Insurance",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 68,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 68,
+   "topic": "Warranty Duration",
+   "answered": false
+  },
+  {
+   "part": "mesure",
+   "contract": 16,
+   "topic": "Expiration Date",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 16,
+   "topic": "Governing Law",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 16,
+   "topic": "Anti-Assignment",
+   "answered": true
+  },
+  {
+   "part": "mesure",
+   "contract": 16,
+   "topic": "Volume Restriction",
+   "answered": false
+  }
+ ]
+}

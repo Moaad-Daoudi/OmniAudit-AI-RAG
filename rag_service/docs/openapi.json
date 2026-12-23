@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "OmniAudit rag_service",
+    "title": "Trivium AI rag_service",
     "description": "Contract RAG and knowledge intelligence service (hybrid retrieval).",
     "version": "v1"
   },

@@ -1,284 +1,126 @@
-import {
-  Component,
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play, ShieldCheck } from 'lucide-react'
-import { useReducedMotion } from 'motion/react'
-import type { Portfolio, Role } from './api'
-import { twin, type TwinProps } from './twin'
-import { useSmoothScroll } from './smooth'
-import { evidence, type Journey } from './journey'
-import Preloader from './Preloader'
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowDown, ArrowRight } from 'lucide-react'
+import type { Portfolio } from './api'
+import AuditTable from './AuditTable'
+import { Brand } from './Brand'
+import { controls } from './controls'
+import Film from './Film'
+import Gravure from './Gravure'
+import type { Petal } from './engraving'
+import { order } from './liasse'
+import type { PageImage } from './pages'
 
-const Scene = lazy(() => import('./Scene'))
-const PaperFlow = lazy(() => import('./PaperFlow'))
+const steps = ['Réunir', 'Lire', 'Comparer', 'Chercher', 'Décider']
+/** Trois façons d’entrer, avec l’arrêt du film qui leur ressemble. */
+const doors = [
+  ['/cockpit', 1, 'Contrôler un dossier', 'Déposez les pièces, suivez le contrôle, ouvrez chaque preuve.'],
+  ['/assistant', 3, 'Interroger les dossiers', 'Posez une question en français. La réponse cite ses sources.'],
+  ['/qualite', 2, 'Vérifier les mesures', 'Ce que les modèles réussissent, et ce qu’ils ratent encore.'],
+] as const
+const fr = (n: number, digits = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+const start = { price: 12.5, quantity: 110, days: 5 }
+const agreed = { price: 11.9, quantity: 100, days: 0 }
+const images: PageImage = async piece => `/evidence/${piece}-1.png`
 
-class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode; failed: () => void }> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  componentDidCatch() { this.props.failed() }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children
-  }
+/** Les seuils du contrat de démonstration : articles 4.2, 9 et 8.1. */
+function gaps({ price, quantity, days }: typeof start) {
+  const rise = (price / agreed.price - 1) * 100, more = quantity - agreed.quantity
+  const petal = (size: number, refused: boolean): Petal => size < .01 ? { d: 0, h: 0 } : { d: Math.min(2.2, Math.max(.35, size)), h: refused ? 1 : 0 }
+  return [
+    { ...petal(rise / 5, rise > 3), value: rise < .01 ? 'Concorde' : `+${fr(rise)} %`, answer: rise < .01 ? '' : rise > 3 ? 'refusé, plafond 3 %' : 'admis, plafond 3 %' },
+    { ...petal(more / 10, more > 5), value: more ? `+${more}` : 'Concorde', answer: more ? more > 5 ? 'refusé, tolérance 5 %' : 'admis, tolérance 5 %' : '' },
+    { ...petal(days / 5, true), value: days ? `+${days} jour${days > 1 ? 's' : ''}` : 'Concorde', answer: days ? `pénalité de ${fr(days * .5, 1)} %` : '' },
+  ]
 }
 
-function Diagram({ model, inspect }: Pick<TwinProps, 'model' | 'inspect'>) {
-  return (
-    <svg className="diagram" viewBox="0 0 720 480" aria-label="Schéma statique des pièces et des écarts">
-      <defs>
-        <linearGradient id="om-line" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#5bb8ff" stopOpacity="0.9" />
-          <stop offset="50%" stopColor="#ff9e44" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#5bb8ff" stopOpacity="0.9" />
-        </linearGradient>
-      </defs>
-      <circle cx="360" cy="240" r="210" fill="none" stroke="#5bb8ff" strokeOpacity="0.14" strokeDasharray="3 8" />
-      <circle cx="360" cy="240" r="140" fill="none" stroke="#5bb8ff" strokeOpacity="0.18" />
-      <path d="M114 225L360 120 606 225 360 387Z" fill="none" stroke="url(#om-line)" strokeWidth="2.5" strokeDasharray="8 6" />
-      {model.pages.map((p, i) => (
-        <g
-          key={p.id}
-          transform={`translate(${18 + i * 246},${i === 1 ? 22 : 105})`}
-          onClick={() => inspect(p.url)}
-          style={{ cursor: 'pointer' }}
-        >
-          <rect width="192" height="218" rx="12" fill="#0d2645" stroke="#5bb8ff" strokeOpacity="0.45" strokeWidth="1.5" />
-          <rect x="6" y="6" width="180" height="206" rx="8" fill="#eef5ff" />
-          <rect x="6" y="6" width="180" height="44" rx="8" fill="#13335a" />
-          <text x="96" y="34" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="600">
-            {p.label}
-          </text>
-          <text x="96" y="70" textAnchor="middle" fill="#214975" fontSize="11.5" fontFamily="JetBrains Mono, monospace">
-            {p.id}
-          </text>
-          {[0, 1, 2].map((j) => (
-            <rect
-              key={j}
-              x="22"
-              y={94 + j * 34}
-              width="148"
-              height="16"
-              rx="4"
-              fill={i === j ? '#ff9e44' : '#a9c2dc'}
-            />
-          ))}
-        </g>
-      ))}
-      <g onClick={() => inspect('contract')} style={{ cursor: 'pointer' }}>
-        <circle cx="360" cy="383" r="56" fill="none" stroke="#5bb8ff" strokeOpacity="0.35" strokeDasharray="4 6" />
-        <circle cx="360" cy="383" r="46" fill="#10385e" stroke="#5bb8ff" strokeWidth="3" />
-        <path d="M339 381l15 15 28-30" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <text x="360" y="460" textAnchor="middle" fill="white" fontSize="17" fontWeight="600">
-          Contrat {model.contract}
-        </text>
-      </g>
-    </svg>
-  )
-}
+export default function Landing({ data, home, tools }: { data: Portfolio; home: string; tools: ReactNode }) {
+  const [step, setStep] = useState(0)
+  const [values, setValues] = useState(start)
+  const [chosen, choose] = useState(0)
+  const track = useRef<HTMLDivElement>(null)
+  const { docs, report } = data
+  const rows = useMemo(() => controls(docs, report, 'EUR'), [docs, report])
+  const found = gaps(values), real = gaps(start)
+  const moved = rows.map(r => {
+    const i = ['price_variance', 'quantity_over_po', 'late_delivery'].indexOf(r.finding?.type ?? '')
+    return i < 0 ? r.petal : { ...r.petal, ...found[i] }
+  })
+  const citation = rows.find(r => r.finding)!.finding!.contract_analysis!.citations[0]
+  const agrees = found.every(g => !g.d)
 
-export function Brand({ close }: { close?: () => void }) {
-  return (
-    <Link className="brand" to="/" onClick={close}>
-      <svg width="34" height="38" viewBox="0 0 36 40" aria-hidden="true">
-        <path fill="#5bb8ff" d="M18 0 35 10v19L18 39 1 29V10zm0 6L6 13v13l12 7 12-7V13z" fillRule="evenodd" />
-        <path fill="#ff9e44" d="m9 19 3-3 5 5L30 8l3 3-16 16z" />
-      </svg>
-      VeriDoc <span>AI</span>
-    </Link>
-  )
-}
-
-export default function Landing({
-  data,
-  home,
-  role,
-  analyst,
-  tools,
-}: {
-  data: Portfolio
-  home: string
-  role: Role
-  analyst: () => void
-  tools: ReactNode
-}) {
-
-  const model = useMemo(() => twin(data), [data])
-  const navigate = useNavigate()
-  const reduced = useReducedMotion()
-  const [webgl, setWebgl] = useState(false)
-  const [visible, setVisible] = useState(false)
-  const [playing, play] = useState(true)
-  const stage = useRef<HTMLDivElement>(null)
-
-  const track = useRef<HTMLElement>(null)
-  const journey = useRef<Journey>({ progress: 1 })
-  const sheets = useMemo(() => evidence(data), [data])
-  const [wide, setWide] = useState(false)
-  const travel = webgl && wide && !reduced
-  const [phase, setPhase] = useState(0)
-  const jump = useSmoothScroll(travel)
-
-  useEffect(() => {
-    const media = matchMedia('(min-width: 881px) and (min-height: 620px) and (pointer: fine)')
-    const resize = () => setWide(media.matches)
-    resize()
-    media.addEventListener('change', resize)
-    return () => media.removeEventListener('change', resize)
-  }, [])
-
-  useEffect(() => {
-    const gl = document.createElement('canvas').getContext('webgl2')
-    setWebgl(Boolean(gl))
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-    let inside = false
-    const refresh = () => setVisible(inside && !document.hidden)
-    const observer = new IntersectionObserver(([entry]) => {
-      inside = entry.isIntersecting
-      refresh()
-    })
-    observer.observe(stage.current!)
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', refresh)
-    }
-  }, [])
-
-  const inspect = (path: string) => {
-    if (path === 'contract')
-      return navigate(role === 'Admin' ? '/fournisseurs' : role === 'Approbateur' ? '/regles' : '/contrats')
-    if (role === 'Admin') analyst()
-    navigate(path)
+  const chapter = (i: number, children: ReactNode) => <section className="chapter" id={'etape-' + i} aria-label={steps[i]}
+    onFocus={() => { if (step !== i) document.getElementById('etape-' + i)?.scrollIntoView() }}><div className="panel-text">{children}</div></section>
+  /** Le trait va de la valeur commandée à la valeur facturée ; l’encoche marque ce que le contrat admet. */
+  const slider = (label: string, key: keyof typeof start, max: number, by: number, i: number, limit: number) => {
+    const at = (n: number) => `${(n - agreed[key]) / (max - agreed[key]) * 100}%`
+    return <label>{label}
+      <span data-off={found[i].h > 0 || undefined}>{found[i].value}<small>{found[i].answer}</small></span>
+      <input type="range" min={agreed[key]} max={max} step={by} value={values[key]} data-off={found[i].h > 0 || undefined}
+        style={{ '--p': at(values[key]), '--seuil': at(limit) } as CSSProperties} onChange={e => setValues({ ...values, [key]: Number(e.target.value) })}/></label>
   }
 
-  const fallback = <Diagram model={model} inspect={inspect} />
-
-  return (
-    <>
-      <Preloader />
-      <main ref={track} className={travel ? 'landing voyage' : 'landing'} data-phase={phase} tabIndex={-1}>
-        <div className="landing-bg" aria-hidden="true" />
-        {travel && <div id="papier-donnees" className="waypoint" />}
-        <div className="landing-hero-screen">
-          <div className="mast">
-            <div className="mast-left">
-              <Brand />
-              <span className="module-sig">Innovation &amp; Digitalisation</span>
-            </div>
-            {tools}
-            <div className="mast-links">
-              <Link to="/vision/import">Vision</Link>
-              <Link to="/digitalisation">
-                Avant / après <ArrowUpRight size={16} />
-              </Link>
-            </div>
+  return <main className="landing nuit" tabIndex={-1}>
+    <header className="mast"><Brand/>{tools}<Link className="enter" to={home}>Ouvrir la plateforme</Link></header>
+    <div className="story" ref={track}>
+      <Film track={track} step={step} onStep={setStep}/>
+      <div className="chapters">
+        {chapter(0, <>
+          <h1>Trois pièces, une preuve</h1>
+          <div className="foot">
+            <p>La commande, la réception et la facture se rejoignent ici. Trivium AI les lit, les compare et cherche dans le contrat l’article qui tranche.</p>
+            <div className="calls"><Link className="primary" to={home}>Ouvrir la plateforme<ArrowRight size={18}/></Link>
+              <a href="#etape-1">Suivre un contrôle<ArrowDown size={16}/></a></div>
           </div>
-
-          <div className="hero">
-            <div className="pitch" inert={phase !== 0}>
-              <h1>
-                Aucune <span>alerte</span>
-                <br />
-                sans <em>preuve.</em>
-              </h1>
-              <p>
-                De la facture à la clause du contrat, retrouvez l’origine de chaque écart et gardez la main sur la décision.
-              </p>
-              <div className="pitch-actions">
-                <Link className="primary" to={home}>
-                  Entrer dans le cockpit <ArrowRight size={18} />
-                </Link>
-                <a className="ghost-scroll" href="#papier-donnees">
-                  Innovation &amp; Digitalisation <ArrowDown size={15} />
-                </a>
-              </div>
-              <div className="assurance">
-                <ShieldCheck size={17} /> Mode démo · Traitement local
-              </div>
-            </div>
-
-            <section className="twin">
-              <div className="line">
-                <h2>Jumeau numérique du dossier</h2>
-                {webgl && !reduced && (
-                  <button type="button" onClick={() => play(!playing)}>
-                    {playing ? <Pause size={14} /> : <Play size={14} />}
-                    {playing ? 'Pause' : 'Animer'}
-                  </button>
-                )}
-                {travel && phase < 4 && (
-                  <button type="button" className="skip" onClick={() => {
-                    jump(track.current!.offsetHeight - innerHeight)
-                    stage.current?.focus({ preventScroll: true })
-                  }}>Passer <ArrowDown size={14} /></button>
-                )}
-              </div>
-              <div className="stage" ref={stage} tabIndex={-1}>
-                {webgl ? (
-                  <SceneBoundary fallback={fallback} failed={() => setWebgl(false)}>
-                    <Suspense fallback={fallback}>
-                      <Scene
-                        journey={journey.current}
-                        sheets={sheets}
-                        model={model}
-                        inspect={inspect}
-                        active={playing && visible && !reduced}
-                        failed={() => setWebgl(false)}
-                      />
-                    </Suspense>
-                  </SceneBoundary>
-                ) : (
-                  fallback
-                )}
-              </div>
-              <div className="pieces">
-                {model.pages.map((p) => (
-                  <button type="button" key={p.id} onClick={() => inspect(p.url)}>
-                    {p.label}
-                  </button>
-                ))}
-                <button type="button" onClick={() => inspect('contract')}>
-                  Contrat {model.contract}
-                </button>
-              </div>
-            </section>
-          </div>
-
-          <section className="findings" inert={phase !== 0}>
-            <div>
-              <h2>{data.report.supplier_name}</h2>
-              <p>
-                <code>{data.report.dossier_id}</code> · {role === 'Admin' ? 'Preuves en mode Analyste' : 'Dossier de démo'}
-              </p>
-            </div>
-            {model.findings.map((f) => (
-              <button type="button" key={f.url} onClick={() => inspect(f.url)}>
-                <span>
-                  {f.label}
-                  <small>{f.detail}</small>
-                </span>
-                <strong>{f.value}</strong>
-                <ArrowUpRight size={17} />
-              </button>
-            ))}
-          </section>
-          <div id={travel ? undefined : 'papier-donnees'}>
-            <Suspense fallback={null}>
-              <PaperFlow data={data} inspect={inspect} phase={phase} travel={travel}
-                track={track} journey={journey.current} setPhase={setPhase} />
-            </Suspense>
-          </div>
+        </>)}
+        {chapter(1, <>
+          <h2>Chaque valeur est lue à sa place</h2>
+          <p>Un modèle entraîné et des règles lisent chaque pièce, même scannée. Chaque montant, date ou quantité garde sa position sur la page. En cas de doute, la valeur est signalée, jamais devinée.</p>
+        </>)}
+        {chapter(2, <>
+          <h2>Un écart se voit tout de suite</h2>
+          <p>Un fil relie chaque valeur d’une pièce à l’autre. Le calcul est exact et ne passe jamais par l’IA.</p>
+          <dl className="gaps">{['Prix du roulement', 'Quantité de joints', 'Date de livraison'].map((name, i) =>
+            <div key={name}><dt>{name}</dt><dd>{real[i].value}<small>{real[i].answer}</small></dd></div>)}</dl>
+        </>)}
+        {chapter(3, <>
+          <h2>Le contrat tranche, article à l’appui</h2>
+          <p>Un agent cherche l’article, relit la pièce et vérifie sa conclusion. Sans phrase retrouvée mot pour mot dans le contrat, il n’a pas le droit de conclure.</p>
+          <blockquote>« {citation.quote} »</blockquote><p className="where">Article {citation.clause_number}, page {citation.page}</p>
+        </>)}
+        {chapter(4, <>
+          <h2>Une personne décide</h2>
+          <p>La plateforme réunit les écarts, les calculs et les preuves, puis prépare le courrier. Aucun paiement et aucun envoi ne partent seuls.</p>
+          <div className="calls"><Link className="primary" to={home}>Ouvrir la plateforme<ArrowRight size={18}/></Link><a href="#essai">Essayer un contrôle<ArrowDown size={16}/></a></div>
+        </>)}
+      </div>
+      <nav className="route" aria-label="Étapes du contrôle"><ol>{steps.map((name, i) =>
+        <li key={name}><a href={'#etape-' + i} aria-current={step === i ? 'step' : undefined}>{name}</a></li>)}</ol></nav>
+    </div>
+    <div className="voile" aria-hidden="true"/>
+    <section className="essay" id="essai">
+      <div>
+        <h2>Bougez une valeur, l’empreinte change</h2>
+        <p>Un contrôle, un pétale. Quand les pièces concordent, la gravure est parfaite. Un écart la déforme à l’endroit exact. L’encoche sur chaque trait marque la limite du contrat.</p>
+        <div className="sliders">
+          {slider('Prix facturé du roulement', 'price', 13, .05, 0, agreed.price * 1.03)}
+          {slider('Quantité facturée de joints', 'quantity', 120, 1, 1, agreed.quantity * 1.05)}
+          {slider('Retard de livraison', 'days', 12, 1, 2, 0)}
         </div>
-      </main>
-    </>
-  )
+        <button type="button" onClick={() => setValues(agrees ? start : agreed)}>{agrees ? 'Remettre les écarts' : 'Tout remettre d’accord'}</button>
+      </div>
+      <Gravure id="demonstration" list={moved} tags label="Gravure du dossier de démonstration, déformée aux contrôles en écart"/>
+    </section>
+    <section className="landing-table" id="table">
+      <h2>Tout le contrôle tient sur une feuille</h2>
+      <p>Choisissez une ligne : la valeur imprimée, le calcul et l’article du contrat s’affichent aussitôt. Ce dossier est fictif, ses résultats sont ceux des vrais services.</p>
+      <AuditTable rows={rows} chosen={chosen} choose={choose} report={report} currency="EUR" load={images} ids={Object.fromEntries(order.map(k => [k, k]))}
+        numbers={{ purchase_order: docs.purchase_order.document.po_number.value, goods_received_note: docs.goods_received_note.document.grn_number.value, invoice: docs.invoice.document.invoice_number.value }}/>
+    </section>
+    <nav className="doors" aria-label="Entrer dans la plateforme">
+      <h2>Par où commencer</h2>
+      <ul>{doors.map(([to, shot, title, text]) => <li key={to}><Link to={to}>
+        <img src={`/film/ecran-${shot}.webp`} alt="" loading="lazy"/><b>{title}</b><span>{text}</span></Link></li>)}</ul>
+    </nav>
+  </main>
 }

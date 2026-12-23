@@ -14,7 +14,8 @@ doc_service\.venv\Scripts\python.exe -m uvicorn doc_service.app.main:app --port 
 | `GET /documents/{document_id}/status` | `queued`, `running`, `completed` or `failed` ([queue.md](queue.md)) | 200, same body |
 | `GET /documents/{document_id}` | The stored result of an extracted document | 200, `ExtractionResult` |
 | `GET /documents/{document_id}/pages` | Text of every page as read (native or OCR), 1-based, personal data masked ([privacy.md](privacy.md)) | 200, `{document_id, masked, masked_values, pages: [{number, width, height, kind, text_source, text}]}` |
-| `GET /health` | Liveness | 200 |
+| `POST /documents/page-image` | Draw one page of the PDF sent (form: `file`, `page`, default 1), to show each value where it is printed; nothing is stored | 200, PNG |
+| `GET /health` | Liveness, and `layout_model`: `off`, `loading`, `ready` or `failed` (rules only) | 200 |
 
 ## Extract a document
 
@@ -102,6 +103,7 @@ A document that is readable but not what was expected is **not** an error: the r
 | `DOC_SERVICE_API_KEY` | empty | Service key asked in `X-API-Key` (see above); empty: none |
 | `DOC_SERVICE_QUEUE` | `off` | `celery` for the queued extraction; its `DOC_SERVICE_CELERY_*` settings are in [queue.md](queue.md) |
 | `DOC_SERVICE_LLM_FALLBACK` | false | Ask the local Ollama model for the header fields the rules miss (values always `uncertain`, issue `model_proposed_value`); its `DOC_SERVICE_OLLAMA_*` settings are in [assist.md](assist.md) |
+| `DOC_SERVICE_LAYOUT_MODEL` | empty | Folder of the trained layout model, which reads the header of every invoice next to the rules ([layout_model.md](layout_model.md)); empty: rules only |
 
 An invalid value stops the service at start with a message naming the variable.
 

@@ -1,0 +1,19 @@
+<<<PAGE 1>>>
+Contrat de fourniture CTR-R2 - Document synthétique
+CONTRAT DE FOURNITURE
+Entre la société Oliveraie Emballages SARL (le « Fournisseur ») et la société Nordia Industrie SARL (l'« Acheteur »). Contrat synthétique, établi uniquement à des fins de test.
+Article 1 - Objet
+Le Fournisseur livre des emballages en carton selon les commandes de l'Acheteur.
+Article 2 - Conditions financières
+2.1 Prix
+Les prix de la commande sont fermes et non révisables jusqu'à la fin du contrat.
+2.2 Règlement
+Le règlement est effectué à soixante (60) jours fin de mois.
+Article 3 - Livraison
+3.1 Écart de quantité
+L'Acheteur accepte une tolérance de dix (10) unités en plus par référence. Au-delà, l'excédent est refusé.
+3.2 Pénalités
+Après une franchise de deux (2) jours, le retard de livraison donne lieu à une pénalité de 2 % par semaine entamée. Le total des pénalités de retard est limité à un maximum de 6 % de la commande.
+Article 4 - Transport
+Le transport est à la charge du Fournisseur.
+Page 1 sur 1

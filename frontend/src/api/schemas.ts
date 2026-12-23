@@ -192,4 +192,11 @@ export type AuditReport = {
   draft_dispute: DraftDispute | null
   trace: Array<AgentTraceEntry>
   metadata: AuditMetadata
+  investigations?: Array<Investigation>
+}
+export type Investigation = {
+  discrepancy_id: string
+  steps: Array<{ outil: string; demande: string; resultat: string; refus: boolean; duree_ms: number }>
+  abstention: boolean
+  duree_ms: number
 }

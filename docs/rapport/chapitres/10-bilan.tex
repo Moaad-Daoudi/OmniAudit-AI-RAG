@@ -1,0 +1,78 @@
+\chapter{Bilan et discussion}\label{ch:bilan}
+
+\section{Retour sur les hypothèses}
+Le chapitre~1 posait quatre questions. Les mesures permettent maintenant d’y répondre, avec un degré de certitude qui varie de l’une à l’autre.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[q/.style={softbox,text width=3.7cm,minimum height=1.45cm,align=flush left},m/.style={box,text width=5.6cm,minimum height=1.45cm,align=flush left},l/.style={warmbox,text width=4.3cm,minimum height=1.45cm,align=flush left}]
+\node[font=\sffamily\scriptsize\bfseries,text=navy] at (0,-0.65) {Hypothèse};\node[font=\sffamily\scriptsize\bfseries,text=navy] at (5.35,-0.65) {Ce qui a été mesuré};\node[font=\sffamily\scriptsize\bfseries,text=orange] at (11.0,-0.65) {Ce qui reste à prouver};
+\foreach \i/\q/\m/\l in {
+1/{\textbf{H1. Lire.} Deux lectures valent mieux qu’une.}/{Rappel de \val{LectureDouble}~\%, contre \val{LectureRegles}~\% pour les règles seules}/{L’effet sur des factures réelles},
+2/{\textbf{H2. Chercher.} Le reclassement spécialisé trouve la clause.}/{Bon passage en tête : \val{BiTraduiteEtAffineUn}~\%, contre \val{BiQuestionSeuleUn}~\%, sur des contrats réels}/{Le gain sur des sujets jamais appris et sur des contrats en français},
+3/{\textbf{H3. Raisonner.} L’agent fait mieux que des étapes fixes.}/{\val{AgentVerdict} verdicts sur \val{AgentVerdictTotal}, contre \val{FixeVerdict} ; puis \val{NeufAgentVerdict} sur \val{NeufAgentVerdictTotal}, contre \val{NeufFixeVerdict}}/{Le comportement sur des dossiers qui n’ont pas été écrits pour le projet},
+4/{\textbf{H4. Garantir.} Le code évite les justifications à tort.}/{Aucune justification à tort avec contrôle, dans cinq versions ; au moins une sans contrôle}/{La tenue sur un volume plus grand}}{
+\node[q] (q\i) at (0,-1.7*\i) {\q};\node[m] (m\i) at (5.35,-1.7*\i) {\m};\node[l] (l\i) at (11.0,-1.7*\i) {\l};\draw[flow] (q\i)--(m\i);\draw[dashedflow] (m\i)--(l\i);}
+\end{tikzpicture}
+\end{schema}
+\caption{Les hypothèses à l’épreuve des mesures.}\label{fig:bilan}
+\end{figure}
+
+La réponse à la problématique tient dans l’articulation de ces résultats. Un modèle local de sept milliards de paramètres comprend assez bien un contrat pour orienter une enquête. Il ne la conclut pas seul de manière fiable. Les contrôles écrits en code comblent cet écart, et l’étude de la section~\ref{sec:etude} montre qu’ils y parviennent avec des modèles différents. La plateforme peut donc changer de modèle sans renoncer à ses garanties, une propriété utile dans un domaine où les modèles se succèdent rapidement.
+
+\section{Les limites}
+La principale limite concerne les données. Les dossiers d’audit sont fictifs et ont été rédigés par l’équipe qui a conçu l’agent. Ils permettent de comparer des méthodes à conditions égales ; ils ne mesurent pas la qualité dans une entreprise. Les factures d’entraînement et de test partagent un même générateur. Quant aux contrats réels du jeu CUAD, ils sont en anglais, et aucun équivalent n’a été trouvé en français.
+
+Le modèle local est moins capable qu’un grand modèle en ligne. Ce choix a été fait pour la confidentialité et la gratuité, et il a un coût visible : l’assistant donne encore des réponses fausses et la recherche ne s’abstient pas assez souvent.
+
+Enfin, aucun service comptable n’a encore utilisé la plateforme. Les bénéfices annoncés à la section~\ref{sec:place} sont ceux que la conception vise ; le temps gagné et les erreurs évitées au quotidien restent à mesurer.
+
+\section{Le projet dans le cadre du module}
+Le projet mobilise plusieurs thèmes du cours. Ils ont été retenus lorsqu’ils répondaient à un besoin de l’audit.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[t/.style={navybox,minimum width=3.4cm,minimum height=0.85cm},u/.style={box,text width=11.0cm,minimum height=0.85cm,align=flush left}]
+\foreach \i/\t/\u in {0/Transformers/{LiLT pour lire la page ; un second modèle pour reclasser les clauses (chapitres~\ref{ch:lecture} et~\ref{ch:recherche})},
+1/{LLM et prompts}/{Qwen2.5 7B en local ; consignes et modèles comparés dans l’étude de la section~\ref{sec:etude}},
+2/{Affinage}/{Entraînement de LiLT ; spécialisation du reclassement par LoRA (chapitre~\ref{ch:recherche})},
+3/{Agent et Agentic AI}/{Agent d’audit et assistant : outils, boucles de vérification, abstention (chapitres~\ref{ch:agent} et~\ref{ch:assistant})},
+4/{Raisonnement}/{Enchaînement de recherches et de calculs ; comparaison avec un modèle qui raisonne avant d’agir}}{
+\node[t] (t\i) at (0,-1.05*\i) {\t};\node[u] (u\i) at (8.2,-1.05*\i) {\u};\draw[flow] (t\i)--(u\i);}
+\end{tikzpicture}
+\end{schema}
+\caption{Les thèmes du module et leur place dans la plateforme.}\label{fig:cours}
+\end{figure}
+
+Les VAE, les GAN et les réseaux liquides n’ont pas été employés, faute d’un besoin correspondant dans le contrôle des factures. Un réseau de graphes pourrait en revanche repérer des liens suspects entre fournisseurs. Il lui faudrait un historique d’achats réel, dont le projet ne disposait pas ; cette piste figure parmi les perspectives.
+
+\intro{Conclusion générale}
+Ce projet partait d’une facture dont le prix dépassait celui de la commande, et d’une question que les logiciels laissent sans réponse : le contrat l’autorise-t-il ? Y répondre demandait de lire des documents variés, de retrouver une règle dans un texte juridique et de conclure sur une somme d’argent.
+
+Trivium AI apporte à cette question une réponse d’architecture. Un modèle LiLT et des règles croisent leurs lectures. Une recherche spécialisée retrouve l’article. Un agent mène l’enquête, tandis qu’un programme vérifie les citations, refait les calculs et refuse ce qui n’est pas démontré. L’approbateur reçoit un dossier instruit, avec ses preuves, et reste seul à décider. L’ensemble fonctionne sur un ordinateur ordinaire, équipé d’une carte graphique courante, sans qu’aucun document n’en sorte.
+
+Au-delà des chiffres, l’enseignement principal concerne la place d’un modèle dans un système. La question la plus féconde a rarement été de savoir s’il existait un meilleur modèle. Elle a été de déterminer ce qui devait lui être confié, et ce qui devait être vérifié après lui.
+
+La suite du travail se dessine en trois temps. À court terme, une expérimentation avec un service comptable, sur des pièces réelles et anonymisées, mesurerait le temps gagné et les erreurs évitées. Il faudrait ensuite constituer un jeu de contrats en français et en arabe annotés par des juristes, qui manque aujourd’hui à la recherche. À plus long terme, un historique d’achats permettrait d’étudier les relations entre fournisseurs, et la plateforme pourrait être reliée à un progiciel de gestion afin que le contrôle s’effectue avant chaque paiement.
+
+\renewcommand{\bibname}{Bibliographie}
+\begin{thebibliography}{99}\markboth{Bibliographie}{Bibliographie}\addcontentsline{toc}{chapter}{Bibliographie}
+\small\NoAutoSpacing
+\bibitem{ardent} Ardent Partners, \emph{The State of ePayables 2025}. Résultats repris dans « AP Benchmarks and Best-in-Class Performance », Payables Place, janvier 2026. \url{https://payablesplace.ardentpartners.com}
+\bibitem{worldcc} World Commerce \& Contracting, \emph{Contract Management: An Overlooked Driver of Business Agility and Financial Performance}, août 2025. \url{https://info.worldcc.com/contract-management-aug-2025}
+\bibitem{loi6921} Royaume du Maroc, \emph{Loi n° 69-21 modifiant la loi n° 15-95 formant code de commerce et édictant des dispositions particulières relatives aux délais de paiement}, Bulletin officiel n° 7204, 15 juin 2023.
+\bibitem{odp} Observatoire des délais de paiement, \emph{Sixième rapport annuel}, ministère de l’Économie et des Finances, Maroc, septembre 2026. \url{https://www.finances.gov.ma}
+\bibitem{magesh} V. Magesh et al., \emph{Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools}, Journal of Empirical Legal Studies, 2025. Prépublication arXiv:2405.20362, 2024.
+\bibitem{dynamics} Microsoft, \emph{Accounts payable invoice matching overview}, documentation de Dynamics 365 Finance. \url{https://learn.microsoft.com/en-us/dynamics365/finance/accounts-payable/accounts-payable-invoice-matching}
+\bibitem{vaswani} A. Vaswani et al., \emph{Attention Is All You Need}, NeurIPS, 2017.
+\bibitem{lilt} Z. Wang et al., \emph{LiLT: A Simple yet Effective Language-Independent Layout Transformer}, ACL, 2022.
+\bibitem{rag} P. Lewis et al., \emph{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}, NeurIPS, 2020.
+\bibitem{rrf} G. Cormack, C. Clarke, S. Büttcher, \emph{Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods}, SIGIR, 2009.
+\bibitem{bge} J. Chen et al., \emph{BGE M3-Embedding}, 2024. Modèle \texttt{bge-reranker-v2-m3}, licence Apache-2.0.
+\bibitem{lora} E. Hu et al., \emph{LoRA: Low-Rank Adaptation of Large Language Models}, 2021.
+\bibitem{react} S. Yao et al., \emph{ReAct: Synergizing Reasoning and Acting in Language Models}, 2022.
+\bibitem{cuad} D. Hendrycks et al., \emph{CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review}, NeurIPS, 2021. Données sous licence CC BY 4.0.
+\bibitem{factures} \texttt{Sowmipriya/french-invoices-synthetic}, jeu de factures synthétiques, Hugging Face, licence CC BY 4.0.
+\bibitem{qwen} Équipe Qwen, \emph{Qwen2.5 Technical Report}, 2024.
+\bibitem{mcp} \emph{Model Context Protocol}, spécification. \url{https://modelcontextprotocol.io}
+\end{thebibliography}

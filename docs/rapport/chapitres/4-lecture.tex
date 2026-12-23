@@ -1,0 +1,112 @@
+\chapter{Lire les factures}\label{ch:lecture}
+Tout l’audit repose sur les valeurs extraites des pièces. Un prix mal lu crée un écart imaginaire, ou en cache un vrai. Ce chapitre répond à la première question : comment lire une facture dont la mise en page n’a jamais été rencontrée ?
+
+\section{La place d’un mot fait partie de son sens}
+La figure~\ref{fig:position-mot} montre trois fois le même nombre. Seule sa position indique s’il s’agit d’un prix unitaire, d’un total hors taxes ou d’un montant à payer. Des règles écrites à la main savent chercher un nombre à droite de « Total TTC ». Elles échouent si le libellé change, s’il est placé au-dessus, ou si le tableau est coupé autrement.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[m/.style={fill=panelwarm,draw=orange,line width=0.6pt,font=\sffamily\scriptsize\bfseries,inner sep=3pt}]
+\draw[navy,line width=0.7pt,fill=white] (0,0) rectangle (7.4,4.7);
+\node[font=\sffamily\scriptsize\bfseries,anchor=west] at (0.3,4.35) {FACTURE};\node[font=\sffamily\tiny,text=graytext,anchor=east] at (7.1,4.35) {FA-2026-0412};
+\fill[navy] (0.3,3.35) rectangle (7.1,3.75);\foreach \x/\t in {0.4/Désignation,3.2/Qté,4.25/Prix unitaire,5.95/Montant} \node[font=\sffamily\tiny\bfseries,text=white,anchor=west] at (\x,3.55) {\t};
+\node[font=\sffamily\scriptsize,anchor=west] at (0.4,2.95) {Maintenance};\node[font=\sffamily\scriptsize,anchor=west] at (3.3,2.95) {1};
+\node[m] (a) at (5.0,2.95) {1\,240,00};\node[font=\sffamily\scriptsize] at (6.55,2.95) {1\,240,00};
+\draw[rulegray] (0.3,2.3)--(7.1,2.3);
+\node[font=\sffamily\scriptsize,anchor=east] at (5.55,1.85) {Total HT};\node[m] (b) at (6.45,1.85) {1\,240,00};
+\node[font=\sffamily\scriptsize,anchor=east] at (5.55,1.25) {TVA (exonérée)};\node[font=\sffamily\scriptsize] at (6.45,1.25) {0,00};
+\node[font=\sffamily\scriptsize,anchor=east] at (5.55,0.65) {Total TTC};\node[m] (c) at (6.45,0.65) {1\,240,00};
+\foreach \n/\y/\t in {a/3.5/{sous « Prix unitaire » : \textbf{un prix}},b/2.1/{à droite de « Total HT » : \textbf{un total hors taxes}},c/0.65/{à droite de « Total TTC » : \textbf{le montant à payer}}} \node[softbox,anchor=west,align=left,minimum width=5.9cm] (t\n) at (9.1,\y) {\t};
+\draw[flowor] (a.south)--++(0,-0.16)-|(8.35,3.5)--(ta.west);\draw[flowor] (b.east)--(tb.west);\draw[flowor] (c.east)--(tc.west);
+\end{tikzpicture}
+\end{schema}
+\caption{Un même nombre, trois significations. Exemple construit pour l’explication.}\label{fig:position-mot}
+\end{figure}
+
+\section{LiLT, un Transformer à deux branches}
+Le modèle LiLT reçoit pour chaque mot son texte et le cadre $(x_0,y_0,x_1,y_1)$ qui l’entoure. Deux branches les traitent en parallèle. Dans chaque couche, l’attention mesure combien le mot $i$ doit tenir compte du mot $j$, et les deux branches additionnent leurs scores :
+\[
+\alpha_{ij}=\frac{(W^{Q}h_i)^{\top}(W^{K}h_j)}{\sqrt{d}},
+\qquad\qquad
+\tilde{\alpha}^{\,\text{texte}}_{ij}=\alpha^{\text{texte}}_{ij}+\alpha^{\text{page}}_{ij}.
+\]
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[node distance=5mm and 8mm,c/.style={box,minimum width=2.55cm,minimum height=0.95cm},g/.style={warmbox,minimum width=2.55cm,minimum height=0.95cm}]
+\node[softbox,minimum width=2.1cm,minimum height=1.2cm] (i) at (0,0) {Page lue\\\tiny mots et cadres};
+\node[c] (t0) at (3.5,1.35) {Texte\\\tiny « 1\,240,00 »};\node[g] (p0) at (3.5,-1.35) {Position\\\tiny $(x_0,y_0,x_1,y_1)$};
+\node[c] (t1) at (6.9,1.35) {Attention\\\tiny branche texte};\node[g] (p1) at (6.9,-1.35) {Attention\\\tiny branche page};
+\node[c] (t2) at (10.3,1.35) {Représentation\\\tiny du texte};\node[g] (p2) at (10.3,-1.35) {Représentation\\\tiny de la place};
+\node[navybox,minimum width=2.3cm,minimum height=1.3cm] (o) at (13.8,0) {Étiquette\\de chaque mot\\\tiny « début TTC »};
+\draw[flow] (i.east)--++(0.35,0)|-(t0.west);\draw[flowor] (i.east)--++(0.35,0)|-(p0.west);
+\draw[flow] (t0)--(t1);\draw[flow] (t1)--(t2);\draw[flowor] (p0)--(p1);\draw[flowor] (p1)--(p2);
+\draw[flow,<->] (t1)--node[fill=white,font=\sffamily\tiny,align=center,inner sep=2pt]{échange des scores\\à chaque couche}(p1);
+\draw[flow] (t2.east)--++(0.35,0)|-(o.west);\draw[flowor] (p2.east)--++(0.35,0)|-(o.west);
+\begin{scope}[on background layer]\draw[rulegray,dashed,line width=0.7pt,rounded corners=2pt] (5.35,-2.25) rectangle (11.85,2.25);\node[font=\sffamily\tiny,text=graytext,anchor=south east] at (11.8,2.25) {couches du Transformer};\end{scope}
+\end{tikzpicture}
+\end{schema}
+\caption{Les deux branches de LiLT. Un mot peut en « regarder » un autre parce que leurs sens sont proches ou parce qu’ils sont alignés.}\label{fig:lilt}
+\end{figure}
+
+En sortie, chaque mot reçoit une étiquette : début d’un champ, suite d’un champ, ou rien. Neuf champs sont recherchés : le numéro, deux dates, la commande, le fournisseur, l’acheteur, les montants hors taxes et toutes taxes comprises, la TVA. Le modèle désigne des mots de la page et n’en écrit aucun. Il peut se tromper de mot ; il ne peut pas inventer une valeur.
+
+\section{Préparer des données honnêtes}
+L’apprentissage a utilisé \val{TrainFactures}~factures françaises synthétiques, issues d’un jeu public~\cite{factures}, pendant \val{TrainEpoques}~époques. La préparation de ces données a demandé plus d’attention que l’entraînement. L’examen du jeu public a révélé des \emph{factures jumelles} : la partie test contenait des factures déjà présentes dans la partie entraînement, au nom près. Un modèle évalué ainsi aurait été récompensé pour sa mémoire. Les jumelles ont été retirées et l’entraînement a été refait.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[node distance=8mm and 8mm]
+\node[softbox,minimum width=2.7cm,minimum height=1.2cm] (j) {Jeu public\\\tiny factures synthétiques};
+\node[box,right=of j,minimum width=2.9cm,minimum height=1.2cm] (t) {Retirer les\\factures jumelles};
+\node[box,right=of t,minimum width=2.9cm,minimum height=1.2cm] (m) {Isoler deux\\mises en page};
+\node[warmbox,right=12mm of m,yshift=9mm,minimum width=3.5cm] (a) {\textbf{Entraînement}\\\val{TrainFactures} factures};
+\node[navybox,right=12mm of m,yshift=-9mm,minimum width=3.5cm] (e) {Mesure figée\\\val{LectureFactures} factures};
+\draw[flow] (j)--(t);\draw[flow] (t)--(m);\draw[flow] (m.east)--++(0.4,0)|-(a.west);\draw[flow] (m.east)--++(0.4,0)|-(e.west);
+\end{tikzpicture}
+\end{schema}
+\caption{La constitution des jeux. Les présentations isolées ne sont vues qu’au moment de la mesure.}
+\end{figure}
+
+\section{Croiser deux lectures}
+Les règles et le modèle n’échouent pas aux mêmes endroits. Les règles sont précises sur les libellés connus ; le modèle retrouve des valeurs sans libellé reconnaissable. Plutôt que de choisir, la plateforme conserve les deux et organise leur confrontation.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[d/.style={diamond,draw=navy,fill=white,line width=0.6pt,font=\sffamily\scriptsize,align=center,aspect=2,inner sep=1pt}]
+\node[softbox,minimum width=2.0cm] (p) at (0,0) {Facture};
+\node[box,minimum width=2.4cm] (r) at (3.1,0.95) {Règles};\node[warmbox,minimum width=2.4cm] (l) at (3.1,-0.95) {LiLT};
+\node[d] (q) at (6.9,0) {Que donnent\\les lectures ?};
+\node[okbox,minimum width=5.0cm] (a) at (12.9,1.45) {\textbf{Même valeur} : gardée};
+\node[box,minimum width=5.0cm] (b) at (12.9,0) {\textbf{Une seule valeur} : gardée,\\avec sa propre confiance};
+\node[redbox,minimum width=5.0cm] (c) at (12.9,-1.45) {\textbf{Deux valeurs} : l’une est retenue,\\le champ passe « À vérifier »};
+\draw[flow] (p.east)--++(0.3,0)|-(r.west);\draw[flowor] (p.east)--++(0.3,0)|-(l.west);\draw[flow] (r.east)-|(q.north);\draw[flowor] (l.east)-|(q.south);
+\draw[flow] (q.east)--++(0.5,0)|-(a.west);\draw[flow] (q)--(b);\draw[flow] (q.east)--++(0.5,0)|-(c.west);
+\end{tikzpicture}
+\end{schema}
+\caption{La double lecture. Le désaccord devient une information, transmise à la personne.}\label{fig:double}
+\end{figure}
+
+\section{Résultats}
+La mesure porte sur \val{LectureFactures}~factures figées, soit \val{LectureValeurs}~valeurs imprimées. Le \emph{rappel} indique la part de ces valeurs correctement retrouvées, la \emph{précision} la part de valeurs justes parmi celles qui sont proposées.
+
+\begin{figure}[!htbp]\centering
+\begin{minipage}[t]{0.66\linewidth}\centering
+\begin{tikzpicture}\begin{axis}[barres,xtick={0,1,2},xticklabels={Rappel,Précision,F1},ymax=118,ytick={0,25,50,75,100},ylabel={\% des valeurs},enlarge x limits=0.28,bar width=16pt]
+\addplot[s1] coordinates {(0,\num{LectureRegles}) (1,\num{PrecisionRegles}) (2,\num{FunRegles})};
+\addplot[s3] coordinates {(0,\num{LectureModele}) (1,\num{PrecisionModele}) (2,\num{FunModele})};
+\addplot[s2] coordinates {(0,\num{LectureDouble}) (1,\num{PrecisionDouble}) (2,\num{FunDouble})};
+\legend{Règles seules,LiLT seul,Double lecture}
+\end{axis}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}\centering
+\begin{tikzpicture}\begin{axis}[barres,xtick={0,1},xticklabels={Règles\\seules,Double\\lecture},ymax=118,ytick={0,25,50,75,100},enlarge x limits=0.7,bar width=24pt,ylabel={\% des factures},bar shift=0pt]
+\addplot[s1] coordinates {(0,\num{LectureEntiereRegles})};\addplot[s2] coordinates {(1,\num{LectureEntiere})};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\caption{À gauche, la qualité de lecture des valeurs. À droite, la part des factures dont toutes les valeurs sont justes.}\label{fig:res-lecture}
+\end{figure}
+
+La double lecture gagne \val{LectureGain}~points de rappel sur les règles seules, avec un intervalle de confiance à 95~\% de [\val{LectureGainBas} ; \val{LectureGainHaut}], estimé en tirant 1\,000~fois des factures entières avec remise. Elle dépasse aussi le modèle seul : les deux lectures se complètent réellement. L’effet est plus visible encore à l’échelle d’une facture. Avec les règles seules, une facture sur neuf est entièrement juste ; avec les deux lectures, près de quatre sur cinq le sont.
+
+L’hypothèse H1 est donc vérifiée dans ce cadre, qui a deux limites. Les factures d’entraînement et de mesure proviennent du même générateur : le résultat compare des méthodes, il ne prédit pas la performance sur les factures réelles d’une entreprise. Aucun jeu public de factures françaises réelles et annotées n’a été trouvé pour aller plus loin. Sur un fax très dégradé, par ailleurs, la lecture reste faible, car l’erreur se produit dès la reconnaissance des caractères, avant le modèle.

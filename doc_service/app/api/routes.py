@@ -9,6 +9,7 @@ from doc_service.app import jobs
 from doc_service.app.api.errors import ErrorResponse, ServiceError
 from doc_service.app.api.security import require_api_key
 from doc_service.app.extraction.errors import ExtractionError
+from doc_service.app.extraction.render import PageNotFound, page_png
 from doc_service.app.jobs import ExtractionStatus
 from doc_service.app.schemas.pages import DocumentPages
 from doc_service.app.schemas.result import ExtractionResult
@@ -230,6 +231,35 @@ def get_status(request: Request, document_id: DocumentIdPath) -> ExtractionStatu
     if state is None:
         raise _not_found(document_id)
     return state
+
+
+@router.post(
+    "/documents/page-image",
+    response_class=Response,
+    summary="Image of one page",
+    description=(
+        "Draws one page of the PDF sent (PNG), for a reviewer who checks the zones of the "
+        "extracted values. Nothing is stored."
+    ),
+    responses={
+        200: {"content": {"image/png": {}}, "description": "The page."},
+        404: {"model": ErrorResponse, "description": "No such page (page_not_found)."},
+        413: {"model": ErrorResponse, "description": "File larger than the limit."},
+        **_VALIDATION,
+    },
+)
+def draw_page(
+    request: Request,
+    file: Annotated[UploadFile, File(description="The PDF.")],
+    page: Annotated[int, Form(ge=1, description="1-based page number.")] = 1,
+) -> Response:
+    try:
+        image = page_png(_read_upload(request, file), page)
+    except ExtractionError as exc:
+        raise ServiceError(_UNREADABLE_STATUS[exc.code], exc.code, exc.message) from exc
+    except PageNotFound:
+        raise ServiceError(404, "page_not_found", f"The document has no page {page}.") from None
+    return Response(image, media_type="image/png")
 
 
 def _read_upload(request: Request, file: UploadFile) -> bytes:

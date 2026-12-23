@@ -13,11 +13,11 @@ foreach ($port in $Ports) {
 
 $extraProcs = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
     ($_.CommandLine -like "*rag_service.app.tasks.celery_app*") -or
-    ($_.CommandLine -like "*VeriDoc AI - *" -and $_.ProcessId -ne $PID)
+    ($_.CommandLine -like "*Trivium AI - *" -and $_.ProcessId -ne $PID)
 }
 foreach ($p in $extraProcs) {
     Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
     Write-Host "[CLOSED] $($p.Name) (PID $($p.ProcessId))" -ForegroundColor Yellow
 }
 
-Write-Host "All VeriDoc AI services stopped and taskbar windows closed." -ForegroundColor Green
+Write-Host "All Trivium AI services stopped and taskbar windows closed." -ForegroundColor Green

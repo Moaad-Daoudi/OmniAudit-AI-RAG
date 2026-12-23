@@ -2,7 +2,7 @@
 
 > **Ticket:** `E3-S0-01` (Sprint 0 — Research, Scope, and Shared Contracts)  
 > **Owner:** Engineer 3 (Financial Reconciliation & Multi-Agent System)  
-> **Aligned with:** `Cahier_des_charges_OmniAudit_AI (1).pdf` (Sections 3.1, 3.2, 3.3), `doc_service` (`:8001`), and `rag_service` (`:8000`).
+> **Aligned with:** the project specification (Sections 3.1, 3.2, 3.3), `doc_service` (`:8001`), and `rag_service` (`:8000`).
 
 ---
 
@@ -45,7 +45,7 @@ flowchart TD
 
 ## 2. Functional Statuses & Transition Rules
 
-Every dossier always holds **one** of the 6 functional statuses defined in `Cahier_des_charges_OmniAudit_AI (1).pdf` (Section 3.3):
+Every dossier always holds **one** of the 6 functional statuses defined in the project specification (Section 3.3):
 
 | Status | Meaning | Trigger Condition | Human Action Required |
 |---|---|---|---|

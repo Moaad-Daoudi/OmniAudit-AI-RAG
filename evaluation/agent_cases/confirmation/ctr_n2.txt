@@ -1,0 +1,19 @@
+<<<PAGE 1>>>
+Contrat de fourniture CTR-N2 - Document synthétique
+CONTRAT DE FOURNITURE
+Entre la société Baie Bleue Plastiques SARL (le « Fournisseur ») et la société Nordia Industrie SARL (l'« Acheteur »). Contrat synthétique, établi uniquement à des fins de test.
+Article 1 - Objet
+Le Fournisseur livre des bacs et des couvercles en plastique.
+Article 2 - Prix
+2.1 Révision
+Le Fournisseur peut réviser ses tarifs dans la limite de 4 % par rapport à la commande.
+2.2 Exception
+Par dérogation à l'article 2.1, le prix des couvercles (référence COU-12) ne peut augmenter de plus de 1 %.
+Article 3 - Livraison
+3.1 Quantité
+L'Acheteur accepte jusqu'à quinze (15) unités de plus que la quantité commandée.
+3.2 Retard
+Le retard de livraison est pénalisé à hauteur de 3 % par semaine complète, avec un plafond de 9 % de la commande.
+Article 4 - Assurance
+Le Fournisseur assure la marchandise pour 110 % de sa valeur pendant le transport.
+Page 1 sur 1

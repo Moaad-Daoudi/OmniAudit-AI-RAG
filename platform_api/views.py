@@ -8,12 +8,20 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Response
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from . import services as svc
-from .models import AuditLog, Decision, Dossier, Report, Role, Statut
+from .models import AuditLog, Decision, Dossier, Report, Role, Statut, User
 from .security import Current, Database, dossiers_visibles, refuse
-from .workflow import access, documents, failure, latest, reason
+from .workflow import (
+    access,
+    documents,
+    grouped,
+    imported,
+    last_reports,
+    latest,
+    reason,
+)
 
 router = APIRouter(prefix="/api/v1")
 Page = Annotated[int, Query(ge=1)]
@@ -49,14 +57,12 @@ def fields(obj):
             yield from fields(v)
 
 
-def summary(db, d):
-    docs = documents(db, d)
+def summary(d, docs, report):
     inv = (
         (docs["invoice"].extraction.get("document") or {}) if "invoice" in docs else {}
     )
     amount = ((inv.get("totals") or {}).get("total_excl_tax") or {}).get("value")
     statuses = [s for x in docs.values() for s in fields(x.extraction)]
-    report = latest(db, d)
     stale = bool(
         report and any(x.created_at > report.created_at for x in docs.values())
     )
@@ -88,7 +94,15 @@ def summary(db, d):
         "contrat": d.contrat,
         "version": report.version if report else 0,
         "obsolete": stale,
+        "pieces": sorted(docs),
     }
+
+
+def summaries(db, dossiers):
+    """Trois requêtes en tout, quel que soit le nombre de dossiers."""
+    ids = [d.id for d in dossiers]
+    docs, reports = grouped(db, ids), last_reports(db, ids)
+    return [summary(d, docs.get(d.id, {}), reports.get(d.id)) for d in dossiers]
 
 
 @router.get("/dossiers")
@@ -114,7 +128,7 @@ def listing(
     rows = (
         []
         if origine == "sim"
-        else [summary(db, d) for d in db.scalars(q.order_by(Dossier.created_at.desc()))]
+        else summaries(db, db.scalars(q.order_by(Dossier.created_at.desc())).all())
     )
     return page_of(
         [r for r in rows if not risque or r["risk"] == risque], page, page_size
@@ -125,7 +139,7 @@ def listing(
 def detail(uid: str, user: Current, db: Database):
     d = access(db, user, uid)
     return {
-        **summary(db, d),
+        **summaries(db, [d])[0],
         "fournisseur": d.fournisseur,
         "statut": d.statut,
         "auteur_id": d.auteur_id,
@@ -136,21 +150,47 @@ def detail(uid: str, user: Current, db: Database):
     }
 
 
+# Les alertes qui portent sur une valeur sont comptées et montrées à leur place dans la lecture.
+# Celles-ci portent sur la pièce entière : elles restent des avertissements.
+WHOLE_PIECE = {
+    "no_lines": "aucune ligne d’article n’a été lue. Vérifiez le PDF.",
+    "low_type_confidence": "le type de la pièce est peu sûr. Vérifiez que c’est le bon PDF.",
+}
+
+
+def reading(db, doc):
+    """Bilan de lecture d'une pièce : ce qui est lu, ce qui reste à vérifier, en combien de temps."""
+    statuses = list(fields(doc.extraction.get("document")))
+    log = imported(db, doc)
+    return {
+        "id": doc.id,
+        "lues": statuses.count("ok"),
+        "a_verifier": statuses.count("uncertain") + statuses.count("invalid"),
+        "duree_ms": log.details.get("duree_ms") if log else None,
+    }
+
+
 @router.get("/dossiers/{uid}/statut")
 def status(uid: str, user: Current, db: Database):
     d = access(db, user, uid)
     docs = documents(db, d)
     log = db.scalar(
         select(AuditLog)
-        .where(AuditLog.dossier_id == uid, AuditLog.action != "decision")
+        .where(
+            AuditLog.dossier_id == uid,
+            AuditLog.action.not_in(("decision", "assistant")),
+        )
         .order_by(AuditLog.created_at.desc())
         .limit(1)
     )
     info = log.details if log else {}
     warnings = [msg for doc in docs.values() if (msg := reason(db, doc))]
-    warnings.extend(
-        i["message"] for doc in docs.values() for i in doc.extraction["issues"]
-    )
+    warnings += [
+        f"{doc.nom} : {WHOLE_PIECE[i['code']]}"
+        for doc in docs.values()
+        for i in doc.extraction["issues"]
+        if i["code"] in WHOLE_PIECE
+    ]
     return {
         "statut": d.statut,
         "avancement": {
@@ -158,6 +198,7 @@ def status(uid: str, user: Current, db: Database):
             "attendues": 4,
             "etape": log.action if log else None,
         },
+        "lecture": [reading(db, doc) for doc in docs.values()],
         "avertissements": list(
             dict.fromkeys(warnings + info.get("avertissements", []))
         ),
@@ -252,7 +293,10 @@ def export(
                 ],
             )
         )
-    return Response(buf.getvalue(), media_type="text/csv", headers=headers)
+    # Sans cette marque, Excel en français affiche mal les accents.
+    return Response(
+        "\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8", headers=headers
+    )
 
 
 @router.get("/journal")
@@ -267,25 +311,45 @@ def journal(
     debut: date | None = None,
     fin: date | None = None,
 ):
-    q = period(select(AuditLog), AuditLog.created_at, debut, fin)
+    """``dossier_id`` accepte aussi un nom de fournisseur, ``acteur`` une adresse, même incomplets."""
+    q = period(
+        select(AuditLog, Dossier.fournisseur, Dossier.contrat, User.email)
+        .outerjoin(Dossier, Dossier.id == AuditLog.dossier_id)
+        .outerjoin(User, User.id == AuditLog.user_id),
+        AuditLog.created_at,
+        debut,
+        fin,
+    )
     if user.role != Role.ADMIN:
         q = q.where(
             AuditLog.dossier_id.in_(select(Dossier.id).where(dossiers_visibles(user)))
         )
-    for col, value in [
-        (AuditLog.dossier_id, dossier_id),
-        (AuditLog.action, categorie),
-        (AuditLog.user_id, acteur),
+    if categorie:
+        q = q.where(AuditLog.action == categorie)
+    for uid, name, value in [
+        (AuditLog.dossier_id, Dossier.fournisseur, dossier_id),
+        (AuditLog.user_id, User.email, acteur),
     ]:
         if value:
-            q = q.where(col == value)
-    total = db.scalar(select(func.count()).select_from(q.subquery()))
-    items = db.scalars(
+            q = q.where(or_(uid == value, name.icontains(value, autoescape=True)))
+    total = db.scalar(
+        select(func.count()).select_from(q.with_only_columns(AuditLog.id).subquery())
+    )
+    rows = db.execute(
         q.order_by(AuditLog.created_at.desc(), AuditLog.id)
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
-    return {"items": list(items), "total": total, "page": page, "page_size": page_size}
+    items = [
+        {
+            **{c.key: getattr(line, c.key) for c in AuditLog.__table__.columns},
+            "fournisseur": supplier,
+            "contrat": contract,
+            "personne": email,
+        }
+        for line, supplier, contract, email in rows
+    ]
+    return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 
 @router.get("/fournisseurs")
@@ -314,7 +378,8 @@ def contract_details(
     try:
         clauses = svc.clauses(contract)
     except svc.Failure as exc:
-        failure(db, user, d, str(exc))
+        # Consulter un contrat ne change jamais l'état du dossier.
+        raise refuse(502, "service_indisponible", str(exc)) from None
     r = latest(db, d)
     raw = (
         r.rapport

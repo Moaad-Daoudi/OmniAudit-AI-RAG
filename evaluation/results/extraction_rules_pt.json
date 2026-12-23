@@ -1,0 +1,22 @@
+{
+ "benchmark": "pt",
+ "date": "2026-12-22",
+ "documents": 100,
+ "read_as_invoice": 0,
+ "values_scored": 474,
+ "accuracy_pct": 0.0,
+ "outcomes": {
+  "missed": 474
+ },
+ "by_field_pct": {
+  "document.invoice_date": 0.0,
+  "document.invoice_number": 0.0,
+  "document.supplier.name": 0.0,
+  "document.totals.total_incl_tax": 0.0,
+  "document.totals.total_tax": 0.0
+ },
+ "by_group_pct": {
+  "photo/scan": 0.0
+ },
+ "median_seconds": 5.4
+}

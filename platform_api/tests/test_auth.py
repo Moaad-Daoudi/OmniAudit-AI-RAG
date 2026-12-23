@@ -36,13 +36,13 @@ def login(send, role, path="/auth/login"):
     response = send(
         path,
         body={
-            "email": f"{role}@omniaudit.local",
+            "email": f"{role}@trivium.local",
             "password": os.environ["PLATFORM_SEED_PASSWORD"],
         },
         method="POST",
     )
     assert response.status_code == 200
-    assert response.json()["expires_in"] == 900
+    assert response.json()["expires_in"] == 3600
     return response.json()["access_token"]
 
 
@@ -57,7 +57,7 @@ def test_secret_obligatoire(engine, monkeypatch):
 
 def test_identifiants(request_api):
     bad = secrets.token_urlsafe()
-    for email in ("admin@omniaudit.local", "inconnu@local"):
+    for email in ("admin@trivium.local", "inconnu@local"):
         response = request_api(
             "/auth/login", body={"email": email, "password": bad}, method="POST"
         )
@@ -76,7 +76,7 @@ def test_jwt(request_api, seeded):
     secret = os.environ["PLATFORM_JWT_SECRET"]
     claims = jwt.decode(token, secret, algorithms=["HS256"])
     assert set(claims) == {"sub", "exp", "iat"}
-    assert claims["exp"] - claims["iat"] == 900
+    assert claims["exp"] - claims["iat"] == 3600
     for invalid in (
         None,
         "invalide",
@@ -94,7 +94,7 @@ def test_jwt(request_api, seeded):
         send(
             "/auth/login",
             body={
-                "email": "analyste@omniaudit.local",
+                "email": "analyste@trivium.local",
                 "password": os.environ["PLATFORM_SEED_PASSWORD"],
             },
             method="POST",

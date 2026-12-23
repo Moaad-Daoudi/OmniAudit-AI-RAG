@@ -1,0 +1,66 @@
+\chapter{Réalisation}\label{ch:realisation}
+
+\section{Une interface conçue pour vérifier}
+L’interface part d’une question simple : qu’est-ce qui ne va pas dans ce dossier, et comment le vérifier ? Le constat occupe donc le haut de l’écran, et la preuve reste à un clic. Un dossier affiche le montant contesté, la liste des contrôles et, pour chaque ligne, la valeur imprimée sur chaque pièce.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.84\linewidth]{../images/dossier.png}
+\caption{Le dossier Kasbah de la section~\ref{sec:kasbah}. La ligne refusée est sélectionnée ; à droite, les valeurs telles qu’elles sont imprimées et le calcul.}\label{fig:ecran-dossier}
+\end{figure}
+
+La forme gravée en haut de l’écran est calculée à partir des contrôles du dossier. Chaque pétale correspond à un contrôle ; la taille de l’écart le déforme et la réponse du contrat lui donne sa couleur. Un dossier conforme produit un dessin régulier, qu’une anomalie vient rompre. L’idée est empruntée aux motifs des billets de banque. Cette gravure aide à reconnaître un dossier, mais elle ne porte jamais seule une information : la table d’audit dit la même chose en mots et en chiffres.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.84\linewidth]{../images/parcours.png}
+\caption{Le parcours de l’agent sur ce dossier. Sa première conclusion contredisait le calcul ; le code l’a refusée.}\label{fig:ecran-parcours}
+\end{figure}
+
+L’écran « Parcours du dossier » rend visible le travail de l’agent : les outils qu’il a choisis, les réponses obtenues, les refus du code et la durée de chaque étape. Une personne peut ainsi contester le raisonnement et pas seulement le résultat.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.84\linewidth]{../images/assistant.png}
+\caption{L’assistant. La réponse est courte et la phrase qui la prouve s’ouvre à sa place sur la page.}\label{fig:ecran-assistant}
+\end{figure}
+
+\section{La page d’accueil}
+L’accueil présente le contrôle d’une facture sous la forme d’une visite en trois dimensions. Le défilement fait avancer une caméra dans une salle d’archives, où l’on suit un dossier de démonstration, de la réunion des pièces à la décision. Les trois pages de verre sont ses vraies pièces, et chaque cadre est placé là où le service a lu la valeur.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.64\linewidth]{../images/accueil.png}
+\caption{L’accueil, à l’étape de la comparaison. Un fil rouge relie deux valeurs qui ne concordent pas.}\label{fig:ecran-accueil}
+\end{figure}
+
+La scène est calculée d’avance avec Blender, à partir d’un script. Le navigateur fait seulement avancer ou reculer un film, ce qui évite de calculer une scène complexe sur le poste de l’utilisateur. Une personne qui préfère moins d’animations voit cinq images fixes.
+
+\section{Les technologies}
+Tous les composants sont gratuits et peuvent fonctionner sans connexion une fois les modèles téléchargés.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}
+\foreach \y/\t/\c/\d in {
+0/Interface/navy/{React 19, TypeScript, Vite, Three.js, Blender pour le film d’accueil},
+-1.02/Services/navy/{Python, FastAPI, SQLAlchemy, LangGraph, connecteur MCP},
+-2.04/Modèles/orange/{Qwen2.5 7B, LiLT, MiniLM multilingue, bge-reranker-v2-m3 et sa correction LoRA},
+-3.06/Données/steel/{PostgreSQL et pgvector, MinIO, Redis},
+-4.08/Exécution/steel/{Docker, Ollama, RapidOCR, modèles réduits à 8 bits sur le processeur}}{
+ \fill[\c] (0,\y-0.42) rectangle (3.0,\y+0.42);\node[font=\sffamily\scriptsize\bfseries,text=white] at (1.5,\y) {\t};
+ \fill[panel] (3.08,\y-0.42) rectangle (15.6,\y+0.42);\node[font=\sffamily\scriptsize,anchor=west] at (3.3,\y) {\d};}
+\end{tikzpicture}
+\end{schema}
+\caption{Les technologies employées, par couche.}\label{fig:techno}
+\end{figure}
+
+\section{Les tests}
+Plus de 3\,000~tests automatisés accompagnent le code. Ils sont exécutés à chaque envoi sur le dépôt et couvrent aussi bien le calcul d’un écart que les droits d’accès ou la résistance à une consigne cachée. Ces tests vérifient que le programme fait ce qui a été prévu. Ils ne disent rien de la qualité d’un modèle : les mesures des chapitres~\ref{ch:lecture} à~\ref{ch:assistant} remplissent ce rôle.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}
+\foreach \w/\y/\c/\t/\d in {5.2/0/navy/{Mesures sur jeux figés}/{les modèles sont-ils assez bons ?},7.6/-1.1/orange/{Parcours complets}/{les services s’accordent-ils, du PDF au rapport ?},10.0/-2.2/steel/{Tests automatisés}/{chaque règle fait-elle ce qui est prévu ?}}{
+ \fill[\c] (5-\w/2,\y-0.48) rectangle (5+\w/2,\y+0.48);\node[font=\sffamily\scriptsize\bfseries,text=white] at (5,\y) {\t};
+ \draw[rulegray] (5+\w/2,\y)--(10.3,\y);\node[font=\sffamily\scriptsize,anchor=west,align=left,text width=5.1cm] at (10.4,\y) {\d};}
+\end{tikzpicture}
+\end{schema}
+\caption{Trois niveaux de vérification, trois questions différentes.}\label{fig:tests}
+\end{figure}

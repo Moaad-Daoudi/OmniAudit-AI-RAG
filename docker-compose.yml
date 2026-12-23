@@ -4,15 +4,15 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-omniaudit}
+      POSTGRES_USER: ${POSTGRES_USER:-trivium}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
-      POSTGRES_DB: ${POSTGRES_DB:-omniaudit}
+      POSTGRES_DB: ${POSTGRES_DB:-trivium}
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-omniaudit} -d ${POSTGRES_DB:-omniaudit}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-trivium} -d ${POSTGRES_DB:-trivium}"]
       interval: 5s
       timeout: 5s
       retries: 20

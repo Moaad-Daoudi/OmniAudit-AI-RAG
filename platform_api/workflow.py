@@ -2,15 +2,16 @@
 
 import hashlib
 import os
+import time
 from datetime import UTC, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Form, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from . import services as svc
@@ -39,6 +40,9 @@ class Creation(BaseModel):
 
 def access(db, user, uid, lock=False):
     q = select(Dossier).where(Dossier.id == uid, dossiers_visibles(user))
+    if lock and db.get_bind().dialect.name == "postgresql":
+        # Un audit peut durer deux minutes : un second clic reçoit une réponse claire au lieu d'attendre.
+        db.execute(text("SET LOCAL lock_timeout = '3s'"))
     d = db.scalar(q.with_for_update() if lock else q)
     if not d:
         raise refuse(404, "introuvable", "Dossier inaccessible.")
@@ -62,12 +66,35 @@ def latest(db, d, version=None):
 
 
 def documents(db, d):
+    return grouped(db, [d.id]).get(d.id, {})
+
+
+def grouped(db, ids):
+    """Pièces courantes de plusieurs dossiers en une seule requête : {dossier: {type: pièce}}."""
     q = (
         select(Document)
-        .where(Document.dossier_id == d.id)
+        .where(Document.dossier_id.in_(ids))
         .order_by(Document.created_at)
     )
-    return {doc.type_document: doc for doc in db.scalars(q)}
+    found = {}
+    for doc in db.scalars(q):
+        found.setdefault(doc.dossier_id, {})[doc.type_document] = doc
+    return found
+
+
+def last_reports(db, ids):
+    """Dernier rapport de chaque dossier, en une seule requête."""
+    last = (
+        select(Report.dossier_id, func.max(Report.version).label("version"))
+        .where(Report.dossier_id.in_(ids))
+        .group_by(Report.dossier_id)
+        .subquery()
+    )
+    q = select(Report).join(
+        last,
+        (Report.dossier_id == last.c.dossier_id) & (Report.version == last.c.version),
+    )
+    return {r.dossier_id: r for r in db.scalars(q)}
 
 
 def tick(d):
@@ -104,7 +131,14 @@ def failure(db, user, d, message):
 @router.post("/dossiers", status_code=201)
 def create(body: Creation, user: Writer, db: Database):
     if body.affectation_id:
-        reviewer = db.get(User, body.affectation_id)
+        reviewer = db.scalar(
+            select(User).where(
+                or_(
+                    User.id == body.affectation_id,
+                    User.email == body.affectation_id.lower(),
+                )
+            )
+        )
     else:
         reviewers = db.scalars(
             select(User).where(User.active, User.role == Role.APPROBATEUR).limit(2)
@@ -131,10 +165,14 @@ def storage():
     ).resolve()
 
 
-def reason(db, doc):
-    log = db.scalar(
+def imported(db, doc):
+    return db.scalar(
         select(AuditLog).where(AuditLog.cible == doc.id, AuditLog.action == "import")
     )
+
+
+def reason(db, doc):
+    log = imported(db, doc)
     return log.details.get("message") if log else "Import non confirmé."
 
 
@@ -180,7 +218,9 @@ def upload(
     path = storage() / (ident + ".pdf")
     message = source = None
     try:
+        started = time.perf_counter()
         extraction = svc.extract(data, ident)
+        duration = round((time.perf_counter() - started) * 1000)
         if type_document == "contract":
             if d.contrat:
                 check_contract(db, d.contrat, sha)
@@ -220,7 +260,12 @@ def upload(
         d,
         "import",
         ident,
-        {"type": type_document, "source": source, "message": message},
+        {
+            "type": type_document,
+            "source": source,
+            "message": message,
+            "duree_ms": duration,
+        },
     )
     try:
         d.statut = (
@@ -254,9 +299,8 @@ def extraction(uid: str, user: Current, db: Database):
     return piece(db, user, uid).extraction
 
 
-@router.get("/documents/{uid}/pdf")
-def pdf(uid: str, user: Current, db: Database):
-    doc = piece(db, user, uid)
+def original(db, user, doc):
+    """Chemin du PDF déposé, après contrôle de son empreinte."""
     path = (storage() / doc.chemin).resolve()
     if (
         path.parent != storage()
@@ -269,11 +313,55 @@ def pdf(uid: str, user: Current, db: Database):
             access(db, user, doc.dossier_id, True),
             "Original absent ou altéré.",
         )
+    return path
+
+
+@router.get("/documents/{uid}/pdf")
+def pdf(uid: str, user: Current, db: Database):
     return FileResponse(
-        path,
+        original(db, user, piece(db, user, uid)),
         media_type="application/pdf",
         headers={"Cache-Control": "private, no-store", "Content-Disposition": "inline"},
     )
+
+
+@router.get("/documents/{uid}/pages/{number}")
+def page_image(uid: str, number: int, user: Current, db: Database):
+    path = original(db, user, piece(db, user, uid))
+    try:
+        image = svc.page_image(path.read_bytes(), number) if number > 0 else None
+    except svc.Failure as exc:
+        raise refuse(503, "service_indisponible", str(exc)) from None
+    if image is None:
+        raise refuse(404, "introuvable", "Page absente de la pièce.")
+    return Response(
+        image, media_type="image/png", headers={"Cache-Control": "private, no-store"}
+    )
+
+
+def old_invoices(db, d, limit=200):
+    """Factures du même fournisseur dans les autres dossiers : doublons et anciens prix.
+
+    Un dossier rejeté n'est pas compté : sa facture peut être renvoyée corrigée.
+    """
+    refused = select(Decision.dossier_id).where(Decision.decision == "rejeter")
+    q = (
+        select(Document)
+        .join(Dossier, Dossier.id == Document.dossier_id)
+        .where(
+            Dossier.fournisseur == d.fournisseur,
+            Dossier.id != d.id,
+            Dossier.id.not_in(refused),
+            Document.type_document == "invoice",
+        )
+        .order_by(Document.created_at.desc())
+        .limit(limit)
+    )
+    # Une facture remplacée reste en base : seule la dernière de chaque dossier compte.
+    last = {}
+    for doc in db.scalars(q):
+        last.setdefault(doc.dossier_id, doc)
+    return [doc.extraction for doc in last.values() if doc.extraction]
 
 
 @router.post("/dossiers/{uid}/rapprochements")
@@ -288,7 +376,7 @@ def audit(uid: str, user: Writer, db: Database):
         db.commit()
         return {"id": None, "statut": d.statut, "avertissements": warnings}
     try:
-        raw = svc.reconcile(uid, docs)
+        raw = svc.reconcile(uid, docs, old_invoices(db, d), d.contrat)
         if not raw or raw["dossier_id"] != uid or not isinstance(raw["findings"], list):
             raise ValueError
         status = Statut(raw["functional_status"])

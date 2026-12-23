@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import tempfile
+from copy import deepcopy
 from pathlib import Path
 
 import httpx
@@ -13,16 +14,21 @@ from sqlalchemy.orm import Session
 
 from platform_api import services
 from platform_api.main import create_app
-from platform_api.models import Dossier, Statut, User
+from platform_api.models import Dossier, Role, Statut, User
 from platform_api.security import token
 
 
 @pytest.fixture(scope="module")
 def real():
+    # Les vraies pièces sont lues par doc_service, dans son propre environnement.
+    places = ("doc_service/.venv/Scripts/python.exe", "doc_service/.venv/bin/python")
+    reader = next((p for p in map(Path, places) if p.exists()), None)
+    if reader is None:
+        pytest.skip("environnement de doc_service absent")
     return json.loads(
         subprocess.check_output(
             [
-                str(Path("doc_service/.venv/Scripts/python.exe")),
+                str(reader),
                 "-B",
                 "-m",
                 "platform_api.tests.real_cases",
@@ -80,6 +86,7 @@ def dossier(api):
 @pytest.fixture
 def upstream(monkeypatch):
     state = {"calls": []}
+    monkeypatch.setattr(services, "RETRY_S", 0)
 
     def request(method, url, **kw):
         if state.get("down") or url.endswith(state.get("broken", "/none")):
@@ -127,7 +134,16 @@ def upload(api, dossier, state, kind, result=None, pdf=b"%PDF-test", expected=20
 
 
 def test_parcours(api, dossier, upstream, real, seeded):
-    issue, unknown, demo = real
+    issue, unknown, demo = deepcopy(real)
+    issue["document"]["buyer"]["name"]["status"] = "uncertain"
+    issue["issues"].append(
+        {
+            "code": "no_lines",
+            "severity": "warning",
+            "field_path": None,
+            "message": "No lines.",
+        }
+    )
     assert (
         issue["issues"]
         and unknown["document_type"] == "unknown"
@@ -141,6 +157,8 @@ def test_parcours(api, dossier, upstream, real, seeded):
     upload(api, dossier, upstream, "contract", pdf=sample)
     assert api("contrats/CTR-FR-001")["clauses"]
     upload(api, dossier, upstream, "invoice", unknown)
+    # Une pièce non reconnue bloque : elle reste un avertissement, en clair.
+    assert len(api(dossier + "/statut")["avertissements"]) == 1
     run = dossier + "/rapprochements"
     assert api(run, {})["statut"] == Statut.VERIFIER and not upstream["calls"]
     doc = upload(api, dossier, upstream, "invoice", issue)["id"]
@@ -149,6 +167,14 @@ def test_parcours(api, dossier, upstream, real, seeded):
         f"{i['code']}: {i['message']}" for i in issue["issues"]
     ]
     assert api(f"documents/{doc}/extraction")["issues"] == issue["issues"]
+    status = api(dossier + "/statut")
+    # Les doutes de lecture sont comptés par pièce, pas recopiés un par un.
+    assert [a.split(" : ")[1][:12] for a in status["avertissements"]] == [
+        "aucune ligne"
+    ]
+    read = {r["id"]: r for r in status["lecture"]}
+    assert len(read) == 4 and read[doc]["lues"] and read[doc]["a_verifier"] == 1
+    assert all(r["duree_ms"] >= 0 for r in read.values())
     assert api(f"documents/{doc}/pdf") == b"%PDF-test"
     assert api("dossiers?risque=high&fournisseur=SUP")["total"] == 1
     assert api("fournisseurs")[0]["contrat"] == "CTR-FR-001"
@@ -184,6 +210,43 @@ def test_parcours(api, dossier, upstream, real, seeded):
     assert not api("journal", role="approbateur")["total"]
 
 
+def test_anciennes_factures(api, dossier, upstream):
+    """Le service d'audit reçoit les factures déjà vues du même fournisseur, pas les rejetées."""
+
+    def fill(path, value):
+        for kind in services.TYPES[1:3]:
+            upload(api, path, upstream, kind)
+        sample = (services.SAMPLES / "pdf/contract_fr_001.pdf").read_bytes()
+        upload(api, path, upstream, "contract", pdf=sample)
+        for v in ("ancienne version", value):
+            invoice = {
+                "document_type": "invoice",
+                "document": {"ref": {"value": v}},
+                "issues": [],
+            }
+            upload(api, path, upstream, "invoice", invoice)
+        api(path + "/rapprochements", {})
+        sent = upstream["calls"][-1]["historical_invoices"]
+        return [h["document"]["ref"]["value"] for h in sent]
+
+    def new(supplier="SUP-001"):
+        body = {"fournisseur": supplier, "contrat": "CTR-FR-001"}
+        return "dossiers/" + api("dossiers", body, expected=201)["id"]
+
+    assert fill(dossier, "A") == []
+    second = new()
+    assert fill(second, "B") == ["A"]
+    assert fill(new("SUP-AUTRE"), "C") == []
+    refusal = {
+        "decision": "rejeter",
+        "motif": "à refaire",
+        "version": 1,
+        "idempotency_key": "r",
+    }
+    api(second + "/decisions", refusal, "approbateur")
+    assert fill(new(), "D") == ["A"]
+
+
 def test_panne(api, dossier, upstream):
     upstream["down"] = True
     upload(api, dossier, upstream, "invoice", expected=502)
@@ -211,6 +274,9 @@ def test_service_indisponible(api, dossier, upstream, endpoint):
             upload(api, dossier, upstream, kind)
         api(dossier + "/rapprochements", {}, expected=502)
     status = api(dossier + "/statut")
+    if endpoint == "/clauses":  # consulter un contrat ne change pas le dossier
+        assert status["statut"] != Statut.ERREUR and not status["erreur"]
+        return
     assert status["statut"] == Statut.ERREUR
     assert status["erreur"] and "erreur interne" not in status["erreur"]
 
@@ -241,7 +307,37 @@ def test_remplacement_et_droits(api, dossier, upstream, monkeypatch):
         "approbateur",
         409,
     )
-    assert api("journal?page_size=1&categorie=import")["total"] == 5
+    line = api("journal?page_size=1&categorie=import")
+    assert line["total"] == 5
+    name, person = line["items"][0]["fournisseur"], line["items"][0]["personne"]
+    assert name and "@" in person
+    for wanted in (f"dossier_id={name[:4].upper()}", f"acteur={person[:5]}"):
+        assert api(f"journal?categorie=import&{wanted}")["total"] == 5
+    assert not api("journal?dossier_id=%25")["total"]
+    assert not api("journal?acteur=personne")["total"]
+
+
+def test_image_de_page(api, dossier, upstream, monkeypatch):
+    doc = upload(api, dossier, upstream, "invoice")["id"]
+    asked = []
+
+    def draw(method, url, **kw):
+        asked.append(
+            (url.rsplit("/", 1)[1], kw["data"]["page"], kw["files"]["file"][1])
+        )
+        status = 200 if kw["data"]["page"] == "1" else 404
+        return httpx.Response(status, content=b"\x89PNG-test")
+
+    monkeypatch.setattr(httpx, "request", draw)
+    assert api(f"documents/{doc}/pages/1") == b"\x89PNG-test"
+    assert asked == [("page-image", "1", b"%PDF-test")]
+    api(f"documents/{doc}/pages/2", expected=404)
+    api(f"documents/{doc}/pages/0", expected=404)
+    assert len(asked) == 2
+    monkeypatch.setattr(
+        httpx, "request", lambda *_a, **_k: httpx.Response(200, content=b"<html>")
+    )
+    api(f"documents/{doc}/pages/1", expected=503)
 
 
 def test_minio(monkeypatch):
@@ -265,3 +361,12 @@ def test_minio(monkeypatch):
     monkeypatch.setattr(httpx, "put", put)
     monkeypatch.setattr(services, "call", ingest)
     assert services.ingest("test", data, digest) == "minio"
+
+
+def test_l_approbateur_se_designe_par_son_adresse(api, seeded):
+    with Session(seeded) as db:
+        people = {u.role: u.email for u in db.scalars(select(User))}
+    body = {"fournisseur": "Atlas", "contrat": "CTR-FR-001"}
+    wanted = people[Role.APPROBATEUR].upper()
+    assert api("dossiers", {**body, "affectation_id": wanted}, expected=201)["id"]
+    api("dossiers", {**body, "affectation_id": people[Role.ANALYSTE]}, expected=422)

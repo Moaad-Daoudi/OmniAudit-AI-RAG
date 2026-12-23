@@ -50,6 +50,9 @@ The phrases are in `app/classification/rules.py`.
    (`Monnaie de la facture : DH`, `Réf. bon de commande`). A large title with a colon
    (`FACTURE N° : F-2026-001`) is still a title.
 
+   A one-word title that the OCR cut in two because its large letters are far apart (`FA CTURE`)
+   is put back together first.
+
    **Title words.** When no line holds a title phrase, a **prominent** line (at least 1.3 times
    the median height) in the same zone may name its type by one word (`TITLE_WORDS`):
 

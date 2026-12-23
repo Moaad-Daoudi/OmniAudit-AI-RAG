@@ -46,7 +46,7 @@ def test_defaults(settings_factory):
     assert s.LLM_TIMEOUT_S == 120
     assert s.OLLAMA_BASE_URL == "http://localhost:11434"
     assert s.OLLAMA_ALLOWED_HOSTS == "localhost,127.0.0.1,::1,ollama"
-    assert s.PG_DSN == "postgresql://localhost/omniaudit"
+    assert s.PG_DSN == "postgresql://localhost/trivium"
     assert (s.FTS_CONFIG_FR, s.FTS_CONFIG_EN, s.FTS_CONFIG_DEFAULT) == ("french", "english", "simple")
     assert s.MINIO_ENDPOINT == "localhost:9000"
     assert s.MINIO_BUCKET == "contracts"

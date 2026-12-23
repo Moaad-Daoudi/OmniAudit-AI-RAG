@@ -79,7 +79,7 @@
       "CELERY_BROKER_URL": "redis://localhost:6379/0",
       "CELERY_RESULT_BACKEND": "redis://localhost:6379/1",
       "CELERY_TASK_ALWAYS_EAGER": false,
-      "SAMPLES_DIR": "C:\\Users\\Moaad\\Desktop\\Projects\\OmniAudit-AI-RAG\\rag_service\\data\\samples",
+      "SAMPLES_DIR": "rag_service\\data\\samples",
       "RAG_PROFILE": "local",
       "RETRIEVAL_CONFIG_VERSION": "v1"
     },

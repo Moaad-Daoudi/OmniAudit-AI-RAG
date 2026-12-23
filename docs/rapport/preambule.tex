@@ -1,0 +1,217 @@
+% Préambule du rapport. Compilation : tectonic rapport.tex
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.55cm,right=2.55cm,headheight=15pt,headsep=0.75cm,footskip=1.1cm]{geometry}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{XCharter}
+\usepackage[book,lining]{FiraSans}
+\renewcommand{\familydefault}{\rmdefault}
+
+\usepackage{microtype,setspace,parskip,booktabs,tabularx,array,longtable,multirow}
+\usepackage{float,enumitem,xcolor,graphicx,fancyhdr,lastpage,pdflscape,calc,eso-pic}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,shapes.geometric,shapes.multipart,shapes.symbols,backgrounds,shadows,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,titletoc}
+\usepackage{caption}
+\usepackage{colortbl}
+% Un schéma un peu trop large est réduit à la largeur du texte.
+\usepackage{adjustbox}
+\newcommand{\petit}{\fontsize{7}{8.4}\selectfont}
+\newenvironment{schema}{\let\tiny\petit\begin{adjustbox}{max width=\linewidth}}{\end{adjustbox}}
+
+% ---------------- Couleurs --------------------------------------
+\definecolor{navy}{HTML}{0F2F2B}
+\definecolor{navylight}{HTML}{24566B}
+\definecolor{steel}{HTML}{4C6661}
+\definecolor{sky}{HTML}{9FB8B1}
+\definecolor{orange}{HTML}{8A6A22}
+\definecolor{amber}{HTML}{8A5200}
+\definecolor{ink}{HTML}{14211F}
+\definecolor{graytext}{HTML}{4C6661}
+\definecolor{rulegray}{HTML}{C5D1CC}
+\definecolor{panel}{HTML}{EFF3F1}
+\definecolor{panelwarm}{HTML}{F6F1E4}
+\definecolor{greenok}{HTML}{1C6B4F}
+\definecolor{sealred}{HTML}{B3231A}
+\definecolor{rowalt}{HTML}{F5F8F7}
+\color{ink}
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy,
+  pdftitle={Trivium AI — Rapport de projet},
+  pdfauthor={Chaimae Ouhadi, Fatima Achbout, Moaad Daoudi},
+  pdfsubject={Technologies avancées de l'IA, ENSAH}}
+
+% ---------------- Texte -----------------------------------------
+\setstretch{1.12}
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.32}
+\setlist{nosep,topsep=4pt,itemsep=2pt}
+\setlist[itemize]{label={\color{orange}\scriptsize$\blacksquare$},leftmargin=1.4em}
+\setlist[enumerate]{label={\sffamily\bfseries\color{navy}\arabic*.},leftmargin=1.6em}
+\sloppy\emergencystretch=3em
+\frenchsetup{SmallCapsFigTabCaptions=false}
+
+% ---------------- En-têtes et pieds ----------------------------
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\textbf{\color{navy}Projet :}~\color{graytext}Trivium AI}
+\fancyhead[R]{\footnotesize\sffamily\color{graytext}\nouppercase{\leftmark}}
+\fancyfoot[C]{\footnotesize\sffamily\color{graytext}\thepage~~/~~\pageref*{LastPage}}
+\renewcommand{\headrule}{\color{rulegray}\hrule height 0.4pt\vspace{0pt}}
+\renewcommand{\footrule}{\color{rulegray}\hrule height 0.4pt\vspace{4pt}}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{#1}}
+\renewcommand{\sectionmark}[1]{}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrule}{}%
+  \fancyfoot[C]{\footnotesize\sffamily\color{graytext}\thepage~~/~~\pageref*{LastPage}}}
+
+% ---------------- Titres ----------------------------------------
+\titleformat{\chapter}[display]
+  {\sffamily\color{navy}}
+  {{\footnotesize\color{graytext}\addfontfeature{LetterSpace=40}CHAPITRE}\\[2pt]%
+   {\fontsize{46}{46}\selectfont\color{orange}\thechapter}}
+  {10pt}
+  {\bfseries\fontsize{23}{28}\selectfont\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}
+  [\vspace{-14pt}{\color{orange}\rule{2.1cm}{1.4pt}}]
+\titleformat{name=\chapter,numberless}[block]
+  {\sffamily\color{navy}}{}{0pt}
+  {\bfseries\fontsize{23}{28}\selectfont\raggedright\hyphenpenalty=10000}
+  [\vspace{-14pt}{\color{orange}\rule{2.1cm}{1.4pt}}]
+\titlespacing*{\chapter}{0pt}{-26pt}{14pt}
+\titlespacing*{name=\chapter,numberless}{0pt}{-18pt}{14pt}
+\titleformat{\section}{\sffamily\bfseries\color{navy}\Large}{\color{orange}\thesection}{1.1em}{}
+\titlespacing*{\section}{0pt}{20pt}{8pt}
+\titleformat{\subsection}{\sffamily\bfseries\color{navy}\large}{\color{orange}\thesubsection}{1.0em}{}
+\titlespacing*{\subsection}{0pt}{14pt}{5pt}
+\titleformat{\paragraph}[runin]{\sffamily\bfseries\color{navy}}{}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{6pt}{0.6em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+% ---------------- Sommaire --------------------------------------
+\titlecontents{chapter}[2.2em]{\addvspace{11pt}\sffamily\bfseries\color{navy}}
+  {\contentslabel[\color{orange}\thecontentslabel]{2.2em}}{\hspace*{-2.2em}}
+  {\hfill\contentspage}
+\titlecontents{section}[5.0em]{\addvspace{2pt}\sffamily\small\color{ink}}
+  {\contentslabel[\color{graytext}\thecontentslabel]{2.4em}}{\hspace*{-2.4em}}
+  {\titlerule*[0.7pc]{.}\contentspage}
+\titlecontents{figure}[3.4em]{\addvspace{2pt}\sffamily\small}
+  {\contentslabel[\color{orange}\thecontentslabel]{3.4em}}{}
+  {\titlerule*[0.7pc]{.}\contentspage}
+\titlecontents{table}[3.4em]{\addvspace{2pt}\sffamily\small}
+  {\contentslabel[\color{orange}\thecontentslabel]{3.4em}}{}
+  {\titlerule*[0.7pc]{.}\contentspage}
+
+% ---------------- Légendes --------------------------------------
+\DeclareCaptionLabelFormat{upper}{\MakeUppercase{#1}~#2}
+\captionsetup{font={small,sf},labelfont={bf,color=navy},labelformat=upper,labelsep=period,
+  justification=raggedright,singlelinecheck=false,skip=6pt}
+\captionsetup[table]{position=top,skip=4pt}
+
+% ---------------- Encadrés --------------------------------------
+\newtcolorbox{keypoints}[1][Points clés]{enhanced,breakable,colback=panel,colframe=panel,
+  boxrule=0pt,sharp corners,borderline west={2.2pt}{0pt}{navy},left=12pt,right=10pt,top=8pt,bottom=8pt,
+  fontupper=\small,before upper={{\sffamily\bfseries\footnotesize\color{navy}\MakeUppercase{#1}}\par\vspace{3pt}}}
+\newtcolorbox{highlight}[1][]{enhanced,colback=panelwarm,colframe=panelwarm,
+  boxrule=0pt,sharp corners,borderline west={2.2pt}{0pt}{orange},left=12pt,right=10pt,top=8pt,bottom=8pt,
+  fontupper=\small,before upper={{\sffamily\bfseries\footnotesize\color{orange}\MakeUppercase{#1}}\par\vspace{3pt}}}
+\newtcolorbox{theorybox}[1][]{enhanced,breakable,colback=white,colframe=rulegray,boxrule=0.5pt,
+  sharp corners,left=10pt,right=10pt,top=7pt,bottom=7pt,fontupper=\small,
+  before upper={{\sffamily\bfseries\footnotesize\color{steel}\MakeUppercase{#1}}\par\vspace{3pt}}}
+
+% ---------------- Tableaux --------------------------------------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\leavevmode}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash\leavevmode}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash\leavevmode}p{#1}}
+\newcommand{\thead}[1]{\leavevmode{\sffamily\bfseries\color{white}\small #1}}
+\newcommand{\headrow}{\rowcolor{navy}}
+\newcommand{\tabfont}{\small\setlength{\parskip}{0pt}}
+
+% ---------------- Chiffres clés ---------------------------------
+\newcommand{\keyfigure}[2]{%
+  \begin{minipage}[t]{0.235\linewidth}\raggedright
+    {\color{orange}\rule{1.1cm}{1.2pt}}\par\vspace{3pt}
+    {\sffamily\bfseries\fontsize{19}{22}\selectfont\color{navy}#1}\par\vspace{2pt}
+    {\sffamily\scriptsize\color{graytext}#2}
+  \end{minipage}}
+
+% ---------------- Captures d'écran ------------------------------
+\newcommand{\screenshot}[4][0.96]{%
+  \begin{figure}[htbp]\centering
+  \begin{tikzpicture}
+    \node[inner sep=0pt] (img) {\includegraphics[width=#1\linewidth]{figures/#2}};
+    \draw[rulegray,line width=0.6pt] (img.south west) rectangle (img.north east);
+  \end{tikzpicture}
+  \caption{#3}\label{#4}
+  \end{figure}}
+
+% ---------------- Styles TikZ -----------------------------------
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  box/.style={draw=navy,line width=0.6pt,fill=white,rounded corners=1.5pt,align=center,
+    font=\sffamily\scriptsize,inner sep=4pt,minimum height=0.9cm},
+  navybox/.style={box,fill=navy,text=white,font=\sffamily\scriptsize\bfseries},
+  softbox/.style={box,draw=steel,fill=panel},
+  warmbox/.style={box,draw=orange,fill=panelwarm},
+  okbox/.style={box,draw=greenok,fill=green!6},
+  flow/.style={->,draw=steel,line width=0.7pt},
+  flowor/.style={->,draw=orange,line width=0.7pt},
+  dashedflow/.style={->,draw=steel,line width=0.6pt,dashed},
+  lbl/.style={font=\sffamily\petit,text=graytext,fill=white,inner sep=1pt},
+  zone/.style={draw=none,fill=panel,rounded corners=2pt},
+  zonetitle/.style={font=\sffamily\bfseries\scriptsize,text=white,fill=navy,inner xsep=6pt,inner ysep=3pt,anchor=north west},
+}
+
+\tikzset{
+  acteur/.pic={\draw[navy,line width=0.8pt] (0,0.42) circle (0.13) (0,0.29)--(0,-0.05) (-0.2,0.18)--(0.2,0.18) (0,-0.05)--(-0.16,-0.34) (0,-0.05)--(0.16,-0.34);},
+  usecase/.style={ellipse,draw=navy,fill=white,line width=0.6pt,font=\sffamily\scriptsize,align=center,inner sep=2pt,minimum width=3.3cm,minimum height=0.82cm},
+  entite/.style={rectangle split,rectangle split parts=2,draw=navy,line width=0.6pt,rectangle split part fill={navy,white},font=\sffamily\scriptsize,align=left,inner sep=4pt,text width=3.1cm},
+  etat/.style={box,rounded corners=8pt,minimum width=2.9cm},
+  redbox/.style={box,draw=sealred,fill=sealred!6},
+  note/.style={font=\sffamily\petit,text=graytext,align=center},
+}
+
+% ---------------- Graphiques ------------------------------------
+\pgfplotsset{
+  barres/.style={ybar,width=\linewidth,height=6.2cm,bar width=13pt,ymin=0,axis lines=left,axis line style={rulegray},
+    ymajorgrids,grid style={rulegray!55,line width=0.3pt},tick style={draw=none},enlarge x limits=0.18,xtick=data,
+    /pgf/number format/assume math mode=true,tick label style={font=\sffamily\scriptsize},label style={font=\sffamily\scriptsize},x tick label style={align=center},
+    nodes near coords,every node near coord/.append style={font=\sffamily\tiny,text=ink,/pgf/number format/.cd,use comma,fixed,precision=1},
+    yticklabel style={/pgf/number format/use comma},
+    legend style={draw=none,fill=none,font=\sffamily\scriptsize,at={(0.5,1.04)},anchor=south,legend columns=-1,/tikz/every even column/.append style={column sep=9pt}},
+    area legend},
+  s1/.style={fill=sky,draw=none},s2/.style={fill=navy,draw=none},s3/.style={fill=orange,draw=none},s4/.style={fill=sealred,draw=none},
+}
+
+\floatplacement{figure}{!htbp}
+\renewcommand{\topfraction}{.95}\renewcommand{\bottomfraction}{.9}\renewcommand{\textfraction}{.03}\renewcommand{\floatpagefraction}{.97}
+\setcounter{topnumber}{4}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{6}
+
+% ---------------- Problématique ---------------------------------
+\newtcolorbox{problematique}{enhanced,before skip=12pt,after skip=14pt,colback=panel,colframe=navy,boxrule=0.8pt,sharp corners,left=16pt,right=16pt,top=12pt,bottom=12pt,
+  fontupper=\large\itshape\setlength{\parskip}{0.5em}}
+\newcommand{\source}[1]{\par\vspace{2pt}{\sffamily\scriptsize\color{graytext}Source : #1}}
+
+% ---------------- Barres « x sur y » ----------------------------
+% \barre{ordonnée}{libellé}{valeur}{total}{couleur} : la longueur vient de la mesure, sans arrondi.
+\newcommand{\barre}[5]{%
+  \node[font=\sffamily\scriptsize,anchor=east,align=right] at (-0.15,#1) {#2};
+  \fill[panel] (0,#1-0.17) rectangle (8.4,#1+0.17);
+  \fill[#5] (0,#1-0.17) rectangle ({8.4*\num{#3}/\num{#4}},#1+0.17);
+  \node[font=\sffamily\scriptsize,anchor=west] at (8.5,#1) {\val{#3} sur \val{#4}};}
+% \parts{ordonnée}{libellé}{préfixe} : justes, fausses et refus à tort de l'assistant, sur une même barre.
+\newcommand{\parts}[3]{%
+  \pgfmathsetmacro{\ech}{10.6/\num{#3JusteTotal}}
+  \pgfmathsetmacro{\pa}{\ech*\num{#3Juste}}\pgfmathsetmacro{\pb}{\pa+\ech*\num{#3Fausses}}
+  \node[font=\sffamily\scriptsize,anchor=east,align=right] at (-0.15,#1) {#2};
+  \fill[navy] (0,#1-0.24) rectangle (\pa-0.03,#1+0.24);
+  \fill[sealred] (\pa,#1-0.24) rectangle (\pb-0.03,#1+0.24);
+  \fill[sky] (\pb,#1-0.24) rectangle (10.6,#1+0.24);
+  \node[font=\sffamily\scriptsize\bfseries,text=white] at (\pa/2,#1) {\val{#3Juste}};
+  \node[font=\sffamily\scriptsize\bfseries,text=white] at (\pa/2+\pb/2,#1) {\val{#3Fausses}};
+  \node[font=\sffamily\scriptsize\bfseries,text=ink] at (\pb/2+5.3,#1) {\val{#3RefusTort}};}

@@ -51,6 +51,9 @@ class Settings:
     """Model asked (``DOC_SERVICE_OLLAMA_MODEL``), already pulled on the server."""
     llm_timeout_s: int = 120
     """Longest wait for one answer, in seconds (``DOC_SERVICE_LLM_TIMEOUT_S``)."""
+    layout_model: str = ""
+    """Folder of the trained layout model (``DOC_SERVICE_LAYOUT_MODEL``), read next to the rules
+    on every invoice; empty (default): rules only. See docs/layout_model.md."""
     api_key: str = field(default="", repr=False)
     """Key that callers send in the ``X-API-Key`` header (``DOC_SERVICE_API_KEY``, from the
     environment only, never logged). Empty (default): no key is asked, for a local demo on one
@@ -154,6 +157,7 @@ class Settings:
             ollama_url=_text("DOC_SERVICE_OLLAMA_URL", "http://localhost:11434"),
             ollama_model=_text("DOC_SERVICE_OLLAMA_MODEL", "phi3.5:3.8b"),
             llm_timeout_s=_positive_int("DOC_SERVICE_LLM_TIMEOUT_S", 120),
+            layout_model=_text("DOC_SERVICE_LAYOUT_MODEL", ""),
             api_key=os.environ.get("DOC_SERVICE_API_KEY", "").strip(),
             queue=_text("DOC_SERVICE_QUEUE", "off").lower(),  # type: ignore[arg-type]
             celery_broker_url=_text("DOC_SERVICE_CELERY_BROKER_URL", "redis://localhost:6379/2"),

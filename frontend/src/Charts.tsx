@@ -1,14 +1,16 @@
 import { Area, AreaChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import type { ChartProps } from './Dashboard'
+import type { Row } from './api'
 import { kinds, metrics, month } from './model'
 
+type ChartProps = { rows: Row[]; period: string; choose: (period: string) => void }
+
 export default function Charts({rows,period,choose}:ChartProps) {
-  const types = metrics(rows).types.map((value,i)=>({name:kinds[i],value,fill:['#2f6fb0','#c8741e','#208077'][i]}))
+  const types = metrics(rows).types.map((value,i)=>({name:kinds[i],value,fill:`var(--chart${['','-2','-3'][i]})`}))
   const sum = (values:number[])=>values.reduce((a,b)=>a+b,0)
   const total = sum(types.map(t=>t.value))
   const suppliers = [...new Set(rows.map(r=>r.supplier))].map(s=>({
     name:s, count:sum(rows.filter(r=>r.supplier===s).map(r=>sum(r.types)))
-  })).sort((a,b)=>b.count-a.count)
+  })).filter(s=>s.count).sort((a,b)=>b.count-a.count).slice(0,6)
   const dates = [...new Set(rows.map(r=>period?r.date:r.date.slice(0,7)))].sort()
   const series = dates.map(d=>({date:d,label:period?d.slice(8):month(d),
     count:sum(rows.filter(r=>r.date.startsWith(d)).map(r=>sum(r.types)))}))
@@ -21,6 +23,7 @@ export default function Charts({rows,period,choose}:ChartProps) {
       </div>
     </section>
     <section className="panel"><h2>Écarts par fournisseur</h2>
+      {!suppliers.length&&<p>Aucun écart relevé.</p>}
       {suppliers.map(s=><div className="bar" key={s.name}>{s.name}<b>{s.count}</b>
         <div><div style={{width:s.count/Math.max(1,suppliers[0].count)*100+'%'}}/></div></div>)}
     </section>

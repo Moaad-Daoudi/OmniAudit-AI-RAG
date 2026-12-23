@@ -1,0 +1,36 @@
+{
+ "benchmark": "fr",
+ "date": "2026-12-22",
+ "documents": 160,
+ "read_as_invoice": 153,
+ "values_scored": 1413,
+ "accuracy_pct": 58.5,
+ "outcomes": {
+  "wrong_silent": 108,
+  "missed": 438,
+  "correct": 751,
+  "wrong_flagged": 40,
+  "correct_flagged": 75,
+  "absent": 123,
+  "invalid": 1
+ },
+ "by_field_pct": {
+  "document.buyer.name": 52.5,
+  "document.currency": 26.9,
+  "document.due_date": 73.8,
+  "document.invoice_date": 90.6,
+  "document.invoice_number": 21.9,
+  "document.po_reference": 91.9,
+  "document.supplier.name": 23.8,
+  "document.totals.total_excl_tax": 80.0,
+  "document.totals.total_incl_tax": 75.6,
+  "document.totals.total_tax": 83.3
+ },
+ "by_group_pct": {
+  "clean": 67.1,
+  "fax": 9.8,
+  "photo": 49.9,
+  "scan": 63.1
+ },
+ "median_seconds": 4.47
+}

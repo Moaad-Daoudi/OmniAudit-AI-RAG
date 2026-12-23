@@ -1,0 +1,55 @@
+\chapter{Interroger ses dossiers : l’assistant}\label{ch:assistant}
+
+\section{Un besoin différent}
+L’agent d’audit traite un écart à la fois, dans un cadre étroit. Une personne au travail pose des questions plus libres : « Pourquoi ce prix est-il refusé ? », « Combien de dossiers attendent une décision ? », « Le prix de cet article a-t-il augmenté depuis l’an dernier ? ». Elles portent sur un dossier, un contrat, un fournisseur ou l’ensemble du portefeuille, et certaines n’ont pas de réponse dans les documents.
+
+Le risque change aussi de nature. Une réponse fausse, bien rédigée, sera crue. L’assistant doit donc pouvoir montrer d’où vient ce qu’il affirme, ou reconnaître qu’il ne sait pas.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[b/.style={box,minimum width=2.3cm,minimum height=1.3cm},w/.style={warmbox,minimum width=2.3cm,minimum height=1.3cm}]
+\node[b] (o) at (0,0) {\textbf{Ouvrir}\\ce que la question\\désigne};\node[w] (c) at (3.35,0) {\textbf{Choisir}\\un outil ou\\une réponse};
+\node[b,minimum width=6.4cm,minimum height=1.35cm] (a) at (3.35,2.35) {\textbf{Agir} : huit outils\\[1pt]\tiny dossiers, clauses, pièces, historique, règles, calcul, courrier};
+\node[navybox,minimum width=2.3cm,minimum height=1.3cm] (v) at (6.9,0) {Contrôler\\nombres et\\décisions};\node[w] (r) at (10.3,0) {\textbf{Relire}\\quelles phrases\\le prouvent ?};\node[okbox,minimum width=2.1cm,minimum height=1.3cm] (f) at (13.7,0) {Réponse\\et preuves};
+\node[softbox,minimum width=3.6cm] (h) at (6.9,-2.1) {« Aucun document ne le prouve »};
+\draw[flow] (o)--(c);\draw[flow,<->] (c)--(a);\draw[flowor] (c)--(v);\draw[flow] (v)--(r);\draw[flow] (r)--(f);\draw[dashedflow] (v)--node[lbl,right]{trois refus}(h);
+\draw[dashedflow] (r.north)--++(0,0.55)-|node[lbl,pos=0.22,above]{preuve introuvable}([xshift=7mm]c.north);
+\end{tikzpicture}
+\end{schema}
+\caption{Le graphe de l’assistant. Les cases beiges font appel au modèle ; les autres sont du code.}\label{fig:assistant}
+\end{figure}
+
+\section{Quatre garanties}
+\paragraph{Les sources avant la réponse} Quand une question nomme un dossier, un contrat ou un article, le programme l’ouvre de lui-même. Un modèle de taille moyenne hésite souvent sur le premier outil à employer, alors qu’un numéro de facture ne laisse aucun doute.
+
+\paragraph{Aucun nombre sans origine} Chaque nombre d’une réponse doit figurer dans les données consultées ou provenir d’un calcul effectué par le code.
+
+\paragraph{Un second regard} Une relecture, faite sans connaissance de la conversation, doit désigner les phrases qui prouvent la réponse. À défaut, celle-ci n’est pas donnée.
+
+\paragraph{Aucun pouvoir d’agir} L’assistant ne dispose d’aucun outil pour approuver, payer ou envoyer. Il prépare un brouillon ; une personne décide de son sort.
+
+\section{Résultats}
+L’évaluation repose sur \val{AssistantPlateformeJusteTotal}~questions figées avec leur réponse. Elles mêlent montants, clauses, comptages et calculs. Certaines affirment une chose fausse, d’autres ne trouvent de réponse dans aucun document : dans ce cas, la bonne réponse est de s’abstenir. Pour connaître l’utilité de chaque garantie, l’assistant a également été mesuré en les retirant.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}
+\fill[navy] (0,0.75) rectangle ++(0.3,0.22);\node[font=\sffamily\scriptsize,anchor=west] at (0.35,0.86) {justes, abstentions comprises};
+\fill[sealred] (4.9,0.75) rectangle ++(0.3,0.22);\node[font=\sffamily\scriptsize,anchor=west] at (5.25,0.86) {fausses};
+\fill[sky] (7.0,0.75) rectangle ++(0.3,0.22);\node[font=\sffamily\scriptsize,anchor=west] at (7.35,0.86) {abstentions à tort};
+\parts{0}{Première version}{AvantPlateforme}
+\parts{-0.75}{\textbf{Version actuelle}}{AssistantPlateforme}
+\draw[rulegray] (-4.6,-1.2)--(10.6,-1.2);
+\parts{-1.65}{Sans ouvrir les sources}{AssistantSansLectureAnticipee}
+\parts{-2.4}{Sans relecture}{AssistantSansRelecteur}
+\parts{-3.15}{Sans aucune des deux,\\ni contrôle}{AssistantSansControle}
+\end{tikzpicture}
+\end{schema}
+\caption{Les réponses de l’assistant sur \val{AssistantPlateformeJusteTotal} questions. Sous le trait, la version actuelle privée d’une garantie ou de toutes.}\label{fig:res-assistant}
+\end{figure}
+
+La première version s’abstenait trop : \val{AvantPlateformeRefusTort}~fois alors que la réponse existait. Corrigée à partir d’\emph{autres} questions, elle passe de \val{AvantPlateformeJuste} à \val{AssistantPlateformeJuste}~réponses justes, avec un temps médian de \val{AssistantPlateformeDuree}~secondes. Ouvrir d’abord les sources est la garantie qui compte le plus. La relecture ne change que deux réponses, un écart trop faible pour démontrer son utilité statistique. Elle a été conservée pour une autre raison : elle désigne la phrase que l’écran surligne.
+
+L’usage a révélé une faiblesse que ces questions ne couvraient pas. Interrogé sur l’ensemble des dossiers, l’assistant pouvait confondre « à vérifier » et « en attente de décision », ou présenter un total partiel comme complet. \val{PorteJusteTotal}~nouvelles questions ont été figées avant toute correction. Les réponses justes sont passées de \val{PorteAvantJuste} à \val{PorteJuste}, et les fausses de \val{PorteAvantFausses} à \val{PorteFausses}. La solution a été apportée dans les outils : une consigne plus détaillée avait dégradé les autres réponses.
+
+Il reste \val{AssistantPlateformeFausses}~réponses fausses sur \val{AssistantPlateformeJusteTotal}. La notation, faite par des règles fixes, peut compter comme fausse une bonne réponse formulée de façon inattendue, mais l’assistant se trompe réellement parfois. Il faut le considérer comme une aide à la recherche, dont la preuve affichée permet de vérifier chaque réponse.

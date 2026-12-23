@@ -1,0 +1,21 @@
+<<<PAGE 1>>>
+Supply agreement CTR-M3 - Synthetic document
+SUPPLY AGREEMENT
+Between Blue Harbor Parts Ltd (the "Supplier") and Nordia Industrie SARL (the "Buyer"). Synthetic contract, for testing only.
+Article 1 - Purpose
+The Supplier sells spare parts to the Buyer under the attached catalogue.
+Article 2 - Prices
+2.1 Unit prices
+Unit prices are stated on each purchase order, in euros, excluding tax.
+2.2 Price revision
+Prices may be revised once a year. Any increase is capped at 2% of the current unit price.
+Article 3 - Payment
+Invoices are payable within thirty (30) days. Late payment bears interest at 1% per month.
+Article 4 - Delivery
+4.1 Quantity tolerance
+The Buyer accepts a tolerance of 3% on the ordered quantity.
+4.2 Late delivery penalties
+For late delivery, the Supplier shall pay a penalty of 0.4% per day of delay, capped at 6% of the order value.
+Article 5 - Warranty
+Parts are warranted for twelve months.
+Page 1 of 1

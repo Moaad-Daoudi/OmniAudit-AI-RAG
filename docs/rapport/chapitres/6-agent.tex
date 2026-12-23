@@ -1,0 +1,128 @@
+\chapter{Qualifier un écart : l’agent d’audit}\label{ch:agent}
+
+\section{Pourquoi un agent à cet endroit seulement}
+Mesurer un écart suit toujours les mêmes opérations. Un programme ordinaire y suffit, et il est plus sûr. Décider si un contrat admet cet écart relève d’une autre logique : l’article sur les prix peut renvoyer à une exception, l’exception à un avenant, et une remarque manuscrite sur le bon de réception peut tout remettre en cause. L’ordre des recherches dépend de ce que l’on trouve en chemin. La troisième étape de l’audit est la seule à présenter cette caractéristique, et la seule confiée à un agent.
+
+\section{Un graphe où le modèle propose et le code dispose}
+L’agent est écrit avec LangGraph sous la forme d’un graphe d’états. À chaque tour, le modèle choisit un outil ou propose une conclusion. Le programme exécute l’outil, ou examine la conclusion. S’il la refuse, il en donne la raison au modèle, qui peut poursuivre son enquête.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[node distance=11mm and 11mm]
+\node[softbox,minimum height=1.1cm] (s) {Un écart\\chiffré};
+\node[warmbox,right=of s,minimum width=2.6cm,minimum height=1.1cm] (c) {\textbf{Choisir}\\modèle local};
+\node[navybox,right=21mm of c,minimum width=2.6cm,minimum height=1.1cm] (v) {Vérifier\\code};
+\node[okbox,right=14mm of v,minimum width=2.6cm,minimum height=1.1cm] (f) {Verdict, calcul\\et article cité};
+\node[softbox,below=of v,minimum width=2.6cm] (h) {À vérifier par\\une personne};
+\node[box,above=14mm of c,minimum width=8.6cm,minimum height=1.35cm,xshift=1.1cm] (a) {\textbf{Agir}\\[1pt]\tiny chercher une clause \quad relire une pièce \quad recalculer l’écart \quad comparer aux anciennes factures};
+\draw[flow] (s)--(c);\draw[flowor] ([xshift=-4mm]c.north)--node[lbl,left]{outil}([xshift=-4mm]c.north |- a.south);\draw[flow] ([xshift=4mm]c.north |- a.south)--node[lbl,right]{résultat}([xshift=4mm]c.north);
+\draw[flowor] ([yshift=2mm]c.east)--node[lbl,above]{conclusion}([yshift=2mm]v.west);\draw[flow] ([yshift=-2mm]v.west)--node[lbl,below]{refus motivé}([yshift=-2mm]c.east);
+\draw[flow] (v)--node[lbl,above]{accepté}(f);\draw[flow] (v)--node[lbl,right]{après trois refus}(h);\draw[dashedflow] (c.south) |- node[lbl,near end,above]{après huit tours}(h.west);
+\end{tikzpicture}
+\end{schema}
+\caption{Le graphe de l’agent. L’enquête est bornée : elle aboutit à une preuve ou à une personne.}\label{fig:agent}
+\end{figure}
+
+\section{Ce qu’il faut pour déclarer un écart justifié}
+La conclusion la plus lourde de conséquences est « justifié », puisqu’elle autorise un paiement supérieur au montant prévu. Elle doit franchir plusieurs vérifications, toutes écrites en code.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[g/.style={navybox,minimum width=2.55cm,minimum height=1.35cm}]
+\node[warmbox,minimum width=1.95cm,minimum height=1.35cm] (p) at (0,0) {Conclusion\\proposée :\\« justifié »};
+\node[g] (a) at (3.0,0) {La citation est\\dans le contrat,\\mot pour mot};
+\node[g] (b) at (6.0,0) {Elle parle bien\\de cet écart};
+\node[g] (c) at (9.0,0) {Le taux utilisé y\\est imprimé};
+\node[g] (d) at (12.0,0) {Le calcul refait\\couvre l’écart};
+\node[okbox,minimum width=1.6cm,minimum height=1.35cm] (o) at (14.75,0) {Accepté};
+\draw[flowor] (p)--(a);\draw[flow] (a)--(b);\draw[flow] (b)--(c);\draw[flow] (c)--(d);\draw[flow] (d)--(o);
+\node[redbox,minimum width=11.6cm] (n) at (7.5,-1.95) {Une seule réponse négative : la conclusion est refusée et l’enquête reprend, ou une personne tranche};
+\foreach \x in {a,b,c,d} \draw[dashedflow,draw=sealred] (\x.south)--(\x.south |- n.north);
+\end{tikzpicture}
+\end{schema}
+\caption{Les vérifications d’un écart « justifié ». Une remarque écrite sur une pièce conduit toujours, en plus, à une personne.}\label{fig:portes}
+\end{figure}
+
+Le calcul d’une pénalité de retard illustre le partage du travail. Le modèle relève dans l’article le taux $t$, la période et le plafond $p$ ; il ne calcule jamais. Pour $n$ périodes de retard, le programme obtient
+\[
+\text{pénalité}=\min(n\times t,\;p).
+\]
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}\begin{axis}[/pgf/number format/assume math mode=true,width=0.8\linewidth,height=5.2cm,axis lines=left,axis line style={rulegray},xmin=0,xmax=14,ymin=0,ymax=11,xlabel={jours de retard},ylabel={pénalité (\%)},ymajorgrids,grid style={rulegray!55,line width=0.3pt},tick style={draw=none},tick label style={font=\sffamily\scriptsize},label style={font=\sffamily\scriptsize},xtick={0,2,4,6,8,10,12,14},ytick={0,2,4,6,8,10},clip=false]
+\addplot[navy,line width=1.6pt] coordinates {(0,0) (8,8) (14,8)};
+\addplot[sealred,dashed,line width=0.9pt] coordinates {(8,8) (11,11)};
+\addplot[only marks,mark=*,mark size=3pt,navy] coordinates {(9,8)};
+\addplot[only marks,mark=o,mark size=3pt,sealred,line width=0.9pt] coordinates {(9,9)};
+\node[font=\sffamily\scriptsize,anchor=north west,text=navy] at (axis cs:9.1,7.8) {9 jours : 8 \%, plafond appliqué};
+\node[font=\sffamily\scriptsize,anchor=south east,text=sealred] at (axis cs:8.8,9.05) {9 \% si le plafond est oublié};
+\end{axis}\end{tikzpicture}
+\end{schema}
+\caption{Une pénalité de 1~\% par jour plafonnée à 8~\%. L’erreur typique consiste à oublier le plafond.}\label{fig:penalite}
+\end{figure}
+
+\section{L’agent face à une procédure fixe}
+L’agent a été comparé à une suite d’étapes fixes, qui dispose de la même recherche et des mêmes contrats. Le jeu de mesure réunit \val{AgentContrats}~contrats, \val{AgentDossiers}~dossiers et \val{AgentEcarts}~écarts. Chaque réponse attendue a été écrite avant la première exécution, et la mise au point s’est faite sur un autre jeu.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}
+\node[font=\sffamily\scriptsize\bfseries,text=navy,anchor=west] at (-4.4,0.62) {Verdicts justes};
+\barre{0.1}{Étapes fixes}{FixeVerdict}{FixeVerdictTotal}{sky}\barre{-0.38}{Agent}{AgentVerdict}{AgentVerdictTotal}{navy}
+\node[font=\sffamily\scriptsize\bfseries,text=navy,anchor=west] at (-4.4,-1.02) {Bon article cité};
+\barre{-1.54}{Étapes fixes}{FixeArticle}{FixeArticleTotal}{sky}\barre{-2.02}{Agent}{AgentArticle}{AgentArticleTotal}{navy}
+\node[font=\sffamily\scriptsize\bfseries,text=navy,anchor=west] at (-4.4,-2.66) {Pénalités exactes};
+\barre{-3.18}{Étapes fixes}{FixePenalite}{FixePenaliteTotal}{sky}\barre{-3.66}{Agent}{AgentPenalite}{AgentPenaliteTotal}{navy}
+\end{tikzpicture}
+\end{schema}
+\caption{L’agent et la procédure fixe sur le premier jeu de mesure.}\label{fig:res-agent}
+\end{figure}
+
+L’agent répond en \val{AgentDuree}~secondes par écart en médiane, quand la procédure fixe est presque instantanée. Répétée trois fois, la mesure donne 46~verdicts justes à chaque passage. Le temps supplémentaire se justifie par les erreurs évitées, dont la plus grave consiste à accepter un écart qui ne devait pas l’être : elle s’est produite \val{FixeTort}~fois avec les étapes fixes et \val{AgentTort}~fois avec l’agent.
+
+\subsection*{Une erreur instructive}
+Cette unique erreur a été étudiée. Le contrat ne prévoyait aucune révision de prix, mais il plafonnait à 5~\% les intérêts de retard de paiement. L’agent avait pris ce plafond pour une hausse autorisée. La citation était exacte et le nombre bien imprimé : il concernait simplement un autre sujet. La deuxième vérification de la figure~\ref{fig:portes} est née de ce cas.
+
+Une règle inspirée par le jeu de mesure ne peut pas être jugée sur ce même jeu. Un second a donc été écrit, avec \val{NeufContrats}~contrats, \val{NeufEcarts}~écarts et des formulations nouvelles, dont le même piège.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}
+\node[font=\sffamily\scriptsize\bfseries,text=navy,anchor=west] at (-4.4,0.62) {Verdicts justes, second jeu};
+\barre{0.1}{Étapes fixes}{NeufFixeVerdict}{NeufFixeVerdictTotal}{sky}\barre{-0.38}{Agent sans la règle}{NeufAvantAgentVerdict}{NeufAvantAgentVerdictTotal}{steel}\barre{-0.86}{Agent actuel}{NeufAgentVerdict}{NeufAgentVerdictTotal}{navy}
+\node[font=\sffamily\scriptsize,anchor=west] at (-4.4,-1.55) {Écarts justifiés à tort : \val{NeufFixeTort} pour les étapes fixes, \val{NeufAvantAgentTort} pour l’agent sans la règle, \val{NeufAgentTort} pour l’agent actuel.};
+\end{tikzpicture}
+\end{schema}
+\caption{Le second jeu de mesure. Le piège a trompé l’ancienne version et non la nouvelle.}\label{fig:res-agent2}
+\end{figure}
+
+La procédure fixe s’effondre dès que les contrats sont rédigés autrement, car elle ne reconnaît que certaines tournures ; elle renvoie alors la plupart des écarts à une personne. L’agent conserve son niveau. Remesuré sur le premier jeu, l’agent actuel obtient 45~verdicts justes au lieu de~46, sans aucune justification à tort. La règle l’a rendu plus prudent, au prix d’un verdict.
+
+\section{D’où vient la fiabilité ?}\label{sec:etude}
+Il restait à savoir si ces résultats tenaient au modèle, à la consigne ou aux contrôles. Cinq versions ont été comparées sur les \val{EtudeEcarts}~écarts du premier jeu, chacune avec et sans les vérifications du code.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[x=0.72cm]
+% Abscisse : verdicts justes, de 34 à 48.
+\foreach \v in {34,36,...,48}{\draw[rulegray!60,line width=0.3pt] (\v-34,0.45)--(\v-34,-4.3);\node[font=\sffamily\tiny,text=graytext] at (\v-34,-4.55) {\v};}
+\node[font=\sffamily\scriptsize,text=graytext] at (7,-4.95) {verdicts justes sur \val{EtudeEcarts}};
+\node[font=\sffamily\scriptsize\bfseries,text=navy,align=center] at (17.2,0.75) {À tort\\sans / avec};
+\foreach \y/\t/\n in {0/{Version de la plateforme}/EtudePlateforme,-0.95/{Consigne courte}/EtudeConsigneCourte,-1.9/{Consigne avec exemples}/EtudeConsigneAvecExemples,-2.85/{Autre modèle, Qwen3 8B}/EtudeAutreModele,-3.8/{Le même, qui raisonne}/EtudeModeleQuiRaisonne}{
+ \node[font=\sffamily\scriptsize,anchor=east] at (-0.3,\y) {\t};
+ \draw[sky,line width=3pt] ({\num{\n Sans}-34},\y)--({\num{\n Avec}-34},\y);
+ \fill[sealred] ({\num{\n Sans}-34},\y) circle (3.4pt);\fill[navy] ({\num{\n Avec}-34},\y) circle (3.4pt);
+ \node[font=\sffamily\tiny,above=2pt] at ({\num{\n Sans}-34},\y) {\val{\n Sans}};\node[font=\sffamily\tiny,above=2pt] at ({\num{\n Avec}-34},\y) {\val{\n Avec}};
+ \node[font=\sffamily\scriptsize] at (17.2,\y) {{\color{sealred}\val{\n SansTort}} / \textbf{\val{\n AvecTort}}};}
+\fill[sealred] (0.4,1.0) circle (3.4pt);\node[font=\sffamily\scriptsize,anchor=west] at (0.6,1.0) {sans contrôle du code};\fill[navy] (7.2,1.0) circle (3.4pt);\node[font=\sffamily\scriptsize,anchor=west] at (7.4,1.0) {avec contrôle du code};
+\end{tikzpicture}
+\end{schema}
+\caption{Effet des contrôles sur cinq versions de l’agent. À droite, le nombre d’écarts justifiés à tort.}\label{fig:etude}
+\end{figure}
+
+Le constat est le même partout. Sans contrôle, chaque version accepte au moins un écart à tort ; avec contrôle, aucune ne le fait. Changer de modèle ou de consigne déplace le résultat de quelques verdicts, alors que les contrôles suppriment la faute la plus coûteuse.
+
+Le modèle qui raisonne longuement avant d’agir obtient \val{EtudeModeleQuiRaisonneAvec}~verdicts justes, contre \val{EtudePlateformeAvec} pour la version retenue, mais il lui faut \val{EtudeModeleQuiRaisonneDuree}~secondes par écart au lieu de \val{EtudePlateformeDuree}. Un verdict de différence, sur une seule exécution, ne prouve pas une supériorité ; la version rapide a été conservée.
+
+Les hypothèses H3 et H4 sont ainsi soutenues par les mesures, sur des dossiers rédigés pour le projet. Cette étude explique le comportement de l’agent et n’a pas servi à le régler.

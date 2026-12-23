@@ -1,0 +1,165 @@
+\chapter{Analyse des besoins et conception}
+
+\section{Les personnes concernées}
+Trois profils utilisent la plateforme, et leurs droits diffèrent. L’\emph{analyste} constitue le dossier et instruit les écarts. L’\emph{approbateur} prend la décision et doit la motiver. L’\emph{administrateur} gère les comptes. Séparer la personne qui instruit de celle qui approuve est une règle classique du contrôle interne ; la plateforme l’applique dans ses droits d’accès.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}
+\draw[rulegray,line width=0.7pt,fill=panel!55] (2.7,-6.35) rectangle (12.9,1.15);
+\node[font=\sffamily\scriptsize\bfseries,text=navy,anchor=north] at (7.8,1.05) {Trivium AI};
+\pic at (0.7,-1.45) {acteur};\node[font=\sffamily\scriptsize\bfseries] at (0.7,-2.1) {Analyste};
+\pic at (15.0,-1.45) {acteur};\node[font=\sffamily\scriptsize\bfseries] at (15.0,-2.1) {Approbateur};
+\pic at (15.0,-5.1) {acteur};\node[font=\sffamily\scriptsize\bfseries] at (15.0,-5.75) {Administrateur};
+\node[usecase] (a) at (5.3,0) {Déposer les pièces};
+\node[usecase] (b) at (5.3,-1.25) {Lancer un audit};
+\node[usecase] (c) at (5.3,-2.5) {Préparer un courrier};
+\node[usecase] (d) at (10.3,-0.5) {Consulter une preuve};
+\node[usecase] (e) at (10.3,-1.9) {Interroger l’assistant};
+\node[usecase] (f) at (10.3,-3.3) {Décider et motiver};
+\node[usecase] (g) at (10.3,-5.3) {Gérer les comptes};
+\node[usecase,dashed] (h) at (5.3,-4.0) {Chercher la clause};
+\node[usecase,dashed] (i) at (5.3,-5.4) {Inscrire au journal};
+\foreach \n in {a,b,c} \draw[steel,line width=0.6pt] (1.05,-1.4)--(\n.west);
+\draw[steel,line width=0.6pt] (1.05,-1.4)--(3.1,-0.62)--(d.west);
+\foreach \n in {d,e,f} \draw[steel,line width=0.6pt] (14.65,-1.4)--(\n.east);
+\draw[steel,line width=0.6pt] (14.65,-5.05)--(g.east);
+\draw[dashedflow] (b.west) to[bend right=48] node[lbl,left,pos=0.62]{inclut}(h.west);
+\draw[dashedflow] (f.south west)--node[lbl,above,sloped]{inclut}(i.north east);
+\end{tikzpicture}
+\end{schema}
+\caption{Principaux cas d’utilisation. L’analyste interroge aussi l’assistant ; ce lien est omis pour la lisibilité.}\label{fig:usecase}
+\end{figure}
+
+\section{Les exigences}
+Les besoins fonctionnels découlent des objectifs du chapitre~1. Les exigences de qualité ont pesé davantage sur l’architecture, car elles éliminent d’emblée plusieurs solutions courantes.
+
+\begin{description}[font=\sffamily\bfseries\color{navy},leftmargin=3.2cm,style=nextline,itemsep=4pt]
+\item[Vérifiabilité] Toute valeur affichée renvoie à une page et à une position ; toute clause citée existe mot pour mot dans le contrat.
+\item[Exactitude] Les montants et les pourcentages sont calculés en nombres décimaux par un programme, jamais par un modèle.
+\item[Confidentialité] Les modèles s’exécutent sur la machine. Aucun service extérieur ne reçoit de document.
+\item[Sobriété] La carte graphique, de 8~Go, ne peut accueillir qu’un seul grand modèle.
+\item[Continuité] La panne d’un modèle dégrade le service sans l’arrêter, et l’écran signale le mode dégradé.
+\item[Traçabilité] Chaque rapport conserve sa version, celle des règles et le nom du modèle employé.
+\end{description}
+
+\section{L’architecture}
+La plateforme sépare l’interface, les droits et l’intelligence artificielle. Le navigateur ne parle qu’à un seul service, qui authentifie la personne et vérifie ce qu’elle peut voir. Les trois services spécialisés ne connaissent ni les comptes ni les rôles.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[node distance=9mm and 7mm]
+\node[navybox,minimum width=13.2cm] (ui) {Interface web --- React, TypeScript, Three.js};
+\node[navybox,below=of ui,minimum width=13.2cm] (api) {Plateforme --- FastAPI : comptes, droits, versions, journal};
+\node[box,below=12mm of api.south west,anchor=north west,minimum width=4.0cm] (doc) {\textbf{Documents}\\reconnaissance, LiLT, règles\\\tiny processeur};
+\node[box,below=12mm of api.south,anchor=north,minimum width=4.0cm] (rec) {\textbf{Rapprochement}\\calcul, agent, assistant\\\tiny LangGraph};
+\node[box,below=12mm of api.south east,anchor=north east,minimum width=4.0cm] (rag) {\textbf{Contrats}\\recherche, reclassement\\\tiny processeur};
+\node[softbox,below=of doc,minimum width=4.0cm] (min) {MinIO, Redis\\\tiny fichiers, file d’attente};
+\node[warmbox,below=of rec,minimum width=4.0cm] (oll) {Ollama, Qwen2.5 7B\\\tiny carte graphique, 8 Go};
+\node[softbox,below=of rag,minimum width=4.0cm] (pg) {PostgreSQL, pgvector\\\tiny données, vecteurs};
+\draw[flow,<->] (ui)--(api);
+\draw[flow,<->] (api.south -| doc)--(doc);\draw[flow,<->] (api)--(rec);\draw[flow,<->] (api.south -| rag)--(rag);
+\draw[flow] (doc)--(min);\draw[flowor] (rec)--(oll);\draw[flowor] (rag.south west)--(oll.north east);\draw[flow] (rag)--(pg);\draw[flow] (rec)--(rag);
+\end{tikzpicture}
+\end{schema}
+\caption{Architecture logique. En beige, le grand modèle de langage, partagé par deux services.}\label{fig:archi}
+\end{figure}
+
+Ce découpage répond à un besoin de mesure autant que d’organisation. Chaque service peut être évalué seul, avec ses propres jeux d’essai, puis replacé dans l’ensemble. Il facilite aussi le remplacement d’un composant : le modèle de langage a été changé plusieurs fois pendant l’étude du chapitre~\ref{ch:agent} sans modifier les autres services.
+
+\section{Le déroulement d’un audit}
+Un audit comporte quatre étapes, dont l’ordre est fixé par le programme. La première contrôle la présence et la lisibilité des pièces. La deuxième mesure les écarts. La troisième cherche ce que prévoit le contrat pour chacun d’eux, et c’est la seule où un modèle choisit ses actions. La quatrième rédige une synthèse et un projet de courrier.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[p/.style={navybox,minimum width=2.35cm,minimum height=0.75cm},m/.style={font=\sffamily\tiny,fill=white,inner sep=1.5pt}]
+\foreach \i/\x/\t in {u/0/Personne,a/3.25/Plateforme,r/6.6/Rapprochement,k/9.95/Contrats,l/13.2/Modèle}{\node[p] (\i) at (\x,0) {\t};\draw[rulegray,dashed,line width=0.7pt] (\x,-0.4)--(\x,-8.95);}
+\fill[sky!60] (3.17,-0.9) rectangle (3.33,-8.7);\fill[sky!60] (6.52,-1.85) rectangle (6.68,-7.75);\fill[sky!60] (9.87,-3.95) rectangle (10.03,-4.75);\fill[orange!45] (13.12,-3.15) rectangle (13.28,-3.55) (13.12,-5.15) rectangle (13.28,-5.55) (13.12,-6.85) rectangle (13.28,-7.25);
+\draw[flow] (0,-0.95)--node[m,above]{lancer l’audit}(3.17,-0.95);
+\draw[flow] (3.33,-1.4) -- ++(0.55,0) -- ++(0,-0.3) -- (3.33,-1.7);\node[m,anchor=west] at (3.95,-1.55) {A1 pièces, droits};
+\draw[flow] (3.33,-2.05)--node[m,above]{valeurs lues}(6.52,-2.05);
+\draw[flow] (6.68,-2.4) -- ++(0.55,0) -- ++(0,-0.3) -- (6.68,-2.7);\node[m,anchor=west] at (7.3,-2.55) {A2 calcul exact des écarts};
+\draw[flowor] (6.68,-3.2)--node[m,above,pos=0.72]{A3 que chercher ?}(13.12,-3.2);
+\draw[dashedflow] (13.12,-3.5)--node[m,below,pos=0.28]{outil choisi}(6.68,-3.5);
+\draw[flow] (6.68,-4.0)--node[m,above]{chercher la clause}(9.87,-4.0);
+\draw[dashedflow] (9.87,-4.7)--node[m,below]{articles et pages}(6.68,-4.7);
+\draw[flowor] (6.68,-5.2)--node[m,above,pos=0.76]{que conclure ?}(13.12,-5.2);
+\draw[dashedflow] (13.12,-5.5)--node[m,below,pos=0.26]{verdict proposé}(6.68,-5.5);
+\draw[flow] (6.68,-5.85) -- ++(0.55,0) -- ++(0,-0.3) -- (6.68,-6.15);\node[m,anchor=west] at (7.3,-6.0) {vérifier citation, calcul et sujet};
+\draw[flowor] (6.68,-6.9)--node[m,above,pos=0.76]{A4 rédiger}(13.12,-6.9);
+\draw[dashedflow] (13.12,-7.2)--node[m,below,pos=0.26]{synthèse, courrier}(6.68,-7.2);
+\draw[dashedflow] (6.52,-7.7)--node[m,above]{rapport}(3.33,-7.7);
+\draw[flow] (3.33,-8.0) -- ++(0.55,0) -- ++(0,-0.3) -- (3.33,-8.3);\node[m,anchor=west] at (3.95,-8.15) {version et journal};
+\draw[dashedflow] (3.17,-8.65)--node[m,above]{écarts et preuves}(0,-8.65);
+\begin{scope}[on background layer]\draw[orange!70,line width=0.6pt,fill=panelwarm!70] (5.95,-2.95) rectangle (13.95,-6.35);\node[font=\sffamily\tiny\bfseries,text=orange,anchor=south east] at (13.9,-6.33) {répété pour chaque écart};\end{scope}
+\end{tikzpicture}
+\end{schema}
+\caption{Séquence d’un audit. Le cadre beige correspond à l’enquête de l’agent.}\label{fig:sequence}
+\end{figure}
+
+\section{La vie d’un dossier}
+Un dossier passe d’un statut à l’autre selon les pièces présentes et le résultat de l’audit. Le statut décrit ce que la plateforme a constaté. La décision de l’approbateur est enregistrée à part, et elle porte toujours sur une version précise du rapport : si une pièce change entre-temps, une nouvelle analyse est exigée.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}
+\fill[navy] (0,0) circle (0.13);
+\node[etat] (t) at (2.6,0) {À traiter};
+\node[etat,fill=panelwarm,draw=orange] (v) at (2.6,-2.75) {À vérifier};
+\node[diamond,draw=navy,fill=navy,text=white,font=\sffamily\scriptsize\bfseries,inner sep=1pt,aspect=1.5] (a) at (6.5,-1.35) {Audit};
+\node[etat,draw=greenok,fill=greenok!8,minimum width=3.7cm] (c) at (10.6,0.35) {Conforme, à approuver};
+\node[etat,draw=greenok,fill=greenok!8,minimum width=3.7cm] (j) at (10.6,-0.95) {Écart justifié\\par le contrat};
+\node[etat,draw=sealred,fill=sealred!6,minimum width=3.7cm] (n) at (10.6,-2.35) {Écart non justifié};
+\node[etat,draw=steel,fill=panel,minimum width=3.7cm] (x) at (10.6,-3.65) {Erreur de traitement};
+\node[navybox,minimum width=1.75cm,minimum height=2.4cm] (d) at (14.75,-1.0) {Décision\\motivée\\\\\tiny approuver\\\tiny rejeter};
+\draw[flow] (0.13,0)--(t);\draw[flow] (t.east)-|(a.north);\draw[flow,<->] (v.east)-|(a.south);
+\draw[flow] (t)--node[lbl,left,align=right]{pièce absente\\ou valeur douteuse}(v);
+\draw[flow] (a.east)--++(0.55,0)|-(c.west);\draw[flow] (a.east)--++(0.55,0)|-(j.west);\draw[flow] (a.east)--++(0.55,0)|-(n.west);\draw[flow] (a.east)--++(0.55,0)|-(x.west);
+\draw[flow] (c.east)--(13.87,0.1);\draw[flow] (j)--(13.87,-0.95);\draw[flow] (n.east)--(13.87,-2.0);
+\draw[dashedflow] (x.south)--++(0,-0.4)-|node[lbl,pos=0.25,below]{relancer}(1.7,-3.2);
+\end{tikzpicture}
+\end{schema}
+\caption{Les statuts d’un dossier. Un dossier « à vérifier » peut aussi être tranché par une personne après un audit.}\label{fig:etats}
+\end{figure}
+
+\section{Le modèle de données}
+La base conserve l’historique au lieu de l’écraser. Un nouvel audit crée une version supplémentaire du rapport, et l’ancienne reste consultable. Le journal est protégé par la base elle-même, qui rejette toute modification ou suppression d’une ligne.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[rel/.style={steel,line width=0.7pt},card/.style={font=\sffamily\tiny,text=graytext,fill=white,inner sep=1pt}]
+\node[entite] (d) at (0,0) {\color{white}\textbf{Dossier}\nodepart{two}fournisseur, contrat\\statut\\auteur, affectation};
+\node[entite] (u) at (0,3.15) {\color{white}\textbf{Utilisateur}\nodepart{two}identité\\rôle\\compte actif};
+\node[entite] (p) at (-5.5,0) {\color{white}\textbf{Document}\nodepart{two}type de pièce\\empreinte du fichier\\valeurs et positions};
+\node[entite] (r) at (5.5,0) {\color{white}\textbf{Rapport}\nodepart{two}version\\écarts et preuves\\règles, modèle};
+\node[entite] (c) at (5.5,3.15) {\color{white}\textbf{Décision}\nodepart{two}version du rapport\\choix, motif\\corrections};
+\node[entite] (j) at (-5.5,3.15) {\color{white}\textbf{Journal}\nodepart{two}action, cible, date\\règles, modèle\\non modifiable};
+\node[entite,rectangle split part fill={orange,white},draw=orange] (k) at (0,-3.05) {\color{white}\textbf{Passage de contrat}\nodepart{two}article, page, texte\\vecteur (384)\\index lexical};
+\draw[rel] (u)--node[card,pos=0.12]{1}node[card,pos=0.88]{n}(d);\draw[rel] (d)--node[card,pos=0.12]{1}node[card,pos=0.88]{n}(p);\draw[rel] (d)--node[card,pos=0.12]{1}node[card,pos=0.88]{n}(r);
+\draw[rel] (r)--node[card,pos=0.12]{1}node[card,pos=0.88]{n}(c);\draw[rel] (u)--node[card,pos=0.12]{1}node[card,pos=0.88]{n}(c);\draw[rel] (u)--node[card,pos=0.12]{1}node[card,pos=0.88]{n}(j);
+\draw[rel,dashed] (d)--node[card,right]{référence du contrat}(k);
+\end{tikzpicture}
+\end{schema}
+\caption{Modèle de données simplifié. Les passages de contrat vivent dans un schéma séparé, propre à la recherche.}\label{fig:donnees}
+\end{figure}
+
+\section{Le déploiement}
+L’ensemble s’installe sur une seule machine. Les composants d’infrastructure s’exécutent dans des conteneurs Docker ; les services d’application sont des processus Python. Tous écoutent sur l’adresse locale : aucun n’est joignable depuis le réseau.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[s/.style={box,minimum width=2.75cm,minimum height=0.95cm}]
+\draw[navy,line width=0.8pt,rounded corners=3pt,fill=panel!45] (0,-0.2) rectangle (15.6,6.15);\node[font=\sffamily\scriptsize\bfseries,text=navy,anchor=north west] at (0.15,6.05) {Un ordinateur, aucune sortie de document};
+\node[navybox,minimum width=14.6cm] at (7.8,5.05) {Navigateur};
+\node[font=\sffamily\tiny,text=graytext,anchor=west] at (0.5,4.25) {Services d’application};
+\foreach \x/\t in {1.9/{Interface\\\tiny port 5173},4.85/{Plateforme\\\tiny port 8003},7.8/{Documents\\\tiny port 8001},10.75/{Rapprochement\\\tiny port 8002},13.7/{Contrats\\\tiny port 8000}} \node[s] at (\x,3.5) {\t};
+\draw[steel,dashed,line width=0.7pt,rounded corners=3pt,fill=white] (0.35,0.1) rectangle (11.35,2.6);\node[font=\sffamily\tiny,text=graytext,anchor=north west] at (0.45,2.52) {Conteneurs Docker};
+\foreach \x/\t in {1.9/{PostgreSQL\\\tiny pgvector},4.6/{Redis\\\tiny file d’attente},7.3/{MinIO\\\tiny fichiers},10.0/{Ollama\\\tiny modèle}} \node[softbox,minimum width=2.4cm,minimum height=0.95cm] (z\x) at (\x,1.2) {\t};
+\node[warmbox,minimum width=3.0cm,minimum height=1.5cm] (g) at (13.75,1.35) {\textbf{Carte graphique}\\8 Go\\\tiny environ 5 Go pour le modèle};
+\draw[flowor] (11.2,1.2)--(g.west |- 0,1.2);
+\end{tikzpicture}
+\end{schema}
+\caption{Déploiement sur un seul poste.}\label{fig:deploiement}
+\end{figure}
+
+Réserver la carte graphique au modèle de langage oblige à faire tourner le reste sur le processeur : reconnaissance des caractères, LiLT, vecteurs et reclassement. Ces modèles sont pour cela réduits à des entiers de 8~bits. Quand l’un d’eux manque, le service se replie sur une méthode plus simple. Sans LiLT, les règles lisent seules ; sans modèle de langage, l’audit suit des étapes fixes et l’indique à l’écran.

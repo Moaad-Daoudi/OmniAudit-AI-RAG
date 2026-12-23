@@ -708,7 +708,7 @@ byte unchanged (checked with SHA-256).
 
 ### Protocol (fixed before the rules are changed)
 
-1. **Freeze without a commit.** Engineer 1 asked for a single commit at the end of this part,
+1. **Freeze without a commit.** This part was committed once, at its end,
    so set 6 is not frozen by a commit as sets 2 to 5 were. Instead, before any rule change,
    [evaluation_set6_freeze.sha256](evaluation_set6_freeze.sha256) records the SHA-256 of every
    file of set 6 and of every file of the rules and tools as they were at the freeze, and a copy
@@ -792,6 +792,8 @@ left missing because two pairs name it, or, if alone, be taken for a field it is
 Run once per configuration on 4 December 2026, rules only (local model off), as the protocol
 fixed. Just before the runs, every file of set 6 (76) and every file of the copy of the freeze
 rules (136 entries in all) matched [evaluation_set6_freeze.sha256](evaluation_set6_freeze.sha256).
+On 23 December 2026 the author property of the PDF files was renamed. Pages and expected values did not change;
+the SHA-256 of the 38 PDF files of set 6 were computed again.
 (The record holds the SHA-256 of the files as written on Windows, where the truth files end
 their lines with CR LF; Git stores them with LF, as for sets 1 to 5, so on a checkout with LF
 line ends, convert them before checking.)

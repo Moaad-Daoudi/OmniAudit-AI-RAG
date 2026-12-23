@@ -11,6 +11,30 @@ export type Summary = Omit<Row, 'risk' | 'amount' | 'penalty'> & {
   affectation_id: string
   version: number
   obsolete: boolean
+  pieces?: Kind[]
+}
+export type ServiceHealth = {
+  service: 'documents' | 'rapprochement' | 'contrats'
+  disponible: boolean
+  delai_ms: number | null
+  lecture?: 'off' | 'loading' | 'ready' | 'failed' | null
+  ia: {
+    mode: 'reelle' | 'simulee' | 'inconnue' | 'aucune'
+    modele?: string | null
+    embeddings?: string | null; reclassement?: boolean; affine?: boolean
+    agent?: boolean
+    tolerances?: {
+      rounding_epsilon?: string
+      price_tolerance_percent?: string
+      qty_tolerance_percent?: string
+      delivery_grace_days?: number
+    }
+  }
+}
+export type Health = {
+  services: ServiceHealth[]
+  base?: { disponible: boolean; delai_ms: number }
+  stockage?: { disponible: boolean; libre_go: number | null }
 }
 export const pieces = {
   invoice: 'Facture', purchase_order: 'Bon de commande',
@@ -23,6 +47,7 @@ type Progress = {
   statut: Summary['status']
   avancement: { pieces: number; attendues: number; etape: string | null }
   avertissements: string[]
+  lecture?: { id: string; lues: number; a_verifier: number; duree_ms: number | null }[]
   erreur: string | null
 }
 export const choices = {
@@ -30,8 +55,12 @@ export const choices = {
 }
 export type Correction = { document_id: string; field_path: string; ancienne: string | null; nouvelle: string }
 export type Review = { decision: keyof typeof choices; motif: string; corrections: Correction[] }
+export type Precedent = { dossier_id: string; fournisseur: string; decision: Review['decision']; motif: string; date: string; points_communs: string[] }
+/** Combien de décisions humaines vont dans le sens de l’audit. */
+export type Agreement = { decisions: number; comparables: number; suivies: number
+  contraires: { dossier_id: string; fournisseur: string; statut: Summary['status']; decision: Review['decision']; motif: string }[] }
 type History = { decisions: (Review & { id: string; report_version: number; created_at: string; user_id: string })[] }
-type Event = { id: string; action: string; dossier_id: string | null; user_id: string; created_at: string }
+type Event = { id: string; action: string; dossier_id: string | null; user_id: string; created_at: string; fournisseur: string | null; contrat: string | null; personne: string | null }
 type Page<T> = { items: T[]; page: number; page_size: number; total: number }
 type Filters = Record<string, string>
 const root = '/api/v1'
@@ -42,6 +71,71 @@ const json = (body: unknown) => ({
 })
 const unavailable = 'Plateforme locale indisponible. Vérifiez les services puis réessayez.'
 const expired = 'Session expirée ou invalide. Reconnectez-vous.'
+
+export type Interval = [low: number, high: number]
+export type Reading = {
+  accuracy_pct: number; precision_pct: number; recall_pct: number; f1_pct: number; f1_interval_pct: Interval
+  whole_invoice_pct: number; whole_invoice_interval_pct: Interval; wrong: number; flagged_wrong: number; invented: number
+  by_field_pct: Record<string, number>; by_image_pct: Record<string, number>; by_known_pct: Record<string, number>
+}
+type SearchMode = Record<'recall_at_1_pct' | 'recall_at_3_pct' | 'recall_at_5_pct' | 'mrr' | 'evidence_pct', number>
+type Count = { justes: number; total: number }
+export type AgentScore = { verdict: Count; justifie_a_tort: number; article: Count; penalite: Count; duree_mediane_s: number; familles: Record<string, Count> }
+export type AgentMeasure = { date: string; modele: string; contrats: number; dossiers: number; ecarts: number; scores: Record<'etapes_fixes' | 'agent', AgentScore>
+  passages_agent: { verdict: Count; justifie_a_tort: number }[] }
+export type RealMode = Record<'top_1_pct' | 'top_3_pct' | 'top_4_pct' | 'median_seconds', number>
+export type RealAnswers = Record<'right_passage_cited_pct' | 'other_passage_cited_pct' | 'wrongly_refused_pct' | 'rightly_refused_pct' | 'failed' | 'median_seconds', number>
+export type RealSearch = { date: string; model: string; groups: Record<'vrais_contrats_en' | 'vrais_contrats_fr' | 'equipe_fr', {
+  questions: number; answered: number; contracts: number | null; reranking_fixes: number; reranking_breaks: number
+  modes: Record<'vector' | 'keyword' | 'hybrid' | 'reranked', RealMode>; answers: RealAnswers | null }> }
+export type AgentVariant = { modele: string; raisonnement: boolean; avec_controle: AgentScore; sans_controle: AgentScore
+  effet_du_controle: { repares: number; abimes: number } }
+export type AgentStudy = { date: string; dossiers: number; ecarts: number; configurations: Record<string, AgentVariant> }
+/** L’assistant, avec puis sans ses contrôles, sur les mêmes questions. */
+export type AssistantScore = { toutes: Count; avec_reponse: Count; a_refuser: Count; fausses: number; refus_a_tort: number; source: Count
+  duree_mediane_s: number; duree_max_s: number; familles: Record<string, Count>; passages: { toutes: Count; fausses: number; refus_a_tort: number }[] }
+export type AssistantMeasure = { date: string; modele: string; dossiers: number; contrats: number; questions: number
+  configurations: Partial<Record<'plateforme' | 'sans_lecture_anticipee' | 'sans_relecteur' | 'sans_controle', AssistantScore>> }
+export type Bilingual = { date: string; model: string; contracts: number; questions: number; answered: number
+  methods: Record<string, RealMode & { fixes: number; breaks: number; by_topic_pct: Record<'sujets_appris' | 'sujets_reserves', number>; answers: RealAnswers | null }> }
+export type Quality = {
+  lecture: { date: string; documents: number; recall_gain_pct: number; recall_gain_interval_pct: Interval; model_median_seconds: number
+    rules: Reading; both: Reading } | null
+  entrainement: { train_documents: number; validation_documents: number; layouts: string[]
+    history: { epoch: number; loss: number; exact_pct: number }[] } | null
+  recherche: { date: string; questions: number; answerable: number; modes: Record<'vector' | 'keyword' | 'hybrid', SearchMode> } | null
+  recherche_reelle: RealSearch | null
+  agent: AgentMeasure | null
+  /** Un second jeu, écrit après la première mesure : l’agent d’aujourd’hui, puis celui de la première mesure. */
+  agent_verifie?: AgentMeasure | null
+  agent_verifie_avant?: AgentMeasure | null
+  etude_agent: AgentStudy | null
+  recherche_traduite: Bilingual | null
+  assistant: AssistantMeasure | null
+  assistant_avant?: AssistantMeasure | null
+  reponses: { model: string; date: string; scores: { questions: number; answered_with_right_clause_pct: number
+    correct_refusals_pct: number; failed_generations: number; median_seconds: number } }[]
+}
+
+export type Contract = { id: string; fournisseur: string; document_id: string; nom: string }
+export type Zone = { left: number; top: number; width: number; height: number }
+
+/** Une preuve que l’assistant a ouverte, telle que la personne peut la relire. */
+export type Source = {
+  id: string; genre: 'contrat' | 'piece' | 'dossier' | 'liste' | 'historique' | 'calcul' | 'regle' | 'courrier'
+  titre: string; texte: string; extraits: string[]; dossier_id: string | null; piece_id: string | null
+  contrat: string | null; article: string | null; page: number | null; zones: Zone[]
+}
+export type Scope = { dossier?: string; contrat?: string }
+export type Reply = {
+  question: string; trouve: boolean; reponse: string; motif: string | null; sources: Source[]; consultees: Source[]
+  courrier: { dossier_id: string; objet: string; corps: string } | null
+  etapes: { outil: string; demande: string; resultat: string; refus: boolean; duree_ms: number }[]
+  modele: string; duree_ms: number
+}
+
+/** La plateforme demande un compte : elle est ouverte depuis un autre poste. */
+export class SignInNeeded extends Error {}
 
 export class HttpApi {
   private token = ''
@@ -83,7 +177,8 @@ export class HttpApi {
     if (!login && token && token !== this.token) throw Error(expired)
     if (response.status === 401) {
       if (!login && token) this.expire()
-      throw Error(login ? 'E-mail ou mot de passe incorrect.' : expired)
+      if (login) throw Error('E-mail ou mot de passe incorrect.')
+      throw new SignInNeeded(expired)
     }
     if (!response.ok) {
       const data = await response.json().catch(() => null)
@@ -118,6 +213,30 @@ export class HttpApi {
       rows.push(...result.items)
       if (!result.items.length || rows.length >= result.total) return rows
     }
+  }
+
+  health() {
+    return this.read<Health>(root + '/sante')
+  }
+
+  quality() {
+    return this.read<Quality>(root + '/qualite')
+  }
+
+  agreement() {
+    return this.read<Agreement>(root + '/qualite/accord')
+  }
+
+  precedents(id: string) {
+    return this.read<{ examines: number; precedents: Precedent[] }>(dossier(id) + '/precedents')
+  }
+
+  contracts() {
+    return this.read<Contract[]>(root + '/contrats')
+  }
+
+  assistant(question: string, scope: Scope, echanges: { question: string; reponse: string }[]) {
+    return this.read<Reply>(root + '/assistant', json({ question, ...scope, echanges }))
   }
 
   journal(filters: Filters, page: number) {
@@ -163,6 +282,10 @@ export class HttpApi {
 
   async pdf(id: string) {
     return (await this.request(documentPath(id) + '/pdf')).blob()
+  }
+
+  async page(id: string, number: number) {
+    return (await this.request(documentPath(id) + '/pages/' + number)).blob()
   }
 
   async export(id: string, version: number, format: 'json' | 'csv') {

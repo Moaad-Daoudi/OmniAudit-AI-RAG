@@ -263,11 +263,11 @@ def test_openapi_lists_all_paths(client):
     assert "post" in paths["/contracts/{contract_id}/ask"]
     assert "post" in paths["/contracts/{contract_id}/analyze"]
     assert "delete" in paths["/contracts/{contract_id}/index"]
-    assert schema["info"]["title"] == "VeriDoc AI rag_service"
+    assert schema["info"]["title"] == "Trivium AI rag_service"
     description = paths["/contracts/{contract_id}/clauses"]["get"]["description"]
     assert "indexed chunks of extracted clauses" in description
 
 
 def test_module_level_app_metadata(settings_factory):
-    assert default_app.title == "VeriDoc AI rag_service"
+    assert default_app.title == "Trivium AI rag_service"
     assert default_app.version == settings_factory().RETRIEVAL_CONFIG_VERSION

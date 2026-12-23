@@ -1,0 +1,18 @@
+<<<PAGE 1>>>
+Contrat de fourniture CTR-R3 - Document synthétique
+CONTRAT DE FOURNITURE
+Entre la société Phare Électrique SA (le « Fournisseur ») et la société Nordia Industrie SARL (l'« Acheteur »). Contrat synthétique, établi uniquement à des fins de test.
+Article 1 - Objet
+Le Fournisseur vend à l'Acheteur du matériel électrique.
+Article 2 - Prix
+2.1 Tarif
+Les prix figurent sur le bon de commande.
+2.2 Évolution du tarif
+Le tarif peut évoluer chaque année selon un barème que les parties fixeront ultérieurement par écrit.
+Article 3 - Paiement
+Les factures sont payables à quarante-cinq (45) jours. En cas de retard de paiement, une pénalité de 0,1 % par jour de retard est due par l'Acheteur.
+Article 4 - Livraison
+La livraison est effectuée sur le site de l'Acheteur à la date du bon de commande. Le bordereau est signé à la réception.
+Article 5 - Garantie
+Le matériel est garanti deux ans.
+Page 1 sur 1

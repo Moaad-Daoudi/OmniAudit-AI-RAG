@@ -7,7 +7,12 @@ def test_health_returns_service_identity(client):
     response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "doc_service", "version": "0.1.0"}
+    assert response.json() == {
+        "status": "ok",
+        "service": "doc_service",
+        "version": "0.1.0",
+        "layout_model": "off",
+    }
 
 
 def test_unknown_route_uses_team_error_convention(client):
@@ -21,7 +26,7 @@ def test_openapi_schema_is_published(client):
     response = client.get("/openapi.json")
 
     assert response.status_code == 200
-    assert response.json()["info"]["title"] == "VeriDoc AI doc_service"
+    assert response.json()["info"]["title"] == "Trivium AI doc_service"
 
 
 @pytest.mark.parametrize(

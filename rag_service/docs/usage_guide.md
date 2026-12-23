@@ -61,7 +61,7 @@ Every setting is read from the environment variable of the same name. When a var
 | `LLM_MAX_CONTEXT_CHUNKS` | `4` | Chunks put in the prompt |
 | `LLM_MAX_RETRIES` / `LLM_TIMEOUT_S` | `2` / `120` | Retries on invalid output and timeout in seconds |
 | `OLLAMA_BASE_URL` / `OLLAMA_ALLOWED_HOSTS` | `http://localhost:11434` / `localhost,127.0.0.1,::1,ollama` | Only allow-listed or private hosts are called |
-| `PG_DSN` | `postgresql://localhost/omniaudit` | PostgreSQL connection string |
+| `PG_DSN` | `postgresql://localhost/trivium` | PostgreSQL connection string |
 | `FTS_CONFIG_FR` / `FTS_CONFIG_EN` / `FTS_CONFIG_DEFAULT` | `french` / `english` / `simple` | Full-text configurations |
 | `MINIO_ENDPOINT` / `MINIO_BUCKET` / `MINIO_SECURE` | `localhost:9000` / `contracts` / `false` | MinIO location |
 | `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | empty | Credentials, environment only, never logged |

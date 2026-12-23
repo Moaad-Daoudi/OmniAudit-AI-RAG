@@ -1,0 +1,517 @@
+{
+  "model": "phi3.5:3.8b",
+  "scores": {
+    "questions": 47,
+    "answered_with_right_clause_pct": 97.5,
+    "wrongly_refused_pct": 2.5,
+    "correct_refusals_pct": 100.0,
+    "failed_generations": 0,
+    "median_seconds": 5.5,
+    "slowest_seconds": 73.1
+  },
+  "rows": [
+    {
+      "id": "Q-001",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.1"
+      ],
+      "right_clause": true,
+      "seconds": 15.7,
+      "answer": "Les factures sont payables à quarante-cinq (45) jours à compter de la date de facture."
+    },
+    {
+      "id": "Q-002",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3.1"
+      ],
+      "right_clause": true,
+      "seconds": 4.68,
+      "answer": "Une remise de 4 % est appliquée"
+    },
+    {
+      "id": "Q-003",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4.2"
+      ],
+      "right_clause": true,
+      "seconds": 31.15,
+      "answer": "3 %"
+    },
+    {
+      "id": "Q-004",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.1"
+      ],
+      "right_clause": true,
+      "seconds": 27.17,
+      "answer": "0,5 % par jour de retard"
+    },
+    {
+      "id": "Q-005",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.2"
+      ],
+      "right_clause": true,
+      "seconds": 24.12,
+      "answer": "10 %"
+    },
+    {
+      "id": "Q-006",
+      "answerable": true,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 27.7,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-007",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.1"
+      ],
+      "right_clause": true,
+      "seconds": 29.74,
+      "answer": "Des frais de transport forfaitaires de 150 euros sont facturés"
+    },
+    {
+      "id": "Q-008",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.2"
+      ],
+      "right_clause": true,
+      "seconds": 4.96,
+      "answer": "La taxe sur la valeur ajoutée (TVA) est ajoutée au taux légal en vigueur à la date du fait générateur."
+    },
+    {
+      "id": "Q-009",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "10"
+      ],
+      "right_clause": true,
+      "seconds": 4.86,
+      "answer": "30 jours"
+    },
+    {
+      "id": "Q-010",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "11"
+      ],
+      "right_clause": true,
+      "seconds": 5.48,
+      "answer": "La responsabilité du Fournisseur est limitée au montant des commandes concernées, sauf faute lourde ou intentionnelle."
+    },
+    {
+      "id": "Q-011",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "7"
+      ],
+      "right_clause": true,
+      "seconds": 5.72,
+      "answer": "21 jours calendaires"
+    },
+    {
+      "id": "Q-012",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3.2"
+      ],
+      "right_clause": true,
+      "seconds": 5.15,
+      "answer": "Une remise complémentaire de 2 %"
+    },
+    {
+      "id": "Q-013",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4.1"
+      ],
+      "right_clause": true,
+      "seconds": 5.12,
+      "answer": "L'indice sectoriel PRIX-IND"
+    },
+    {
+      "id": "Q-014",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "2.1"
+      ],
+      "right_clause": true,
+      "seconds": 14.36,
+      "answer": "Oui, les prix unitaires sont fermes pendant la première année."
+    },
+    {
+      "id": "Q-015",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.1"
+      ],
+      "right_clause": true,
+      "seconds": 4.74,
+      "answer": "Payable within sixty (60) days from the invoice date."
+    },
+    {
+      "id": "Q-016",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.1"
+      ],
+      "right_clause": true,
+      "seconds": 4.92,
+      "answer": "0.25 %"
+    },
+    {
+      "id": "Q-017",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.2"
+      ],
+      "right_clause": true,
+      "seconds": 4.76,
+      "answer": "8 %"
+    },
+    {
+      "id": "Q-018",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3.2"
+      ],
+      "right_clause": true,
+      "seconds": 4.78,
+      "answer": "A further discount of 1.5 % applies"
+    },
+    {
+      "id": "Q-019",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4.2"
+      ],
+      "right_clause": true,
+      "seconds": 4.62,
+      "answer": "2.5 %"
+    },
+    {
+      "id": "Q-020",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "9"
+      ],
+      "right_clause": true,
+      "seconds": 4.91,
+      "answer": "The delivered quantity may differ from the ordered quantity within a tolerance of plus or minus 8 %"
+    },
+    {
+      "id": "Q-021",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.1"
+      ],
+      "right_clause": true,
+      "seconds": 5.19,
+      "answer": "The Supplier"
+    },
+    {
+      "id": "Q-022",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.2"
+      ],
+      "right_clause": true,
+      "seconds": 5.19,
+      "answer": "The Buyer may withhold the disputed part of an invoice, provided that it notifies the Supplier of the dispute in writing."
+    },
+    {
+      "id": "Q-023",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "7"
+      ],
+      "right_clause": true,
+      "seconds": 5.24,
+      "answer": "fourteen (14) calendar days"
+    },
+    {
+      "id": "Q-024",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "8.2"
+      ],
+      "right_clause": true,
+      "seconds": 5.48,
+      "answer": "The total late delivery penalty is capped at 8 % of the value excluding tax of the order concerned."
+    },
+    {
+      "id": "Q-025",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "10"
+      ],
+      "right_clause": true,
+      "seconds": 5.07,
+      "answer": "forty-five (45) days"
+    },
+    {
+      "id": "Q-026",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.2"
+      ],
+      "right_clause": true,
+      "seconds": 5.66,
+      "answer": "Yes, value added tax is added to the prices."
+    },
+    {
+      "id": "Q-027",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "11"
+      ],
+      "right_clause": true,
+      "seconds": 5.33,
+      "answer": "The Supplier's liability is limited to the value of the orders concerned, except in cases of gross negligence or wilful misconduct."
+    },
+    {
+      "id": "Q-028",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.1"
+      ],
+      "right_clause": true,
+      "seconds": 5.21,
+      "answer": "Les factures sont payables à quarante-cinq (45) jours à compter de la date de facture."
+    },
+    {
+      "id": "Q-029",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.1"
+      ],
+      "right_clause": true,
+      "seconds": 6.21,
+      "answer": "0,5 % par jour de retard, plafonnée à 10 % de cette valeur"
+    },
+    {
+      "id": "Q-030",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4.2"
+      ],
+      "right_clause": true,
+      "seconds": 6.04,
+      "answer": "La hausse annuelle résultant de la révision des prix est plafonnée à 3 % du prix unitaire en vigueur."
+    },
+    {
+      "id": "Q-031",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "7.2"
+      ],
+      "right_clause": true,
+      "seconds": 4.99,
+      "answer": "l5 jours"
+    },
+    {
+      "id": "Q-032",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3.1"
+      ],
+      "right_clause": true,
+      "seconds": 5.46,
+      "answer": "4 %"
+    },
+    {
+      "id": "Q-033",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6.2"
+      ],
+      "right_clause": true,
+      "seconds": 73.07,
+      "answer": "Aucune pénalité n'est due lorsque le retard résulte d'un cas de force majeure notifié par écrit."
+    },
+    {
+      "id": "Q-034",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5.2"
+      ],
+      "right_clause": true,
+      "seconds": 6.63,
+      "answer": "Les parties peuvent convenir d'une échéance différente pour les commandes financées par lettre de crédit."
+    },
+    {
+      "id": "Q-035",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3.1"
+      ],
+      "right_clause": true,
+      "seconds": 6.54,
+      "answer": "Invoices are payable within thirty (30) days from the invoice date."
+    },
+    {
+      "id": "Q-036",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4"
+      ],
+      "right_clause": true,
+      "seconds": 7.89,
+      "answer": "twelve (12) months"
+    },
+    {
+      "id": "Q-037",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "5"
+      ],
+      "right_clause": true,
+      "seconds": 7.72,
+      "answer": "10 days"
+    },
+    {
+      "id": "Q-038",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "6"
+      ],
+      "right_clause": true,
+      "seconds": 6.06,
+      "answer": "sixty (60) days written notice"
+    },
+    {
+      "id": "Q-039",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "3"
+      ],
+      "right_clause": true,
+      "seconds": 6.26,
+      "answer": "quinze (15) jours calendaires"
+    },
+    {
+      "id": "Q-040",
+      "answerable": true,
+      "found": true,
+      "cited": [
+        "4"
+      ],
+      "right_clause": true,
+      "seconds": 5.17,
+      "answer": "Le préavis de résiliation est de soixante (60) jours."
+    },
+    {
+      "id": "Q-041",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 4.96,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-042",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 4.48,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-043",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 31.57,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-044",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 27.5,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-045",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 24.43,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-046",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 28.43,
+      "answer": "No supporting clause was found for this question."
+    },
+    {
+      "id": "Q-047",
+      "answerable": false,
+      "found": false,
+      "cited": [],
+      "right_clause": false,
+      "seconds": 3.72,
+      "answer": "No supporting clause was found for this question."
+    }
+  ],
+  "date": "2026-12-22T21:23:16",
+  "embedding": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+}

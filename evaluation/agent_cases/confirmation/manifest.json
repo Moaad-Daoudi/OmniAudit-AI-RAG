@@ -1,0 +1,32 @@
+{
+ "contracts": [
+  {
+   "contract_id": "CTR-N1",
+   "file": "ctr_n1.txt",
+   "supplier_id": "SUP-N1",
+   "language": "fr",
+   "supplier_name": "Volubilis Roulements SA"
+  },
+  {
+   "contract_id": "CTR-N2",
+   "file": "ctr_n2.txt",
+   "supplier_id": "SUP-N2",
+   "language": "fr",
+   "supplier_name": "Baie Bleue Plastiques SARL"
+  },
+  {
+   "contract_id": "CTR-N3",
+   "file": "ctr_n3.txt",
+   "supplier_id": "SUP-N3",
+   "language": "en",
+   "supplier_name": "Northwind Fasteners Ltd"
+  },
+  {
+   "contract_id": "CTR-N4",
+   "file": "ctr_n4.txt",
+   "supplier_id": "SUP-N4",
+   "language": "fr",
+   "supplier_name": "Cèdre Mobilier SA"
+  }
+ ]
+}

@@ -93,8 +93,10 @@ def create_app(
     settings = settings or Settings.from_env()
     configure_logging()
     components = build_components(settings, ocr_engine, pii_detector, store, assistant)
+    if components.layout is not None:
+        components.layout.prepare()
     application = FastAPI(
-        title="VeriDoc AI doc_service",
+        title="Trivium AI doc_service",
         version=SERVICE_VERSION,
         description=(
             "Document intelligence service: PDF in, document type, validated fields, "
@@ -121,8 +123,14 @@ def create_app(
 
     @application.get("/health", tags=["system"])
     def health() -> dict:
-        """Liveness check."""
-        return {"status": "ok", "service": SERVICE_NAME, "version": SERVICE_VERSION}
+        """Liveness check, and the state of the trained layout model (docs/layout_model.md)."""
+        layout = components.layout
+        return {
+            "status": "ok",
+            "service": SERVICE_NAME,
+            "version": SERVICE_VERSION,
+            "layout_model": layout.state if layout is not None else "off",
+        }
 
     return application
 

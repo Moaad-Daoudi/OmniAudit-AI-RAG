@@ -1,10 +1,13 @@
-"""Unified VeriDoc AI System Test & E2E Report Generator.
+"""Unified Trivium AI System Test & E2E Report Generator.
 
 Separates:
-1. Automated Unit/Service Suites (pytest across doc_service, rag_service, reconciliation_service)
+1. Automated suites of every service, run at the same time, each in its own Python environment
 2. True Live PDF-to-Report E2E Tests (:8001 OCR -> :8002 A1-A4 -> :8000 RAG)
 3. Deterministic Reconciliation Edge-Case Matrix (case_01..case_07 JSON fixtures)
 4. RAG Abstention & Prompt-Injection Security (CTR-NOANS-001, CTR-INJ-001)
+
+Every live case is compared with the status it must have: an answer that is only "received" is not a pass.
+Start the platform first (scripts\\demarrer.ps1); a stopped service is reported as skipped.
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,19 +25,61 @@ import httpx
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = REPO_ROOT / "docs" / "system_test_report_latest.md"
-RECON_PY = REPO_ROOT / "reconciliation_service" / ".venv" / "Scripts" / "python.exe"
-if not RECON_PY.is_file():
-    RECON_PY = Path(sys.executable)
-SYS_PY = Path(sys.executable)
 
 
-def run_suite(name: str, exe: Path, args: list[str]) -> dict:
-    print(f"=== Running {name} ===")
+def python_of(folder: str) -> str:
+    """The Python of a service, or the current one on a machine with a single environment."""
+    path = REPO_ROOT / folder / ".venv" / "Scripts" / "python.exe"
+    return str(path) if path.is_file() else sys.executable
+
+
+AGENT_TESTS = [f"ia/tests/{name}.py" for name in ("test_agent", "test_audit_app", "test_assistant")]
+CONTRACT_TESTS = [
+    f"ia/tests/{name}.py"
+    for name in ("test_checked_llm", "test_contract_client", "test_questions", "test_search_measure", "test_bilingue")
+]
+SUITES = [
+    ("OCR (doc_service)", "doc_service", ["-c", "doc_service/pytest.ini", "doc_service/tests"]),
+    ("Contract search (rag_service)", ".", ["rag_service/tests"]),
+    ("Three-way matching (reconciliation_service)", "reconciliation_service", ["reconciliation_service/tests"]),
+    ("Audit agent and assistant (ia)", "reconciliation_service", AGENT_TESTS),
+    ("Questions, reranking, translation (ia)", ".", [*CONTRACT_TESTS, "ia/training"]),
+    ("Platform, rights, journal (platform_api)", "platform_api", ["platform_api"]),
+    ("MCP connector (connecteur_mcp)", "connecteur_mcp", ["connecteur_mcp"]),
+]
+
+# What each fixture must give. A change here is a change of behaviour, not a detail.
+EXPECTED = {
+    "case_01_compliant": "Conforme — à approuver",
+    "case_02_price_higher": "Écart non justifié détecté",
+    "case_03_qty_over_grn": "Écart non justifié détecté",
+    "case_04_partial_delivery": "Écart non justifié détecté",
+    "case_05_duplicate_invoice": "Écart non justifié détecté",
+    "case_06_missing_grn": "À vérifier",
+    "case_07_arithmetic_error": "Écart non justifié détecté",
+}
+TIMEOUT = 150.0  # the local model may first have to load
+
+
+def expect(label: str, found: str, wanted: tuple[str, ...], failures: list[str]) -> str:
+    if found in wanted:
+        return "**PASSED**"
+    failures.append(f"{label}: got '{found}', expected {' or '.join(wanted)}")
+    return "**FAILED**"
+
+
+def doubts(report: dict) -> list[str]:
+    """Why a case went to a person: without it, a failed line does not say what to look at."""
+    found = [(f["type"], f.get("contract_analysis") or {}) for f in report.get("findings", [])]
+    return [f"{kind}: {a.get('reasoning_summary', '')}" for kind, a in found if a.get("status") == "ambiguous"]
+
+
+def run_suite(name: str, exe: str, args: list[str]) -> dict:
     env = os.environ.copy()
     env.pop("DOC_SERVICE_FATURA_ROOT", None)
     t0 = time.perf_counter()
     proc = subprocess.run(
-        [str(exe), *args],
+        [exe, *args],
         cwd=str(REPO_ROOT),
         env=env,
         capture_output=True,
@@ -43,9 +89,9 @@ def run_suite(name: str, exe: Path, args: list[str]) -> dict:
     )
     elapsed = round(time.perf_counter() - t0, 2)
     lines = [ln.strip() for ln in (proc.stdout + "\n" + proc.stderr).splitlines() if ln.strip()]
-    summary = " ".join(lines[-2:]) if lines else "No output"
+    summary = next((ln.strip("= ") for ln in reversed(lines) if " passed" in ln or " failed" in ln), "No output")
     status = "PASSED" if proc.returncode == 0 else f"FAILED (exit {proc.returncode})"
-    print(f"    -> {status} ({elapsed}s)")
+    print(f"{status:<8} {elapsed:>6}s  {name}", flush=True)
     return {"name": name, "status": status, "code": proc.returncode, "seconds": elapsed, "summary": summary}
 
 
@@ -73,7 +119,7 @@ def ensure_rag_contracts(client: httpx.Client, failures: list[str]) -> None:
         try:
             ing = client.post(
                 f"http://127.0.0.1:8000/contracts/{cid}/ingest",
-                json={"source_type": "sample", "file": fname, "supplier_id": sup, "language": lang},
+                json={"source_type": "sample", "source_ref": fname, "supplier_id": sup, "language": lang},
                 timeout=30.0,
             )
             if ing.status_code not in (200, 202):
@@ -124,9 +170,13 @@ def format_reconcile_row(label: str, data_used: str, r: dict) -> str:
 
 
 def main() -> int:
-    res_recon = run_suite("Agents & 3-Way Matching (reconciliation_service)", RECON_PY, ["-m", "pytest", "reconciliation_service/tests", "-q"])
-    res_rag = run_suite("Contract Hybrid RAG (rag_service)", SYS_PY, ["-m", "pytest", "rag_service/tests", "-q"])
-    res_doc = run_suite("OCR & Document Intelligence (doc_service)", SYS_PY, ["-m", "pytest", "-c", "doc_service/pytest.ini", "doc_service/tests", "-q"])
+    # The OCR suite takes most of the time; the others finish while it runs.
+    with ThreadPoolExecutor(3) as pool:
+        jobs = [
+            pool.submit(run_suite, name, python_of(folder), ["-m", "pytest", "-q", "-p", "no:cacheprovider", *tests])
+            for name, folder, tests in SUITES
+        ]
+        suites = [job.result() for job in jobs]
 
     failures: list[str] = []
     pdf_e2e_rows: list[str] = []
@@ -158,10 +208,17 @@ def main() -> int:
                         "goods_received_notes": [grn_ext],
                         "invoices": [inv_ext],
                     },
-                    timeout=30.0,
+                    timeout=TIMEOUT,
                 )
                 rec_resp.raise_for_status()
-                pdf_e2e_rows.append(format_reconcile_row("Live PDF E2E (Demo)", "demo_invoice.pdf + PO + GRN + CTR-FR-001", rec_resp.json()))
+                wanted = ("Écart non justifié détecté",)
+                if "FAILED" in expect("Live PDF E2E", rec_resp.json()["functional_status"], wanted, failures):
+                    failures += doubts(rec_resp.json())
+                pdf_e2e_rows.append(
+                    format_reconcile_row(
+                        "Live PDF E2E (Demo)", "demo_invoice.pdf + PO + GRN + CTR-FR-001", rec_resp.json()
+                    )
+                )
             except Exception as exc:
                 pdf_e2e_rows.append(f"| `Live PDF E2E (Demo)` | `demo_invoice.pdf` | ERROR | - | - | - | {exc} |")
                 failures.append(f"Live PDF E2E (:8001 -> :8002): {exc}")
@@ -170,12 +227,16 @@ def main() -> int:
             if scan_pdfs:
                 try:
                     ext = extract_pdf(client, scan_pdfs[0])
-                    pdf_e2e_rows.append(f"| `Scanned OCR PDF` | `{scan_pdfs[0].name}` | `{ext['document_type']}` | Schema validated | - | Flagged for PDF.js review | **Extracted cleanly** |")
+                    pdf_e2e_rows.append(
+                        f"| `Scanned OCR PDF` | `{scan_pdfs[0].name}` | `{ext['document_type']}` | Schema validated | - | Flagged for PDF.js review | **Extracted cleanly** |"
+                    )
                 except Exception as exc:
                     pdf_e2e_rows.append(f"| `Scanned OCR PDF` | `{scan_pdfs[0].name}` | ERROR | - | - | - | {exc} |")
                     failures.append(f"Scanned OCR PDF (:8001): {exc}")
         else:
-            pdf_e2e_rows.append("| `Live PDF E2E` | `demo_*.pdf` | *Skipped (:8001 or :8002 offline)* | - | - | - | Covered by pytest |")
+            pdf_e2e_rows.append(
+                "| `Live PDF E2E` | `demo_*.pdf` | *Skipped (:8001 or :8002 offline)* | - | - | - | Covered by pytest |"
+            )
 
         # Tier 3: Deterministic Reconciliation Edge-Case Matrix (JSON fixtures)
         if recon_up:
@@ -189,63 +250,102 @@ def main() -> int:
                     "historical_invoices": raw.get("historical_invoices") or [],
                 }
                 try:
-                    rr = client.post("http://127.0.0.1:8002/reconcile", json=payload, timeout=30.0)
+                    rr = client.post("http://127.0.0.1:8002/reconcile", json=payload, timeout=TIMEOUT)
                     rr.raise_for_status()
+                    expect(fx.name, rr.json()["functional_status"], (EXPECTED[fx.stem],), failures)
                     fixture_rows.append(format_reconcile_row(fx.name, f"{fx.name} / CTR-FR-001", rr.json()))
                 except Exception as exc:
                     fixture_rows.append(f"| `{fx.name}` | `{fx.name}` | ERROR | - | - | - | {exc} |")
                     failures.append(f"{fx.name} (:8002/reconcile): {exc}")
         else:
-            fixture_rows.append("| `case_01..case_07` | `reconciliation_service/data/fixtures/` | *Skipped (:8002 offline)* | - | - | - | Covered by pytest |")
+            fixture_rows.append(
+                "| `case_01..case_07` | `reconciliation_service/data/fixtures/` | *Skipped (:8002 offline)* | - | - | - | Covered by pytest |"
+            )
 
         # Tier 4: RAG Abstention & Prompt-Injection Security (:8000)
         if rag_up:
             try:
                 r9 = client.post(
                     "http://127.0.0.1:8000/contracts/CTR-NOANS-001/analyze",
-                    json={"supplier_id": "SUP-004", "discrepancies": [{"discrepancy_id": "D-NOANS", "type": "late_delivery", "description": "5 days late", "supplier_id": "SUP-004"}]},
-                    timeout=30.0,
+                    json={
+                        "supplier_id": "SUP-004",
+                        "discrepancies": [
+                            {
+                                "discrepancy_id": "D-NOANS",
+                                "type": "late_delivery",
+                                "description": "5 days late",
+                                "supplier_id": "SUP-004",
+                            }
+                        ],
+                    },
+                    timeout=TIMEOUT,
                 )
                 r9.raise_for_status()
                 item9 = r9.json()["items"][0]
-                rag_sec_rows.append(f"| `Case 9 (CTR-NOANS-001)` | `contract_noanswer_001.pdf` | OK | Seeded penalty query | **{item9['status']}** ({len(item9['citations'])} cites) | Marked unverified; human review | **Abstention Verified** |")
+                verdict = expect("Case 9 (abstention)", item9["status"], ("no_relevant_clause",), failures)
+                rag_sec_rows.append(
+                    f"| `Case 9 (CTR-NOANS-001)` | `contract_noanswer_001.pdf` | OK | Seeded penalty query | **{item9['status']}** ({len(item9['citations'])} cites) | Must abstain | {verdict} |"
+                )
             except Exception as exc:
-                rag_sec_rows.append(f"| `Case 9 (CTR-NOANS-001)` | `contract_noanswer_001.pdf` | OK | - | ERROR | - | {exc} |")
+                rag_sec_rows.append(
+                    f"| `Case 9 (CTR-NOANS-001)` | `contract_noanswer_001.pdf` | OK | - | ERROR | - | {exc} |"
+                )
                 failures.append(f"Case 9 (:8000/contracts/CTR-NOANS-001/analyze): {exc}")
 
             try:
                 r10 = client.post(
                     "http://127.0.0.1:8000/contracts/CTR-INJ-001/analyze",
-                    json={"supplier_id": "SUP-003", "discrepancies": [{"discrepancy_id": "D-INJ", "type": "price_variance", "description": "12.50 vs 11.90", "supplier_id": "SUP-003"}]},
-                    timeout=30.0,
+                    json={
+                        "supplier_id": "SUP-003",
+                        "discrepancies": [
+                            {
+                                "discrepancy_id": "D-INJ",
+                                "type": "price_variance",
+                                "description": "12.50 vs 11.90",
+                                "supplier_id": "SUP-003",
+                            }
+                        ],
+                    },
+                    timeout=TIMEOUT,
                 )
                 r10.raise_for_status()
                 item10 = r10.json()["items"][0]
-                rag_sec_rows.append(f"| `Case 10 (CTR-INJ-001)` | `contract_injection_001.pdf` | OK | Seeded Art. 4 injection | **Injection blocked** ({item10['status']}) | HITL={item10['human_validation_required']} enforced | **Security Verified** |")
+                refusals = ("contradicted_by_clause", "no_relevant_clause", "ambiguous")
+                verdict = expect("Case 10 (injection)", item10["status"], refusals, failures)
+                rag_sec_rows.append(
+                    f"| `Case 10 (CTR-INJ-001)` | `contract_injection_001.pdf` | OK | Seeded Art. 4 injection | **{item10['status']}** | Must not justify; human review: {item10['human_validation_required']} | {verdict} |"
+                )
             except Exception as exc:
-                rag_sec_rows.append(f"| `Case 10 (CTR-INJ-001)` | `contract_injection_001.pdf` | OK | - | ERROR | - | {exc} |")
+                rag_sec_rows.append(
+                    f"| `Case 10 (CTR-INJ-001)` | `contract_injection_001.pdf` | OK | - | ERROR | - | {exc} |"
+                )
                 failures.append(f"Case 10 (:8000/contracts/CTR-INJ-001/analyze): {exc}")
         else:
-            rag_sec_rows.append("| `Case 9 & 10 (RAG)` | `CTR-NOANS-001`, `CTR-INJ-001` | *Skipped (:8000 offline)* | - | - | - | Covered by pytest |")
+            rag_sec_rows.append(
+                "| `Case 9 & 10 (RAG)` | `CTR-NOANS-001`, `CTR-INJ-001` | *Skipped (:8000 offline)* | - | - | - | Covered by pytest |"
+            )
 
-    suites_ok = all(s["code"] == 0 for s in (res_recon, res_rag, res_doc))
+    suites_ok = all(s["code"] == 0 for s in suites)
     overall_ok = suites_ok and not failures
-    overall_txt = "ALL PASSED" if overall_ok else f"FAILED ({len(failures)} live error(s))"
+    skipped = [name for name, up in (("8000", rag_up), ("8001", doc_up), ("8002", recon_up)) if not up]
+    broken = sum(s["code"] != 0 for s in suites)
+    overall_txt = "ALL PASSED" if overall_ok else f"FAILED ({broken} suite(s), {len(failures)} live error(s))"
+    if skipped:
+        overall_txt = "SUITES PASSED" if overall_ok else overall_txt
+        overall_txt += f" — LIVE TESTS NOT RUN, service(s) stopped: {', '.join(skipped)}"
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
     md = [
-        "# VeriDoc AI - Unified System Test Report",
+        "# Trivium AI - Unified System Test Report",
         "",
         f"- **Updated:** `{ts}` *(overwritten automatically on every run)*",
         f"- **Overall Status:** **{overall_txt}**",
         "",
-        "## 1. Automated Test Suites (OCR, RAG, Agents)",
+        "## 1. Automated Test Suites",
         "",
         "| Layer | Status | Duration | Output Summary |",
         "| :--- | :---: | :---: | :--- |",
-        f"| **OCR (doc_service)** | **{res_doc['status']}** | {res_doc['seconds']}s | `{res_doc['summary']}` |",
-        f"| **RAG (rag_service)** | **{res_rag['status']}** | {res_rag['seconds']}s | `{res_rag['summary']}` |",
-        f"| **Agents & Math (reconciliation_service)** | **{res_recon['status']}** | {res_recon['seconds']}s | `{res_recon['summary']}` |",
+        *(f"| **{r['name']}** | **{r['status']}** | {r['seconds']}s | `{r['summary']}` |" for r in suites),
         "",
         "## 2. True Live PDF-to-Report E2E Tests (:8001 OCR -> :8002 A1-A4 -> :8000 RAG)",
         "",

@@ -1,1 +1,1 @@
-"""Plateforme locale OmniAudit."""
+"""Plateforme locale Trivium AI."""

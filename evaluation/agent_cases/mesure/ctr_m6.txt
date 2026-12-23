@@ -1,0 +1,18 @@
+<<<PAGE 1>>>
+Contrat de fourniture CTR-M6 - Document synthétique
+CONTRAT DE FOURNITURE
+Entre la société Palmeraie Papier SA (le « Fournisseur ») et la société Nordia Industrie SARL (l'« Acheteur »). Contrat synthétique, établi uniquement à des fins de test.
+Article 1 - Objet
+Le Fournisseur livre du papier et des fournitures de bureau.
+Article 2 - Commande
+Chaque commande est confirmée par écrit sous deux jours ouvrés.
+Article 3 - Paiement
+3.1 Échéance
+Les factures sont payables à trente (30) jours.
+3.2 Pénalités de retard de paiement
+En cas de retard de paiement, l'Acheteur doit une pénalité de 0,2 % par jour de retard, plafonnée à 5 % de la facture.
+Article 4 - Livraison
+Les fournitures sont livrées au service courrier de l'Acheteur, contre signature du bordereau.
+Article 5 - Résiliation
+Le contrat est résiliable avec un préavis de trois mois.
+Page 1 sur 1

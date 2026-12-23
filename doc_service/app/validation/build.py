@@ -11,6 +11,8 @@ of each field) into the ``ExtractionResult`` returned to the other services:
   with a ``warning`` issue;
 - a value proposed by the local model (``app/assist/``) is always ``uncertain``, with a
   ``model_proposed_value`` warning;
+- a value on which the rules and the trained layout model disagree (``app/layout/fusion.py``) is
+  always ``uncertain``, with a ``readings_disagree`` warning;
 - a table cell under a title the rules do not know, whose column was named by an assumed
   position (``app/fields/columns.py``), is always ``uncertain``, with a ``column_guessed``
   warning;
@@ -44,6 +46,7 @@ from doc_service.app.validation.parse import (
     Parsed,
     clean_text,
     parse_amount,
+    parse_company,
     parse_currency,
     parse_date,
 )
@@ -188,6 +191,16 @@ def _draft(
                 field_path=path,
             )
         )
+    elif candidate.method == "layout_conflict":
+        issues.append(
+            Issue(
+                code="readings_disagree",
+                severity="warning",
+                message=f"{label} read as '{raw}' by the layout model and as "
+                f"'{candidate.other_reading}' by the rules; please check.",
+                field_path=path,
+            )
+        )
     elif candidate.method == "table_guessed":
         issues.append(
             Issue(
@@ -208,7 +221,7 @@ def _draft(
                 field_path=path,
             )
         )
-    elif confidence < CONFIDENCE_OK_THRESHOLD:
+    elif candidate.method == "layout_unsure" or confidence < CONFIDENCE_OK_THRESHOLD:
         issues.append(
             Issue(
                 code="low_confidence",
@@ -229,6 +242,8 @@ def _parser(path: str, kind: type[ExtractedField]) -> Callable[[str, bool], Pars
         return lambda raw, ocr: parse_date(raw, ocr=ocr)
     if kind is CurrencyField:
         return lambda raw, ocr: parse_currency(raw)
+    if path in ("document.supplier.name", "document.buyer.name"):
+        return lambda raw, ocr: parse_company(raw, ocr=ocr)
     if kind is TextField:
         return lambda raw, ocr: Parsed(clean_text(raw) or None)
     raise TypeError(f"no parser for {kind.__name__}")

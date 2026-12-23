@@ -1,1 +1,1 @@
-"""OmniAudit document intelligence service (Engineer 1)."""
+"""Trivium AI document intelligence service (Engineer 1)."""

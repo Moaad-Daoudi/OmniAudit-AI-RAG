@@ -60,9 +60,9 @@ def run_audit_workflow(
         class AuditKernelPlugin:
             @kernel_function(name="audit_status", description="Return active dossier and pipeline metadata.")
             def audit_status(self, target_dossier: str = dossier_id) -> str:
-                return f"VeriDoc AI deterministic pipeline active for {target_dossier}"
+                return f"Trivium AI deterministic pipeline active for {target_dossier}"
 
-        sk_plugins = {"veridoc": AuditKernelPlugin()}
+        sk_plugins = {"trivium": AuditKernelPlugin()}
 
     orchestrator = AuditOrchestrator(
         [

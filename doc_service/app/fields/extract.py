@@ -30,7 +30,7 @@ from doc_service.app.fields.layout import (
     whole,
 )
 from doc_service.app.fields.models import FieldCandidate, FieldExtraction, Method, Note
-from doc_service.app.validation.parse import parse_currency, parse_date
+from doc_service.app.validation.parse import ISO_4217, parse_currency, parse_date
 
 FACTORS: dict[Method, float] = {
     "label_inline": 1.0,
@@ -69,7 +69,6 @@ _NUMBER = re.compile(r"[\d.,' ]*\d[\d.,' ]*")
 _PAGE_NUMBER = re.compile(r"page \d+( (sur|of) \d+| \d+)?")
 
 _CURRENCY = re.compile(r"[A-Za-z]{2,4}|[€$£]")
-_ISO_CURRENCY = re.compile(r"\b(MAD|EUR|USD|GBP|CHF|CAD|AUD|JPY|INR)\b")
 _ANY_CURRENCY_MARK = re.compile(r"\b(?:MAD|EUR|USD|GBP|CHF|CAD|AUD|JPY|INR)\b|[€$£₹¥]")
 _POSTAL_CITY_LINE = re.compile(r",\s*[A-Z]{2}\s+\d{5}\b")
 _TABLE_METHODS: dict[How, Method] = {
@@ -125,7 +124,6 @@ class _Builder:
             + tuple(p for _, phrases in L.TOTALS for p in phrases)
         )
 
-
     def put(self, path: str, value: Value, method: Method, split: bool = False) -> None:
         """Record a field found under ``document.<path>``; the first value found is kept."""
         if self.has(path) or not value.text:
@@ -145,7 +143,6 @@ class _Builder:
 
     def has(self, path: str) -> bool:
         return f"document.{path}" in self.fields
-
 
     def is_label(self, segment: Segment) -> bool:
         found = match_label(segment, self.all_labels)
@@ -190,7 +187,6 @@ class _Builder:
                 return aligned
         return []
 
-
     def header_fields(self) -> None:
         for row, segment in self.segments():
             if id(segment) in self.used:
@@ -216,16 +212,51 @@ class _Builder:
                 below = [s for s in self.below(segment) if not self.is_label(s)]
                 value = below[0] if below else None
                 method = "label_below"
+            if path == "invoice_number" and value is not None and _is_dated(value):
+                continue  # "FACTURE N°" above "Le : 11 décembre 2023"
             if value is not None and _valid(kind, value.text):
                 self.used.update((id(segment), id(value)))
-                self.put(path, whole(value), method)
+                self.put(path, self._own_number(path, value), method)
                 self._header_label_at(segment)
+
+    def _own_number(self, path: str, value: Segment) -> Value:
+        """The value, without the label it repeats: a large ``FACTURE N°`` often stands above a
+        full line ``Réf. FAC002558`` or ``N° de facture F04605``."""
+        if path == "invoice_number":
+            phrases = tuple(p for p, (field, _) in self.header_phrases.items() if field == path)
+            _, rest = match_label(value, phrases + L.OWN_NUMBER_LABELS) or (None, None)
+            if rest is not None and _valid("id", rest.text):
+                return rest
+        return whole(value)
+
+    def bare_number(self) -> None:
+        """An invoice number still missing, from the only ``N° F-12`` or ``Réf. F-12`` standing
+        alone above the lines. The label is vague, so the value is always ``uncertain``."""
+        if self.kind != "invoice" or self.has("invoice_number"):
+            return
+        end = self.table_top[1] if self.table_top and self.table_top[0] == 1 else None
+        others = {word for _, words in L.GUESS_TOPICS for word in words}.union(
+            L.GUESS_IGNORED_WORDS
+        )
+        found = []
+        for row in self.rows[0] if self.rows else []:
+            if end is not None and row.top >= end - 1:
+                break
+            for segment in filter(self._free, row.segments):
+                _, rest = match_label(segment, L.OWN_NUMBER_LABELS) or (None, None)
+                if rest is None or " " in rest.text or not _valid("id", rest.text):
+                    continue
+                if others.isdisjoint(normalise(rest.text).split()):  # "Réf. BC-118", "N° TVA:FR…"
+                    found.append((segment, rest))
+        if len(found) == 1:
+            segment, rest = found[0]
+            self.used.add(id(segment))
+            self.put("invoice_number", rest, "label_guessed")
 
     def _header_label_at(self, segment: Segment) -> None:
         """Record where the document header starts on page 1 (see ``_letterhead``)."""
         if segment.page == 1 and (self.header_top is None or segment.bbox[1] < self.header_top):
             self.header_top = segment.bbox[1]
-
 
     def guessed_header(self) -> None:
         """Header fields still missing, from pairs whose label the dictionaries do not know.
@@ -302,7 +333,6 @@ class _Builder:
     def _free(self, segment: Segment) -> bool:
         """Not used, or only set aside by the letterhead as the value of an unknown label."""
         return id(segment) not in self.used or id(segment) in self.label_values
-
 
     def parties(self) -> None:
         """Parties under their headings; the letterhead is the supplier, except on a purchase
@@ -390,9 +420,8 @@ class _Builder:
                     continue
                 if match_label(segment, L.CONTACT_LABELS) is not None:
                     continue
-                if (
-                    sum(ch.isalpha() for ch in segment.text) < 3
-                    or _POSTAL_CITY_LINE.search(segment.text)
+                if sum(ch.isalpha() for ch in segment.text) < 3 or _POSTAL_CITY_LINE.search(
+                    segment.text
                 ):
                     continue
                 if _reads_as_pair(segment):
@@ -468,7 +497,6 @@ class _Builder:
 
     def _row_of(self, segment: Segment) -> Row:
         return next(r for r in self.rows[segment.page - 1] if segment in r.segments)
-
 
     def table(self) -> tuple[int, float] | None:
         """Fill the line items; return where the table ends (page, bottom) or None.
@@ -624,7 +652,6 @@ class _Builder:
             )
             self.put(path, value, _TABLE_METHODS[self.column_how.get(name, "title")])
 
-
     def totals(self, table_end: tuple[int, float] | None) -> None:
         if self.kind not in L.TOTALS_TYPES:
             return
@@ -675,8 +702,8 @@ class _Builder:
         """Déduire la devise des totaux en l’absence de libellé explicite."""
         if self.has("currency"):
             return
-        iso_hits: list[tuple[str, FieldCandidate]] = []
-        all_marks: set[str] = set()
+        hits: list[tuple[str, FieldCandidate]] = []
+        codes: set[str] = set()
         for key in (
             "document.totals.total_incl_tax",
             "document.totals.total_excl_tax",
@@ -685,17 +712,16 @@ class _Builder:
             cand = self.fields.get(key)
             if cand is None:
                 continue
-            marks = _ANY_CURRENCY_MARK.findall(cand.raw_text)
-            all_marks.update(marks)
-            isos = _ISO_CURRENCY.findall(cand.raw_text)
-            if len(set(isos)) == 1:
-                iso_hits.append((isos[0], cand))
-        unique_isos = {code for code, _ in iso_hits}
-        if len(unique_isos) == 1 and all_marks == unique_isos:
-            code, ref = iso_hits[0]
+            for mark in _ANY_CURRENCY_MARK.findall(cand.raw_text):
+                read = parse_currency(mark)
+                # ``$`` is shared by several currencies: it proves none.
+                codes.add(read.value if read.value and read.flag is None else mark)
+                hits.append((mark, cand))
+        if len(codes) == 1 and codes <= ISO_4217:
+            mark, ref = hits[0]
             self.put(
                 "currency",
-                Value(code, ref.bbox, ref.page, ref.source, ref.confidence),
+                Value(mark, ref.bbox, ref.page, ref.source, ref.confidence),
                 "totals",
             )
 
@@ -715,6 +741,7 @@ def extract_fields(content: DocumentContent, classification: Classification) -> 
     builder = _Builder(content, classification)
     table_end = builder.table()
     builder.header_fields()
+    builder.bare_number()
     builder.parties()
     builder.totals(table_end)
     builder.guessed_header()
@@ -732,6 +759,12 @@ def _valid(kind: L.ValueKind, text: str) -> bool:
     if kind == "currency":
         return len(text.split()) == 1 and _CURRENCY.fullmatch(text) is not None
     return bool(text.strip())
+
+
+def _is_dated(segment: Segment) -> bool:
+    """A date, alone or after its label: never the number of a document."""
+    printed = after_last_colon(segment) or whole(segment)
+    return parse_date(printed.text, ocr=segment.source == "ocr").value is not None
 
 
 def _valid_inline(kind: L.ValueKind, segment: Segment, rest: Value) -> bool:

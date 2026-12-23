@@ -29,7 +29,6 @@ class Parsed(Generic[T]):
     """Explanation of the flag, for the issue message."""
 
 
-
 _THOUSANDS = " '’  "
 _CURRENCY_MARKS = re.compile(
     r"^(?:[A-Z]{3}|DHS?|Dhs?|dhs?|[€$£])\s*|\s*(?:[A-Z]{3}|DHS?|Dhs?|dhs?|[€$£])$"
@@ -119,7 +118,6 @@ def _amount(text: str, percent: bool) -> Parsed[Decimal]:
     return Parsed(value, flag, note)
 
 
-
 _MONTHS = {
     1: ("janvier", "janv", "jan", "january"),
     2: ("fevrier", "fevr", "fev", "february", "feb"),
@@ -197,7 +195,6 @@ def _safe_date(year: int, month: int, day: int) -> date | None:
         return None
 
 
-
 ISO_4217 = frozenset(
     """
     AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN
@@ -245,3 +242,15 @@ def parse_currency(text: str) -> Parsed[str]:
 def clean_text(text: str) -> str:
     """Text values: spaces collapsed, nothing else changed."""
     return " ".join(text.split())
+
+
+_LEGAL_FORM = re.compile(r"(?<=\s)(?:E[Il1]|SC[Iil1])$")
+
+
+def parse_company(text: str, *, ocr: bool = False) -> Parsed[str]:
+    """Company name. The OCR reads the capital I of a final ``EI`` or ``SCI`` as ``l``, ``i`` or
+    ``1`` (``El``, ``SCl``): the legal form is restored; ``raw_text`` keeps what was read."""
+    name = clean_text(text)
+    if ocr:
+        name = _LEGAL_FORM.sub(lambda m: m.group()[:-1] + "I", name)
+    return Parsed(name or None)

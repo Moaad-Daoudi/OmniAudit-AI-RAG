@@ -70,8 +70,9 @@ knowing (an optional field absent).
 | `unparsable_amount`, `unparsable_date`, `unknown_currency` | `error` | Printed text found but not readable as its type (`invalid`) |
 | `ocr_correction` | `warning` | OCR letters read as digits (`1O` → `10`) |
 | `ambiguous_value` | `warning` | Two readings possible (`1,250`, `12/25/2026`, `$`); the documented one is kept |
-| `low_confidence` | `warning` | Confidence below 0.80 |
+| `low_confidence` | `warning` | Confidence below 0.80, or below 0.95 when only the trained layout model read the value ([layout_model.md](layout_model.md)) |
 | `model_proposed_value` | `warning` | Value proposed by the local model (optional fallback, [assist.md](assist.md)), printed and labelled on the page but under a label the rules do not know; always `uncertain` |
+| `readings_disagree` | `warning` | The rules and the trained layout model read two different values (optional, [layout_model.md](layout_model.md)); the model's one is kept and the message gives both; always `uncertain` |
 | `column_guessed` | `warning` | Table cell under a column title the rules do not know, whose column was named by an assumed position (e.g. received quantity right of the ordered one, [fields.md](fields.md)); always `uncertain` |
 | `label_guessed` | `warning` | Header value printed under a label the rules do not know, its field named from the words of that label and the kind of the value (e.g. `Établie le : 12/11/2026` as the invoice date, [fields.md](fields.md)); always `uncertain` |
 | `line_total_mismatch`, `subtotal_mismatch`, `tax_mismatch`, `total_mismatch` | `warning` | Printed amounts do not add up; values are kept as printed, the fields involved are `uncertain` |
@@ -89,6 +90,7 @@ New codes may be added; a consumer should treat an unknown code by its `severity
 | Amounts, quantities, rates | Exact decimals sent as **strings** (`"1440.00"`); read them with `Decimal`, never `float` |
 | Tax rate | Percent: `"20.00"` means 20 % |
 | Dates | ISO 8601 (`"2026-11-20"`); `raw_text` keeps the printed form (`20/11/2026`) |
+| Company names | On a scan, a final `El` or `SCl` is the legal form `EI` or `SCI`, whose capital I the OCR misreads; `raw_text` keeps what was read |
 | Currency | ISO 4217 (`"MAD"`, `"EUR"`) |
 | Pages | 1-based, same as PDF.js and `rag_service` |
 | `bbox` | `[x0, y0, x1, y1]` in PDF points (1/72 inch), origin at the **top-left** of the page; `null` when unknown |
