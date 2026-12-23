@@ -1,0 +1,190 @@
+\chapter{Contexte et problématique}
+
+\section{Le contrôle des factures fournisseurs}
+Dans une entreprise, un achat laisse trois traces écrites. Le \emph{bon de commande} fixe ce qui a été convenu : un article, une quantité, un prix, une date. Le \emph{bon de réception} constate ce que le magasin a reçu, et quand. La \emph{facture} indique ce que le fournisseur réclame. Comparer ces documents avant de payer s’appelle le \emph{rapprochement à trois pièces}. C’est un contrôle classique de la fonction achats, et souvent la dernière barrière avant la sortie d’argent.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[node distance=9mm and 6mm]
+\node[box,minimum width=2.45cm] (b) {Besoin\\\tiny demande d’achat};
+\node[box,right=of b,minimum width=2.45cm] (c) {Bon de commande\\\tiny ce qui est convenu};
+\node[box,right=of c,minimum width=2.45cm] (r) {Bon de réception\\\tiny ce qui est arrivé};
+\node[box,right=of r,minimum width=2.45cm] (f) {Facture\\\tiny ce qui est réclamé};
+\node[okbox,right=of f,minimum width=2.45cm] (p) {Paiement\\\tiny sortie d’argent};
+\draw[flow] (b)--(c);\draw[flow] (c)--(r);\draw[flow] (r)--(f);\draw[flow] (f)--(p);
+\node[warmbox,below=13mm of r,minimum width=8.2cm] (x) {\textbf{Rapprochement à trois pièces}\\prix, quantités, dates, totaux, doublons};
+\draw[flowor] (c.south)--(c.south |- x.north);\draw[flowor] (r)--(x);\draw[flowor] (f.south)--(f.south |- x.north);
+\draw[dashedflow] (x.east) -| node[lbl,pos=0.25,above]{autorise}(p.south);
+\node[softbox,below=9mm of x,minimum width=8.2cm] (k) {\textbf{Contrat}\\prix révisables, tolérances, pénalités, délais};
+\draw[dashedflow] (k)--node[lbl,right]{explique ou interdit un écart}(x);
+\end{tikzpicture}
+\end{schema}
+\caption{Le cycle d’achat. Le contrat n’est pas une étape du flux, et c’est pourtant lui qui donne leur sens aux écarts.}\label{fig:cycle}
+\end{figure}
+
+Lorsque les trois pièces concordent, le contrôle est terminé en quelques secondes. Le travail commence avec un écart. Un prix plus élevé peut être une erreur de saisie, une révision tarifaire prévue par le contrat ou une tentative de surfacturation : sur la facture, ces trois situations s’écrivent exactement de la même façon.
+
+\section{Un enjeu mesurable}
+L’étude \emph{State of ePayables 2025} du cabinet Ardent Partners donne la mesure du phénomène : \mbox{18,4~\%} des factures sortent du circuit normal parce qu’une information manque ou ne concorde pas. Traiter une facture coûte en moyenne 9,84~dollars et prend 8,2~jours~\cite{ardent}. Près d’une facture sur cinq demande donc l’intervention d’une personne.
+
+La seconde perte se voit moins. L’association World Commerce \& Contracting estime que les entreprises perdent en moyenne 8,6~\% de la valeur attendue de leurs contrats, faute de les suivre après la signature~\cite{worldcc}. Un plafond de révision a été négocié, une pénalité de retard a été obtenue ; si personne ne rouvre le document au moment de payer, ces clauses n’ont aucun effet.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}
+\foreach \x/\v/\t in {0/{18,4 \%}/{des factures présentent\\une exception à traiter},4.05/{9,84 \$}/{coût moyen de traitement\\d’une facture},8.1/{8,2 jours}/{délai moyen de\\traitement d’une facture},12.15/{8,6 \%}/{de la valeur attendue\\des contrats est perdue}}{
+ \fill[panel] (\x,0) rectangle ++(3.75,2.25);
+ \node[font=\sffamily\bfseries\fontsize{19}{22}\selectfont,text=navy] at (\x+1.875,1.5) {\v};
+ \node[font=\sffamily\scriptsize,text=graytext,align=center] at (\x+1.875,0.62) {\t};}
+\end{tikzpicture}
+\end{schema}
+\source{Ardent Partners~\cite{ardent} pour les trois premières valeurs, World Commerce \& Contracting~\cite{worldcc} pour la quatrième.}
+\caption{Le coût des écarts et des contrats que l’on ne suit pas.}
+\end{figure}
+
+\subsection*{Le cadre marocain}
+Au Maroc, la loi n°~69-21 a transformé un sujet de gestion en obligation déclarative. En l’absence d’accord, une facture doit être réglée sous 60~jours ; les parties peuvent convenir d’un délai plus long, dans la limite de 120~jours. Un retard expose l’entreprise à une amende, calculée sur le taux directeur de Bank Al-Maghrib le premier mois, puis augmentée de 0,85~\% par mois~\cite{loi6921}. L’Observatoire des délais de paiement rapporte que 53,2~milliards de dirhams de factures ont été déclarés en retard et que les amendes émises ont atteint 1,33~milliard~\cite{odp}.
+
+Cette loi place le service comptable entre deux risques. S’il paie vite sans vérifier, il règle des sommes indues. S’il bloque une facture le temps de retrouver un contrat, il se rapproche de l’amende. La seule issue satisfaisante consiste à vérifier \emph{et} à le faire rapidement.
+
+\section{Un cas concret}\label{sec:kasbah}
+Le dossier suivant accompagnera tout le rapport. Il est fictif, mais chaque valeur provient de la plateforme. Une entreprise commande douze écrans à 1\,450~dirhams l’unité à la société Kasbah Informatique. Les douze écrans sont livrés. La facture arrive avec un prix unitaire de 1\,566~dirhams.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[piece/.style={draw=navy,line width=0.6pt,fill=white,minimum width=4.35cm,minimum height=2.55cm},
+ l/.style={font=\sffamily\scriptsize,anchor=west,text=graytext},v/.style={font=\sffamily\scriptsize,anchor=east}]
+\foreach \x/\t/\n/\q/\p/\d in {0/Bon de commande/BC-2026-0109/12/{1\,450,00}/convenu,5.35/Bon de réception/BR-2026-0309/12/{--}/reçu,10.7/Facture/FA-2026-0509/12/{\color{sealred}\textbf{1\,566,00}}/réclamé}{
+ \node[piece] at (\x+2.17,0) {};
+ \fill[navy] (\x,0.77) rectangle (\x+4.35,1.275);
+ \node[font=\sffamily\scriptsize\bfseries,text=white] at (\x+2.17,1.02) {\t};
+ \node[l] at (\x+0.1,0.42) {Référence};\node[v] at (\x+4.25,0.42) {\n};
+ \node[l] at (\x+0.1,-0.05) {Écrans 24 pouces};\node[v] at (\x+4.25,-0.05) {\q};
+ \node[l] at (\x+0.1,-0.52) {Prix unitaire (MAD)};\node[v] at (\x+4.25,-0.52) {\p};
+ \node[l] at (\x+0.1,-0.98) {Ce qui est};\node[v] at (\x+4.25,-0.98) {\d};}
+\node[warmbox,minimum width=6.9cm] (e) at (3.45,-2.55) {Écart constaté : $(1\,566-1\,450)/1\,450=+8~\%$\\soit $12\times116=1\,392$~MAD};
+\node[softbox,minimum width=6.9cm] (k) at (11.6,-2.55) {Contrat CTR-MA-004, article 4.3 :\\« strictly capped at 2.5~\% », hausse plafonnée};
+\draw[flowor] (12.87,-1.28) |- (7.4,-1.65) -| ([xshift=6mm]e.north);\draw[flowor] (2.17,-1.28)--(2.17,-1.28 |- e.north);
+\node[redbox,minimum width=6.9cm] (z) at (7.52,-4.15) {\textbf{Écart non justifié}\\8~\% dépasse le plafond contractuel de 2,50~\%};
+\draw[flow] (e.south) |- (z.west);\draw[flow] (k.south) |- (z.east);
+\end{tikzpicture}
+\end{schema}
+\caption{Le dossier Kasbah. Les trois pièces montrent l’écart ; seul le contrat permet de le qualifier.}\label{fig:kasbah}
+\end{figure}
+
+Les quantités sont exactes et les totaux de la facture sont justes. Un logiciel qui se limite aux trois pièces signale une différence de 8~\% sans rien dire de plus. La réponse figure à l’article~4.3 du contrat, rédigé en anglais : une révision annuelle est possible, mais elle est plafonnée à 2,50~\%. L’écart devient alors une réclamation argumentée, avec un article à citer et une somme à justifier.
+
+Avec un autre contrat, le même écart aurait été légitime. Aucune tolérance réglée une fois pour toutes dans un logiciel ne peut distinguer ces deux situations.
+
+\section{Pourquoi le contrôle reste incomplet}
+Confronter chaque facture à son contrat paraît évident ; le faire au quotidien l’est moins. Quatre causes se combinent, et chacune suffit à décourager l’examen approfondi d’une facture courante.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[cause/.style={box,minimum width=4.1cm,minimum height=1.05cm},sous/.style={font=\sffamily\scriptsize,text=graytext,align=center}]
+\node[redbox,minimum width=3.1cm,minimum height=1.5cm] (p) at (13.8,0) {\textbf{Des écarts réglés}\\\textbf{sans justification}};
+\draw[navy,line width=1.2pt,-{Stealth[length=3mm]}] (0,0)--(p.west);
+\node[cause] (a) at (3.0,2.45) {\textbf{Documents}};\node[cause] (b) at (8.2,2.45) {\textbf{Contrat}};
+\node[cause] (c) at (3.0,-2.45) {\textbf{Organisation}};\node[cause] (d) at (8.2,-2.45) {\textbf{Outils}};
+\draw[navy,line width=0.8pt] (a.south)--(5.1,0) (b.south)--(10.3,0) (c.north)--(5.1,0) (d.north)--(10.3,0);
+\node[sous,anchor=east] at (3.25,1.2) {mises en page variables,\\scans, remarques manuscrites};
+\node[sous,anchor=east] at (8.45,1.2) {long, juridique,\\parfois en anglais};
+\node[sous,anchor=east] at (3.25,-1.2) {volume, échéances légales,\\contrôle par sondage};
+\node[sous,anchor=east] at (8.45,-1.2) {tolérances fixes,\\contrat non lu};
+\end{tikzpicture}
+\end{schema}
+\caption{Les causes d’un contrôle incomplet, représentées en arêtes de poisson.}\label{fig:causes}
+\end{figure}
+
+Les \textbf{documents} arrivent sous des formes que l’entreprise ne choisit pas. Le \textbf{contrat} est un texte long, rédigé par des juristes, où une règle énoncée à l’article~4 peut être corrigée par une exception à l’article~12. L’\textbf{organisation} impose un rythme : quand les factures s’accumulent, il est tentant de n’examiner de près que les plus élevées. Les \textbf{outils}, enfin, comparent des nombres et s’arrêtent là où il faudrait comprendre un texte.
+
+\section{La tentation du modèle de langage}
+Un grand modèle de langage paraît lever le dernier obstacle. Il lit un contrat, résume une clause, rédige une réclamation. On pourrait lui confier les quatre documents et lui demander s’il faut payer. Trois raisons s’y opposent.
+
+La première est la fiabilité. En 2024, une équipe de Stanford et de Yale a évalué des assistants juridiques commerciaux de LexisNexis et de Thomson Reuters, conçus précisément pour répondre à partir de sources. Ils produisaient encore une réponse inventée ou mal fondée dans 17 à 33~\% des cas~\cite{magesh}. Un taux acceptable pour un brouillon ne l’est plus quand la réponse déclenche un paiement.
+
+La deuxième tient à la nature de la tâche. Une pénalité plafonnée ou une hausse cumulée exige un calcul exact, reproductible, dont chaque terme a une origine. Un modèle de langage prédit une suite de mots ; il peut écrire un nombre juste sans que rien ne le garantisse.
+
+La troisième est la confidentialité et la sécurité. Contrats et factures révèlent les prix, les marges et les partenaires d’une entreprise, qui peut refuser de les transmettre à un service en ligne. Ces documents sont en outre rédigés par un tiers : une phrase dissimulée dans une facture peut chercher à influencer le modèle qui la lit.
+
+\section{Problématique}
+Deux familles d’outils se font face. Les règles de gestion sont exactes, mais elles ne comprennent pas le contrat. Les modèles de langage le comprennent, mais ils ne garantissent ni leurs calculs ni leurs citations. Le contrôle des factures a besoin des deux qualités en même temps, sur des documents que l’entreprise souhaite conserver chez elle. De là naît la question qui guide ce travail :
+
+\begin{problematique}
+Comment concevoir une plateforme d’audit des factures fournisseurs qui exploite la capacité des modèles de langage à comprendre un contrat, tout en garantissant que chaque écart qualifié repose sur une clause réellement écrite et sur un calcul exact, sans exposer les documents de l’entreprise ni retirer la décision à une personne ?
+\end{problematique}
+
+Cette question en contient quatre, que la suite du rapport traite dans l’ordre.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[q/.style={box,text width=6.1cm,minimum height=1.35cm,align=flush left},h/.style={softbox,text width=6.5cm,minimum height=1.35cm,align=flush left}]
+\foreach \i/\q/\h in {
+1/{\textbf{Q1. Lire.} Comment extraire des valeurs fiables d’une facture dont la présentation est inconnue ?}/{\textbf{H1.} Un modèle qui voit la page complète les règles et en rattrape les oublis.},
+2/{\textbf{Q2. Chercher.} Comment retrouver la clause applicable, y compris dans une autre langue ?}/{\textbf{H2.} Une recherche hybride suivie d’un reclassement spécialisé place la bonne clause en tête.},
+3/{\textbf{Q3. Raisonner.} Quand la suite des vérifications dépend de ce que l’on découvre, qui doit la choisir ?}/{\textbf{H3.} Un agent qui choisit ses outils qualifie mieux un écart qu’une suite d’étapes fixes.},
+4/{\textbf{Q4. Garantir.} Comment empêcher qu’une erreur du modèle devienne une conclusion ?}/{\textbf{H4.} Des contrôles écrits en code évitent les justifications à tort, quel que soit le modèle.}}{
+\node[q] (q\i) at (0,-1.75*\i) {\q};\node[h] (h\i) at (8.35,-1.75*\i) {\h};\draw[flowor] (q\i)--(h\i);}
+\node[font=\sffamily\scriptsize\bfseries,text=navy] at (0,-0.75) {Question};
+\node[font=\sffamily\scriptsize\bfseries,text=navy] at (8.35,-0.75) {Hypothèse à vérifier};
+\end{tikzpicture}
+\end{schema}
+\caption{Des quatre questions de recherche aux quatre hypothèses. Le chapitre~\ref{ch:bilan} les reprend une à une.}\label{fig:hypotheses}
+\end{figure}
+
+\section{La place de la solution}\label{sec:place}
+Trivium AI occupe l’espace laissé libre entre les deux familles d’outils. Le modèle y intervient seulement là où il faut comprendre un texte ou choisir une piste. Un programme classique garde tout ce qui doit être exact. La personne reste responsable de la décision, avec les preuves devant elle.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[r/.style={minimum width=4.7cm,minimum height=3.25cm,rounded corners=1.5pt,line width=0.6pt},t/.style={font=\sffamily\scriptsize,align=center}]
+\node[r,draw=orange,fill=panelwarm] (m) at (0,0) {};\node[r,draw=navy,fill=navy] (c) at (5.6,0) {};\node[r,draw=greenok,fill=greenok!7] (p) at (11.2,0) {};
+\node[t,font=\sffamily\small\bfseries,text=orange] at (0,1.15) {Le modèle comprend};
+\node[t] at (0,-0.25) {repère les mots utiles d’une page\\choisit la prochaine recherche\\interprète une clause\\rédige un projet de courrier};
+\node[t,font=\sffamily\small\bfseries,text=white] at (5.6,1.15) {Le code garantit};
+\node[t,text=white] at (5.6,-0.25) {compare et calcule au centime\\retrouve la citation mot pour mot\\refuse une conclusion sans preuve\\applique les droits, tient le journal};
+\node[t,font=\sffamily\small\bfseries,text=greenok] at (11.2,1.15) {La personne décide};
+\node[t] at (11.2,-0.25) {lit la preuve à sa place\\approuve, rejette ou corrige\\motive sa décision\\envoie ou non le courrier};
+\draw[flowor] (m)--(c);\draw[flow] (c)--(p);
+\draw[dashedflow] (c.south) to[bend left=28] node[lbl,below]{preuve insuffisante : chercher encore}(m.south);
+\end{tikzpicture}
+\end{schema}
+\caption{Le partage des responsabilités, principe directeur de toute la conception.}\label{fig:roles}
+\end{figure}
+
+Pour l’entreprise, la valeur attendue est de trois ordres. Chaque facture peut être confrontée à son contrat, et non plus seulement celles que le sondage a retenues. Une contestation s’appuie sur un article, une page et un calcul que le fournisseur peut vérifier. Enfin, le journal conserve ce qui a été constaté, par quelle version et décidé par qui, ce qui facilite un audit ultérieur.
+
+\section{Objectifs et périmètre}
+Le projet poursuit un objectif général : préparer la décision de paiement avec des preuves vérifiables. Il se décline en objectifs précis.
+
+\begin{itemize}
+\item Lire commandes, réceptions, factures et contrats, qu’ils soient numériques ou numérisés, et conserver la position de chaque valeur.
+\item Détecter les écarts de prix, de quantité, de date et de total, ainsi que les doublons, par un calcul exact.
+\item Rattacher chaque écart à la clause qui l’admet ou l’exclut, ou reconnaître qu’aucune ne permet de conclure.
+\item Permettre d’interroger ses dossiers en langage courant, avec la source de chaque réponse.
+\item Fonctionner sur un ordinateur équipé d’une carte graphique de 8~Go, sans service payant ni envoi de document.
+\end{itemize}
+
+Le paiement lui-même, la comptabilisation et l’échange avec un progiciel de gestion restent hors du périmètre. Les dossiers utilisés sont fictifs, et les jeux de données externes sont publics.
+
+\section{Démarche}
+La même méthode a été appliquée à chaque composant. Une version de référence, simple, est d’abord mesurée. Une amélioration est mise au point sur un jeu de réglage, puis jugée sur un jeu différent, figé à l’avance. Elle n’entre dans la plateforme que si la mesure lui donne raison.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[node distance=9mm and 6.5mm]
+\node[box,minimum width=2.6cm] (a) {Écrire les réponses\\attendues};
+\node[navybox,right=of a,minimum width=2.6cm] (g) {Figer le jeu\\de mesure};
+\node[box,right=of g,minimum width=2.6cm] (b) {Mesurer une\\référence simple};
+\node[warmbox,right=of b,minimum width=2.6cm] (r) {Régler sur\\un autre jeu};
+\node[navybox,right=of r,minimum width=2.6cm] (m) {Mesurer sur\\le jeu figé};
+\node[okbox,below=of m,minimum width=2.6cm] (o) {Intégrer à la\\plateforme};
+\node[softbox,below=of r,minimum width=2.6cm] (n) {Écarter et\\le documenter};
+\draw[flow] (a)--(g);\draw[flow] (g)--(b);\draw[flow] (b)--(r);\draw[flow] (r)--(m);
+\draw[flow] (m)--node[lbl,right]{gain}(o);\draw[dashedflow] (m.south west)--node[lbl,above left]{pas de gain}(n.north east);
+\end{tikzpicture}
+\end{schema}
+\caption{La démarche suivie pour chaque composant.}\label{fig:demarche}
+\end{figure}
+
+Une conséquence de cette règle mérite d’être signalée. Lorsqu’une erreur observée sur le jeu de mesure conduit à modifier le programme, ce jeu perd sa valeur de preuve pour cette modification ; il faut alors en constituer un nouveau. Le cas s’est présenté pour l’agent, au chapitre~\ref{ch:agent}.

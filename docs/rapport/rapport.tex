@@ -2,20 +2,25 @@
 \makeatletter
 % Une valeur inconnue arrête la compilation : aucun chiffre ne manque en silence.
 \newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\errmessage{Valeur inconnue : #1}\fi}
+\newcommand{\num}[1]{\csname num@#1\endcsname}
 \makeatother
 \input{valeurs}
 \newcommand{\intro}[1]{\chapter*{#1}\markboth{#1}{#1}\addcontentsline{toc}{chapter}{#1}}
 \renewcommand{\contentsname}{Sommaire}
 \begin{document}
 \input{chapitres/0-ouverture}
+\input{chapitres/0-resume}
 \tableofcontents
-\input{chapitres/1-probleme}
-\input{chapitres/2-architecture}
-\input{chapitres/3-lecture}
-\input{chapitres/4-recherche}
-\input{chapitres/5-agent}
-\input{chapitres/6-assistant}
-\input{chapitres/7-confiance}
-\input{chapitres/8-interface}
-\input{chapitres/9-conclusion}
+\clearpage\markboth{Table des figures}{}\listoffigures
+\input{chapitres/0-introduction}
+\input{chapitres/1-problematique}
+\input{chapitres/2-etat-de-l-art}
+\input{chapitres/3-conception}
+\input{chapitres/4-lecture}
+\input{chapitres/5-recherche}
+\input{chapitres/6-agent}
+\input{chapitres/7-assistant}
+\input{chapitres/8-confiance}
+\input{chapitres/9-realisation}
+\input{chapitres/10-bilan}
 \end{document}

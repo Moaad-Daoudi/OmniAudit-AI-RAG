@@ -1,0 +1,109 @@
+\chapter{Retrouver la clause applicable}\label{ch:recherche}
+Une fois l’écart mesuré, il faut trouver l’article qui en parle. Si le bon passage n’est pas retrouvé, aucun raisonnement ultérieur ne peut corriger l’erreur : la recherche fixe un plafond à la qualité de tout ce qui suit.
+
+\section{De la question à la citation}
+Le contrat est d’abord découpé en suivant ses articles, pour qu’un passage corresponde à une règle et non à un nombre arbitraire de mots. Chaque passage conserve son numéro d’article et sa page. La recherche se déroule ensuite en deux temps : une sélection rapide de douze passages, puis une relecture attentive.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[b/.style={box,minimum width=2.15cm,minimum height=1.05cm},w/.style={warmbox,minimum width=2.15cm,minimum height=1.05cm}]
+\node[softbox,minimum width=1.8cm,minimum height=1.05cm] (q) at (0,0) {Question};
+\node[b] (v) at (3.0,0.85) {Par le sens\\\tiny vecteurs};\node[b] (k) at (3.0,-0.85) {Par les mots\\\tiny BM25};
+\node[b] (f) at (6.0,0) {Fusion\\\tiny 12 passages};\node[w] (r) at (8.75,0) {Reclassement\\\tiny second modèle};\node[w] (m) at (11.5,0) {Réponse\\\tiny Qwen2.5 7B};\node[navybox,minimum width=2.0cm,minimum height=1.05cm] (c) at (14.2,0) {Citation\\vérifiée};
+\draw[flow] (q.east)--++(0.35,0)|-(v.west);\draw[flow] (q.east)--++(0.35,0)|-(k.west);\draw[flow] (v.east)-|(f.north);\draw[flow] (k.east)-|(f.south);\draw[flow] (f)--(r);\draw[flow] (r)--(m);\draw[flow] (m)--(c);
+\node[note] at (4.5,-1.95) {rapide, large};\node[note] at (10.1,-1.95) {lent, précis};\node[note] at (14.2,-1.95) {sans modèle};
+\draw[rulegray,line width=0.6pt] (1.9,-1.7)--(7.1,-1.7) (7.6,-1.7)--(12.6,-1.7) (13.2,-1.7)--(15.2,-1.7);
+\end{tikzpicture}
+\end{schema}
+\caption{La chaîne de recherche. Chaque étape réduit le nombre de passages et augmente l’attention portée à chacun.}\label{fig:rag}
+\end{figure}
+
+La recherche \emph{par le sens} transforme chaque passage en un vecteur de 384~nombres. Deux textes de sens voisin ont des vecteurs proches, ce que mesure le cosinus de leur angle : « délai de paiement » retrouve ainsi « les factures sont réglées à soixante jours ». La recherche \emph{par les mots}, avec BM25, donne du poids aux termes rares et reste la meilleure pour une référence ou un terme juridique précis.
+
+Les notes de ces deux méthodes ne sont pas comparables. La fusion n’utilise donc que le rang de chaque passage $d$ dans chaque liste $l$ :
+\[
+\text{RRF}(d)=\sum_{l}\frac{1}{k+\text{rang}_l(d)}.
+\]
+Un second Transformer, \texttt{bge-reranker-v2-m3}, lit alors ensemble la question et chacun des douze passages. Cette lecture conjointe est plus fine que la comparaison de deux vecteurs, mais trop lente pour un contrat entier.
+
+\section{L’épreuve des contrats réels}
+Sur les contrats rédigés pour le projet, la recherche semblait presque parfaite. Ce résultat invitait à la méfiance plutôt qu’à la satisfaction. Le jeu CUAD, qui rassemble 510~contrats commerciaux réels annotés par des juristes~\cite{cuad}, a fourni une épreuve plus sévère.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}\begin{axis}[barres,height=6.6cm,xtick={0,1,2},xticklabels={{Contrats du projet,\\en français},{Contrats réels,\\questions en anglais},{Contrats réels,\\questions en français}},ymax=116,ytick={0,25,50,75,100},ylabel={\% de bons passages en tête},enlarge x limits=0.24,bar width=19pt]
+\addplot[s1] coordinates {(0,\num{RechercheEquipeVector}) (1,\num{RechercheEnVector}) (2,\num{RechercheFrVector})};
+\addplot[fill=steel,draw=none] coordinates {(0,\num{RechercheEquipeKeyword}) (1,\num{RechercheEnKeyword}) (2,\num{RechercheFrKeyword})};
+\addplot[s3] coordinates {(0,\num{RechercheEquipeHybrid}) (1,\num{RechercheEnHybrid}) (2,\num{RechercheFrHybrid})};
+\addplot[s2] coordinates {(0,\num{RechercheEquipeReranked}) (1,\num{RechercheEnReranked}) (2,\num{RechercheFrReranked})};
+\legend{Sens,Mots,Fusion,Reclassement}
+\end{axis}\end{tikzpicture}
+\end{schema}
+\caption{Bon passage classé premier, selon la méthode et le jeu. Les contrats réels font apparaître la vraie difficulté.}\label{fig:res-recherche}
+\end{figure}
+
+Le reclassement améliore chaque situation, mais une question en français sur un contrat en anglais reste pénalisée. La recherche par mots s’effondre, ce qui est logique : les deux textes n’ont presque aucun mot en commun. Le contrat de Kasbah Informatique, au chapitre~1, présente justement cette situation.
+
+\section{Franchir la barrière de la langue}
+\paragraph{Traduire la question} Le modèle local traduit la question dans la langue du contrat. Le contrat n’est jamais traduit, de sorte que la phrase citée reste celle qui est imprimée. Une traduction qui modifie un nombre est refusée.
+
+\paragraph{Spécialiser le reclassement} Le modèle \texttt{bge-reranker-v2-m3} a appris sur des textes généraux. Réentraîner ses 568~millions de paramètres dépasserait la mémoire disponible. Avec LoRA~\cite{lora}, les poids $W$ restent fixes et seule une correction de faible rang est apprise :
+\[
+W' = W+\frac{\alpha}{r}\,B\,A,\qquad A\in\mathbb{R}^{r\times d},\;B\in\mathbb{R}^{d\times r},\quad r=16,\;\alpha=32.
+\]
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}
+\fill[sky!55] (0,0) rectangle (3.2,3.2);\draw[navy,line width=0.7pt] (0,0) rectangle (3.2,3.2);
+\node[font=\sffamily\small,align=center] at (1.6,1.6) {$W$\\[2pt]\scriptsize figée};\node[note] at (1.6,-0.35) {1\,024 $\times$ 1\,024 = 1\,048\,576 valeurs};
+\node[font=\Large] at (4.05,1.6) {$+$};
+\fill[orange!55] (4.9,0) rectangle (5.25,3.2);\draw[orange,line width=0.7pt] (4.9,0) rectangle (5.25,3.2);\node[font=\sffamily\small] at (5.6,2.7) {$B$};
+\node at (5.75,1.6) {$\times$};
+\fill[orange!55] (6.2,1.43) rectangle (9.4,1.78);\draw[orange,line width=0.7pt] (6.2,1.43) rectangle (9.4,1.78);\node[font=\sffamily\small] at (7.8,2.1) {$A$};
+\node[note] at (7.15,-0.35) {apprises : 32\,768 valeurs, soit 3 \%};
+\draw[flow] (9.75,1.6)--(10.7,1.6);
+\fill[sky!55] (11.1,0) rectangle (14.3,3.2);\foreach \x in {0.4,1.15,1.9,2.65} \fill[orange!50] (11.1+\x,0) rectangle ++(0.13,3.2);\draw[navy,line width=0.7pt] (11.1,0) rectangle (14.3,3.2);
+\node[font=\sffamily\small,align=center,fill=white,inner sep=3pt] at (12.7,1.6) {$W'$\\[2pt]\scriptsize spécialisée};
+\end{tikzpicture}
+\end{schema}
+\caption{LoRA sur une matrice du modèle. La connaissance générale est conservée ; seule une correction légère est apprise.}\label{fig:lora}
+\end{figure}
+
+Chaque exemple d’apprentissage associe une question au bon passage $p^{+}$ et à des passages trompeurs $p^{-}_{j}$, que la première recherche avait placés trop haut. L’objectif est de classer le bon devant les autres :
+\[
+\mathcal{L}=-\log\frac{e^{s(q,p^{+})}}{e^{s(q,p^{+})}+\sum_{j}e^{s(q,p^{-}_{j})}}.
+\]
+Le modèle a vu \val{LoraQuestions}~questions tirées de \val{LoraContrats}~contrats et a appris \val{LoraPoids}~valeurs, soit \val{LoraPart}~\% de l’ensemble. Sur les contrats de validation, la part de bons passages classés premiers est passée de \val{LoraAvant} à \val{LoraApres}~\%. Ce chiffre a servi à choisir la version conservée ; il ne pouvait donc pas servir aussi de preuve.
+
+\section{Une confirmation sur des contrats jamais vus}
+La preuve a été cherchée sur \val{BiQuestions}~nouvelles questions en français, posées à \val{BiContrats}~contrats qui n’avaient servi ni à l’apprentissage ni aux réglages. La mesure a été faite une seule fois.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[jeu/.style={minimum height=1.25cm,font=\sffamily\scriptsize,align=center,line width=0.6pt,draw}]
+\node[jeu,draw=orange,fill=panelwarm,minimum width=6.4cm] (a) at (0,0) {\textbf{Apprentissage}\\\val{LoraContrats} contrats};
+\node[jeu,draw=steel,fill=panel,minimum width=2.4cm] (b) at (4.75,0) {\textbf{Validation}\\\val{LoraValidation} contrats};
+\node[jeu,draw=steel,fill=panel,minimum width=2.2cm] (c) at (7.4,0) {\textbf{Réglage}\\15 contrats};
+\node[jeu,draw=navy,fill=navy,text=white,minimum width=3.2cm] (d) at (10.95,0) {\textbf{Confirmation}\\\val{BiContrats} contrats};
+\draw[sealred,dashed,line width=0.9pt] (8.92,-1.15)--(8.92,1.05);
+\node[note] at (0,-0.95) {apprendre la correction};\node[note] at (4.75,-0.95) {choisir la version};\node[note] at (7.4,-0.95) {choisir la méthode};\node[note] at (10.95,-0.95) {juger, une seule fois};
+\end{tikzpicture}
+\end{schema}
+\caption{La séparation des contrats réels. Aucun contrat ne franchit la ligne rouge.}\label{fig:split}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}\begin{axis}[barres,xtick={0,1,2,3},xticklabels={{Question\\telle quelle},{Question\\traduite},{Modèle\\spécialisé},{Les deux}},ymax=118,ytick={0,25,50,75,100},ylabel={\% des questions},enlarge x limits=0.18,bar width=25pt]
+\addplot[s2] coordinates {(0,\num{BiQuestionSeuleUn}) (1,\num{BiQuestionTraduiteUn}) (2,\num{BiModeleAffineUn}) (3,\num{BiTraduiteEtAffineUn})};
+\addplot[s1] coordinates {(0,\num{BiQuestionSeuleQuatre}) (1,\num{BiQuestionTraduiteQuatre}) (2,\num{BiModeleAffineQuatre}) (3,\num{BiTraduiteEtAffineQuatre})};
+\legend{Bon passage en tête,Bon passage parmi les quatre premiers}
+\end{axis}\end{tikzpicture}
+\end{schema}
+\caption{Apport de la traduction et de la spécialisation, sur les \val{BiAvecReponse} questions dont la réponse figure au contrat.}\label{fig:res-bilingue}
+\end{figure}
+
+Les deux améliorations s’ajoutent. Le bon passage arrive en tête dans \val{BiTraduiteEtAffineUn}~\% des cas au lieu de \val{BiQuestionSeuleUn}~\%. Par rapport à la question telle quelle, la méthode complète corrige \val{BiTraduiteEtAffineCorrige}~réponses et en dégrade \val{BiTraduiteEtAffineAbime}. Les réponses rédigées en profitent : elles citent le bon passage dans \val{BiTraduiteEtAffineRightPassageCitedPct}~\% des cas, contre \val{BiQuestionSeuleRightPassageCitedPct}~\%. L’hypothèse H2 est vérifiée sur ces contrats réels.
+
+Deux réserves demeurent. Cinq sujets avaient été volontairement écartés de l’apprentissage ; le gain y est plus faible et, sur 38~questions, il n’est pas démontré. Le modèle a donc surtout progressé sur les sujets qu’il a étudiés. Par ailleurs, lorsque le contrat ne contient pas la réponse, le système s’abstient dans \val{BiTraduiteEtAffineRightlyRefusedPct}~\% des cas seulement. La phrase qu’il cite existe toujours ; encore faut-il la lire avant de s’y fier.

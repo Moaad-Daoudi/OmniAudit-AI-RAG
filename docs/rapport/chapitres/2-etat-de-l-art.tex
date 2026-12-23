@@ -1,0 +1,85 @@
+\chapter{Solutions existantes et état de l’art}
+Avant de concevoir une nouvelle solution, il faut comprendre où s’arrêtent celles qui existent. Ce chapitre examine d’abord les pratiques et les outils du métier, puis les travaux de recherche sur lesquels le projet s’appuie.
+
+\section{Les pratiques et les outils du métier}
+\paragraph{Le contrôle manuel} Une personne expérimentée reste la référence. Elle sait lire une remarque manuscrite, relier deux articles d’un contrat et reconnaître une situation inhabituelle. Son temps est limité, et la justification de son jugement n’est pas toujours conservée.
+
+\paragraph{Le rapprochement dans un progiciel de gestion} Les progiciels comparent eux-mêmes les trois pièces. Dans Microsoft Dynamics~365, par exemple, le prix et la quantité d’une facture sont confrontés à la commande et aux réceptions, et l’écart est accepté ou non selon des tolérances paramétrées~\cite{dynamics}. Le calcul est exact et porte sur toutes les factures. La tolérance, en revanche, est un nombre choisi à l’avance : elle ne dit pas ce que prévoit le contrat pour cet article, à cette date.
+
+\paragraph{La lecture automatique de documents} Les services d’extraction transforment une facture en données structurées. Ils suppriment la saisie, mais leur travail s’arrête aux valeurs lues.
+
+\paragraph{Les assistants fondés sur un modèle de langage} Ils répondent à des questions sur un contrat et rédigent avec aisance. L’étude citée au chapitre précédent montre que la recherche documentaire réduit leurs erreurs sans les supprimer~\cite{magesh}.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[x=1cm,y=1cm,c/.style={font=\sffamily\scriptsize,align=center,text=navy},n/.style={font=\sffamily\scriptsize,anchor=west}]
+\newcommand{\plein}[2]{\fill[navy] (#1,#2) circle (0.17);}
+\newcommand{\demi}[2]{\fill[navy] (#1,#2) ++(90:0.17) arc (90:270:0.17) -- cycle;\draw[navy,line width=0.6pt] (#1,#2) circle (0.17);}
+\newcommand{\vide}[2]{\draw[navy,line width=0.6pt,fill=white] (#1,#2) circle (0.17);}
+\fill[panelwarm] (0,-4.45) rectangle (15.7,-3.65);
+\foreach \x/\t in {5.2/{Compare\\exactement},7.35/{Interprète\\le contrat},9.5/{Montre\\sa preuve},11.65/{Traite toutes\\les factures},13.9/{Garde les pièces\\dans l’entreprise}} \node[c] at (\x,0.15) {\t};
+\foreach \y/\t in {-0.85/{Contrôle manuel},-1.65/{Règles d’un progiciel},-2.45/{Extraction de documents},-3.25/{Modèle de langage en ligne}} {\node[n] at (0.1,\y) {\t};\draw[rulegray,line width=0.4pt] (0,\y-0.4)--(15.7,\y-0.4);}
+\node[n,font=\sffamily\scriptsize\bfseries] at (0.1,-4.05) {Trivium AI (visé)};
+\demi{5.2}{-0.85}\plein{7.35}{-0.85}\demi{9.5}{-0.85}\vide{11.65}{-0.85}\plein{13.9}{-0.85}
+\plein{5.2}{-1.65}\vide{7.35}{-1.65}\demi{9.5}{-1.65}\plein{11.65}{-1.65}\plein{13.9}{-1.65}
+\vide{5.2}{-2.45}\vide{7.35}{-2.45}\demi{9.5}{-2.45}\plein{11.65}{-2.45}\demi{13.9}{-2.45}
+\vide{5.2}{-3.25}\plein{7.35}{-3.25}\demi{9.5}{-3.25}\plein{11.65}{-3.25}\vide{13.9}{-3.25}
+\plein{5.2}{-4.05}\demi{7.35}{-4.05}\plein{9.5}{-4.05}\plein{11.65}{-4.05}\plein{13.9}{-4.05}
+\plein{4.6}{-4.95}\node[note,anchor=west] at (4.8,-4.95) {oui};\demi{6.6}{-4.95}\node[note,anchor=west] at (6.8,-4.95) {en partie, ou selon l’outil};\vide{10.7}{-4.95}\node[note,anchor=west] at (10.9,-4.95) {non};
+\end{tikzpicture}
+\end{schema}
+\caption{Positionnement des approches. Il s’agit d’une analyse qualitative menée pour ce projet, et non d’une mesure.}\label{fig:position}
+\end{figure}
+
+La figure~\ref{fig:position} fait apparaître une complémentarité : là où les règles échouent, le modèle de langage réussit, et réciproquement. Trivium AI cherche à les associer. Son demi-cercle sur l’interprétation du contrat est volontaire : un modèle local de taille moyenne comprend moins bien qu’une personne, et la plateforme doit savoir s’abstenir.
+
+\section{Du Transformer à la lecture de documents}
+L’architecture Transformer, introduite en 2017, repose sur l’\emph{attention} : chaque mot est représenté en fonction de tous les autres, avec des poids que le modèle apprend~\cite{vaswani}. Pour des requêtes $Q$, des clés $K$ et des valeurs $V$,
+\[
+\text{Attention}(Q,K,V)=\text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d}}\right)V .
+\]
+
+Cette architecture traite une suite de mots. Une facture est plutôt une surface : un nombre y tire son sens de la colonne où il se trouve. Une famille de modèles ajoute donc la position au texte. LiLT, retenu ici, sépare les deux informations dans deux branches qui se consultent à chaque couche~\cite{lilt}. Sa branche textuelle peut être remplacée par un modèle multilingue, ce qui compte pour des factures en français.
+
+\section{Retrouver une clause : la recherche augmentée}
+Un modèle de langage ne connaît pas les contrats d’une entreprise. La génération augmentée par la recherche, ou RAG, lui fournit d’abord les passages utiles, puis lui demande de répondre à partir d’eux~\cite{rag}. Cette méthode permet de citer une source et de mettre à jour les connaissances sans réentraîner le modèle.
+
+Deux familles de recherche coexistent. La recherche lexicale rapproche des mots identiques ; la recherche vectorielle rapproche des sens voisins. Leurs classements peuvent être fusionnés simplement, par les rangs~\cite{rrf}. Un modèle de reclassement relit ensuite les meilleurs candidats avec plus d’attention~\cite{bge}. L’adapter au vocabulaire des contrats coûterait cher si l’on modifiait tous ses poids. LoRA contourne la difficulté en n’apprenant qu’une petite correction~\cite{lora}.
+
+\section{Du modèle de langage à l’agent}
+Un modèle de langage répond en une fois. Un \emph{agent} peut agir avant de répondre : appeler un outil, lire le résultat, puis choisir l’action suivante. ReAct a montré l’intérêt d’alterner raisonnement et action~\cite{react}. Cette liberté a un prix, car chaque choix est une occasion de se tromper. D’où une question de conception plus que de puissance : quelle part du parcours faut-il laisser au modèle ?
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[s/.style={box,minimum width=3.35cm,minimum height=1.45cm}]
+\node[navybox,minimum width=3.35cm,minimum height=1.45cm] (a) at (0,0) {Programme\\\tiny tout est écrit d’avance};
+\node[s] (b) at (4.1,0) {\textbf{RAG}\\\tiny chercher, puis répondre};
+\node[warmbox,minimum width=3.35cm,minimum height=1.45cm] (c) at (8.2,0) {\textbf{Agent encadré}\\\tiny le modèle choisit,\\\tiny le code vérifie};
+\node[s] (d) at (12.3,0) {\textbf{Agent libre}\\\tiny le modèle choisit et conclut};
+\draw[-{Stealth[length=3mm]},line width=1pt,steel] (-1.6,-1.25)--(13.9,-1.25);
+\node[lbl,anchor=west] at (-1.6,-1.6) {résultat prévisible};\node[lbl,anchor=east] at (13.9,-1.6) {parcours adaptable};
+\node[lbl,text=navy] at (0,1.1) {mesurer un écart};\node[lbl,text=navy] at (4.1,1.1) {interroger un contrat};\node[lbl,text=orange] at (8.2,1.1) {qualifier un écart};
+\node[lbl] at (12.3,1.1) {écarté pour ce projet};
+\end{tikzpicture}
+\end{schema}
+\caption{Degrés d’autonomie. Trivium AI emploie trois de ces formes, chacune pour la tâche qui lui convient.}\label{fig:autonomie}
+\end{figure}
+
+\section{Ce que l’état de l’art laisse à construire}
+Chacune des briques nécessaires existe séparément. Leur assemblage pour l’audit d’une facture pose des problèmes que ces travaux ne traitent pas directement. La figure~\ref{fig:manques} les résume et renvoie au chapitre qui traite chacun d’eux. Une contrainte s’y ajoute, transversale : faire tenir l’ensemble sur une machine ordinaire.
+
+\begin{figure}[!htbp]\centering
+\begin{schema}
+\begin{tikzpicture}[k/.style={navybox,minimum width=3.3cm,minimum height=1.15cm},m/.style={box,text width=7.0cm,minimum height=1.15cm,align=flush left},o/.style={warmbox,minimum width=2.7cm,minimum height=1.15cm}]
+\node[font=\sffamily\scriptsize\bfseries,text=navy] at (0,-0.6) {Ce qui existe};\node[font=\sffamily\scriptsize\bfseries,text=navy] at (6.4,-0.6) {Ce qui manque pour l’audit};\node[font=\sffamily\scriptsize\bfseries,text=orange] at (12.6,-0.6) {Réponse};
+\foreach \i/\k/\m/\o in {
+1/{Lecture par un\\modèle de page}/{Confronter le modèle à des règles, et faire de leur désaccord un signal utile}/{Chapitre~\ref{ch:lecture}},
+2/{Recherche\\augmentée}/{Relier un article précis à un écart chiffré, dans une autre langue si nécessaire}/{Chapitre~\ref{ch:recherche}},
+3/{Agents à outils}/{Interdire une conclusion que l’agent ne peut pas démontrer}/{Chapitre~\ref{ch:agent}},
+4/{Assistants\\conversationnels}/{Afficher la preuve de chaque réponse, ou s’abstenir}/{Chapitre~\ref{ch:assistant}},
+5/{Filtres contre\\les injections}/{Retirer au modèle le pouvoir qu’un texte piégé lui demanderait d’exercer}/{Chapitre~\ref{ch:confiance}}}{
+\node[k] (k\i) at (0,-1.4*\i) {\k};\node[m] (m\i) at (6.4,-1.4*\i) {\m};\node[o] (o\i) at (12.6,-1.4*\i) {\o};\draw[flow] (k\i)--(m\i);\draw[flowor] (m\i)--(o\i);}
+\end{tikzpicture}
+\end{schema}
+\caption{Des briques existantes aux problèmes traités dans ce rapport.}\label{fig:manques}
+\end{figure}

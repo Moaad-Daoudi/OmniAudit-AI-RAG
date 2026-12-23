@@ -167,6 +167,8 @@ def main() -> None:
     values = reading() | search() | tuning() | agent() | second_agent() | study() | assistant() | portfolio()
     lines = ["% Écrit par valeurs.py : ne pas modifier à la main."]
     lines += [rf"\expandafter\def\csname val@{name}\endcsname{{{fr(value)}}}" for name, value in values.items()]
+    # La même valeur avec un point décimal, pour les graphiques.
+    lines += [rf"\expandafter\def\csname num@{name}\endcsname{{{value}}}" for name, value in values.items()]
     lines.append(rf"\newcommand{{\dateRapport}}{{{today.day} {MONTHS[today.month - 1]} {today.year}}}")
     (HERE / "valeurs.tex").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(values)} valeurs écrites")

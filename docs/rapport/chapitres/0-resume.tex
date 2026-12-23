@@ -1,0 +1,17 @@
+\chapter*{Résumé}\markboth{Résumé}{Résumé}
+Avant de régler un fournisseur, une entreprise compare la facture au bon de commande et au bon de réception. Ce rapprochement révèle les écarts, mais il ne dit pas s’ils sont légitimes : la réponse se trouve dans le contrat, que les logiciels de gestion ne lisent pas et que les équipes n’ont pas le temps de rouvrir à chaque facture. Les grands modèles de langage savent lire un contrat. Ils peuvent aussi citer un article inexistant ou se tromper dans un calcul, ce qu’un contrôle financier n’admet pas.
+
+Ce rapport présente Trivium AI, une plateforme qui rapproche les trois pièces, recherche dans le contrat la clause applicable à chaque écart et prépare la décision d’une personne. Un modèle LiLT, entraîné sur des factures françaises, lit les documents. Une recherche hybride, suivie d’un reclassement affiné par LoRA, retrouve la clause. Un agent construit avec LangGraph mène l’enquête, sous le contrôle d’un programme qui refait les calculs et vérifie chaque citation. L’ensemble fonctionne sur un seul ordinateur, sans envoyer de document à l’extérieur.
+
+Sur \val{LectureFactures} factures synthétiques jamais vues, la lecture retrouve \val{LectureDouble}~\% des valeurs, contre \val{LectureRegles}~\% avec des règles seules. L’agent rend \val{AgentVerdict} verdicts justes sur \val{AgentVerdictTotal}, contre \val{FixeVerdict} pour une procédure fixe. Ces résultats portent sur des dossiers fictifs et restent à confirmer dans un service comptable.
+
+\textbf{Mots-clés :} rapprochement à trois pièces, audit fournisseur, agent, recherche augmentée, LiLT, LoRA, modèle de langage local.
+
+\vspace{1.2em}
+{\sffamily\bfseries\color{navy}\Large Abstract}\par\vspace{0.4em}
+\begin{otherlanguage}{english}
+Before paying a supplier, a company compares the invoice with the purchase order and the goods receipt. This three-way match reveals discrepancies but cannot tell whether they are legitimate: the answer lies in the contract, which accounting software does not read. Large language models can read contracts, yet they may cite clauses that do not exist or miscalculate. Trivium AI matches the three documents, finds the clause that applies to each discrepancy and prepares a human decision. A fine-tuned LiLT model reads the documents, a hybrid search with a LoRA-tuned reranker finds the clause, and a LangGraph agent investigates while deterministic code recomputes every amount and checks every quotation. Everything runs on a single computer. The agent returned \val{AgentVerdict} correct verdicts out of \val{AgentVerdictTotal} on fictitious cases, against \val{FixeVerdict} for a fixed procedure.
+
+\textbf{Keywords:} three-way matching, supplier audit, agent, retrieval-augmented generation, LiLT, LoRA, local language model.
+\end{otherlanguage}
+\clearpage
