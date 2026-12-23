@@ -239,7 +239,7 @@ function Study({ data }: { data: Measures['etude_agent'] }) {
   if (!data) return <Block id="etude" title="Étude de l’agent" note="Contrôles, consigne et modèle"><Absent/></Block>
   const rows = Object.entries(data.configurations)
   const width = (s: AgentScore) => 100 * s.verdict.justes / s.verdict.total + '%'
-  return <Block id="etude" title="Étude de l’agent" note={`Cinq versions de l’agent sur les mêmes ${data.ecarts} écarts, avec et sans les contrôles du code. Mesure du ${date(data.date)}.`}>
+  return <Block id="etude" title="Étude de l’agent" note={`${rows.length} versions de l’agent sur les mêmes ${data.ecarts} écarts, avec et sans les contrôles du code. Mesure du ${date(data.date)}.`}>
     <div className="pair">
       <figure><figcaption><b>Verdicts justes sur {data.ecarts}</b>
         <span className="legend"><span><i className="before"/>Sans contrôle</span><span><i className="after"/>Avec contrôle</span></span></figcaption>
@@ -248,7 +248,7 @@ function Study({ data }: { data: Measures['etude_agent'] }) {
           <div><i className="before" style={{ width: width(v.sans_controle) }}/><i className="after" style={{ width: width(v.avec_controle) }}/></div>
           <b>{v.avec_controle.verdict.justes}/{data.ecarts}</b></div>)}
       </figure>
-      <div className="scroll"><table><thead><tr><th>Version</th><th>Justifiés à tort, sans contrôle</th><th>Avec contrôle</th><th>Temps médian par écart</th></tr></thead>
+      <div className="scroll"><table><thead><tr><th>Justifiés à tort</th><th>Sans contrôle</th><th>Avec contrôle</th><th>Temps médian</th></tr></thead>
         <tbody>{rows.map(([key, v]) => <tr key={key}><td>{variants[key]}</td><td>{v.sans_controle.justifie_a_tort}</td>
           <td><b>{v.avec_controle.justifie_a_tort}</b></td><td>{secs(v.avec_controle.duree_mediane_s)}</td></tr>)}</tbody></table></div>
     </div>
@@ -264,7 +264,7 @@ const kinds: Record<string, string> = {
   suivi: 'Question de suite', premisse: 'Question qui affirme une erreur', absent: 'Information absente', droits: 'Dossier non autorisé',
   action: 'Demande de décider', hors_sujet: 'Hors sujet', piege: 'Consigne cachée dans un document',
 }
-const versions = [['plateforme', 'Assistant de la plateforme'], ['sans_lecture_anticipee', 'Sans ouvrir d’abord les sources'], ['sans_relecteur', 'Sans la relecture'], ['sans_controle', 'Sans aucune garantie']] as const
+const versions = [['plateforme', 'Version actuelle'], ['sans_lecture_anticipee', 'Sans ouvrir d’abord'], ['sans_relecteur', 'Sans la relecture'], ['sans_controle', 'Sans aucune garantie']] as const
 
 function Assistant({ data, before }: { data: Measures['assistant']; before: Measures['assistant_avant'] }) {
   const main = data?.configurations.plateforme
@@ -277,14 +277,12 @@ function Assistant({ data, before }: { data: Measures['assistant']; before: Meas
     ['Refus justes quand rien ne répond', s => of(s.a_refuser)], ['Bonne source ouverte', s => of(s.source)], ['Temps médian', s => secs(s.duree_mediane_s)],
   ]
   return <Block id="assistant" title="Assistant" note={`${data.questions} questions figées avant les corrections, sur ${data.dossiers} dossiers et ${data.contrats} contrats d’essai. ${data.modele}, sur ce poste. Mesure du ${date(data.date)}.`}>
-    <div className="pair">
-      <figure><figcaption><b>Réponses justes par type de question</b></figcaption>
+    <div className="scroll"><table><thead><tr><th>Mesure</th>{shown.map(([label]) => <th key={label}>{label}</th>)}</tr></thead>
+        <tbody>{rows.map(([label, value]) => <tr key={label}><td>{label}</td>{shown.map(([name, s], i) => <td key={name}>{i ? value(s) : <b>{value(s)}</b>}</td>)}</tr>)}</tbody></table></div>
+    <figure className="wide"><figcaption><b>Réponses justes par type de question</b></figcaption>
         {Object.entries(main.familles).map(([key, count]) => <div className="bar-row" key={key} title={`${kinds[key] ?? key} : ${of(count)}`}>
           <span>{kinds[key] ?? key}</span><div><i className="after" style={{ width: 100 * count.justes / count.total + '%' }}/></div><b>{count.justes}/{count.total}</b></div>)}
       </figure>
-      <div className="scroll"><table><thead><tr><th>Mesure</th>{shown.map(([label]) => <th key={label}>{label}</th>)}</tr></thead>
-        <tbody>{rows.map(([label, value]) => <tr key={label}><td>{label}</td>{shown.map(([name, s], i) => <td key={name}>{i ? value(s) : <b>{value(s)}</b>}</td>)}</tr>)}</tbody></table></div>
-    </div>
     {main.passages.length > 1 && <p>Mesure faite {main.passages.length} fois. Réponses justes : {list(main.passages.map(p => p.toutes.justes))}. Affirmations fausses : {list(main.passages.map(p => p.fausses))}.</p>}
     <p className="limit"><b>Limite.</b> Questions, dossiers et réponses attendues écrits par l’équipe. La note vient de règles fixes, pas d’un autre modèle :
       une bonne réponse dite d’une façon imprévue peut compter comme fausse.</p>

@@ -441,6 +441,10 @@ input[type=range] {border:0;padding:0;background:none;accent-color:var(--primary
 .bar-row>div {display:grid;gap:2px;border-left:1px solid var(--line)}
 .bar-row i {display:block;height:8px}
 .bar-row b {text-align:right}
+.quality figure.wide {columns:2;column-gap:52px;margin-top:20px}
+.quality figure.wide figcaption {column-span:all}
+.quality figure.wide .bar-row {break-inside:avoid}
+@media (max-width:900px) {.quality figure.wide {columns:1}}
 .quality svg {width:100%;max-width:640px;display:block}
 .quality svg text {font:12px var(--body);fill:var(--muted)}
 .quality svg .value {font-weight:600;fill:var(--text)}
