@@ -125,8 +125,24 @@ def _number(description: str) -> dict:
 
 
 PIECES = {"facture": "Facture", "commande": "Bon de commande", "reception": "Bon de réception"}
-# Le pied de page d'un modèle de document est imprimé d'avance : ce n'est pas une remarque sur l'écart.
-PRINTED = re.compile(r"document interne|conditions de paiement|commande passée selon|page \d+ ?/ ?\d+", re.IGNORECASE)
+# Textes imprimés sur toutes les pièces, sans rapport avec un écart.
+LABELS = re.compile(
+    r"document interne|(conditions|délai|mode) de (paiement|règlement)|commande passée selon|page \d+ ?/ ?\d+"
+    r"|(réceptionné|reçu|contrôlé|établi|validé) par|(received|checked|issued) by|payment terms",
+    re.IGNORECASE,
+)
+# Un de ces mots suffit pour qu'une ligne reste une remarque : dans le doute, une personne la lit.
+REMARK = re.compile(
+    r"accord|accept|report|retard|refus|réserv|manqu|endommag|excéd|hausse|augment|urgen|dérog|avenant"
+    r"|agree|delay|postpon|reject|damag|missing|increase|waive",
+    re.IGNORECASE,
+)
+
+
+def printed(text: str) -> bool:
+    """Vrai pour un pied de page ou un champ de formulaire, qui n'est pas une remarque sur l'écart."""
+    return bool(LABELS.search(text)) and not REMARK.search(text)
+
 
 # La pièce qui peut porter une mention sur cet écart : elle doit être relue avant de conclure.
 KEY_PIECE = {"late_delivery": "reception", "price_variance": "facture", "quantity_over_po": "facture"}
@@ -438,7 +454,7 @@ class Toolbox:
     def mention(self, conclusion: dict) -> str | None:
         """La remarque recopiée par le modèle, si elle est vraiment écrite sur une pièce relue."""
         text = " ".join(str(conclusion.get("mention") or "").split()).strip(" «»\"'")
-        if PRINTED.search(text):
+        if printed(text):
             return None
         known = " ".join(self.pieces_text.split()).casefold()
         rows = [

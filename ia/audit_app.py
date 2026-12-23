@@ -20,6 +20,11 @@ from reconciliation_service.app.api.routes import (
     ServiceState,
     _require_api_key,
 )
+from reconciliation_service.app.clients.supplier_map import (
+    DEFAULT_SUPPLIER_REGISTRY,
+    SupplierRecord,
+    SupplierRegistry,
+)
 from reconciliation_service.app.config import Settings
 from reconciliation_service.app.main import create_app
 from reconciliation_service.app.reporting.dispute_draft import build_dispute_letter
@@ -57,6 +62,23 @@ def build_state() -> ServiceState:
     )
 
 
+class DossierRegistry(SupplierRegistry):
+    """Le contrat contrôlé est celui joint au dossier. Un fournisseur jamais vu est donc contrôlé comme les autres."""
+
+    def __init__(self, contract_id: str) -> None:
+        super().__init__()
+        self.contract_id = contract_id
+
+    def resolve(self, name: str | None, ice: str | None = None) -> SupplierRecord:
+        known = DEFAULT_SUPPLIER_REGISTRY.resolve(name, ice)
+        supplier = known.supplier_id if known else (ice or name or "inconnu").strip()
+        return SupplierRecord(supplier_id=supplier, contract_id=self.contract_id)
+
+
+class DossierRequest(ReconcileRequest):
+    contract_id: str | None = None
+
+
 def use_agent(app: FastAPI, state: ServiceState) -> None:
     """Même adresse et même rapport que ``POST /reconcile``, avec le chemin suivi par l'agent en plus."""
     from ia.agent import (
@@ -74,13 +96,14 @@ def use_agent(app: FastAPI, state: ServiceState) -> None:
     chat = OllamaChat(settings.ollama_url, settings.ollama_model)
     search, pages = HttpContractSearch(settings.rag_service_url), HttpPageReader(settings.doc_service_url)
 
-    def reconcile(payload: ReconcileRequest) -> AgentReport:
+    def reconcile(payload: DossierRequest) -> AgentReport:
         investigator = ContractInvestigator(chat, search, pages, state.contract_client)
         workflow = run_agent_workflow(
             **{name: getattr(payload, name) for name in ReconcileRequest.model_fields},
             investigator=investigator,
             llm_client=state.llm_client,
             settings=settings,
+            registry=DossierRegistry(payload.contract_id) if payload.contract_id else DEFAULT_SUPPLIER_REGISTRY,
         )
         report = build_audit_report(workflow, model_info=state.llm_client.model_label)
         report.draft_dispute = build_dispute_letter(report)

@@ -10,7 +10,7 @@ pytest.importorskip("langgraph", reason="agent : reconciliation_service\\.venv, 
 from evaluation.agent_study import SHORT, compare
 from evaluation.compare_agent import Pages, build
 from ia.agent import MAX_TURNS, ContractInvestigator, run_agent_workflow
-from ia.agent_tools import Clause, written
+from ia.agent_tools import Clause, printed, written
 from reconciliation_service.app.agents.llm_client import FakeLLMClient
 from reconciliation_service.app.clients.supplier_map import (
     SupplierRecord,
@@ -114,7 +114,9 @@ def test_penalite_par_semaine_entamee():
     out, agent = audit(Script([SEARCH], [PENALTY, RECEIPT], [end("penalite_due", "Pénalité de 4 %.")]), retard=8)
     finding = out.state.reconciliation_result.findings[0]
     assert finding.contract_analysis.status == "contradicted_by_clause"
-    assert finding.contract_analysis.reasoning_summary == "Pénalité de 4 %."
+    assert finding.contract_analysis.reasoning_summary == (
+        "2 semaine(s) entamée(s) × 2 % = 4 % (plafond : 5 %) : une pénalité est due."
+    )
     assert [c.clause_number for c in finding.contract_analysis.citations] == ["4"]
     values = out.state.contract_penalties[finding.discrepancy_id]
     assert values["computed_penalty_percent"] == "4.00"
@@ -214,6 +216,27 @@ def test_mention_inventee_ou_ligne_ignoree(text):
     conclusion = ("conclure", {"verdict": "penalite_due", "mention": text})
     out, _ = audit(Script([SEARCH], [PENALTY, RECEIPT], [conclusion]), retard=8)
     assert out.state.reconciliation_result.findings[0].contract_analysis.status == "contradicted_by_clause"
+
+
+def test_explication_etablie_par_le_code():
+    """Vu en usage réel : « plafonnée à 3 %, ce qui est supérieur à la hausse de 5,04 % ». Le modèle ne compare plus."""
+    wrong = "Le taux de 2 % est supérieur aux 8 jours."
+    out, _ = audit(Script([SEARCH], [PENALTY, RECEIPT], [end("penalite_due", wrong, article="4")]), retard=8)
+    text = out.state.reconciliation_result.findings[0].contract_analysis.reasoning_summary
+    assert "supérieur" not in text and text.endswith("d'après l'article 4 : une pénalité est due.")
+
+
+@pytest.mark.parametrize(
+    ("text", "ignored"),
+    [
+        ("Réceptionné par : Magasin central - contrôle quantitatif", True),
+        ("Conditions de paiement : 45 jours", True),
+        ("Reçu par le magasin avec accord sur la nouvelle date", False),
+        ("Livraison partielle convenue par téléphone", False),
+    ],
+)
+def test_champ_imprime_ou_remarque(text, ignored):
+    assert printed(text) is ignored
 
 
 def test_pied_de_page_n_est_pas_une_mention():

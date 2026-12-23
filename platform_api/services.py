@@ -112,7 +112,7 @@ def adapt(result):
     }
 
 
-def reconcile(uid, docs, history=()):
+def reconcile(uid, docs, history=(), contract=None):
     invoice, po, grn = (adapt(docs[t].extraction) for t in TYPES[:3])
     if not all((invoice, po, grn)):
         return None
@@ -123,6 +123,7 @@ def reconcile(uid, docs, history=()):
         key="RECON_API_KEY",
         json={
             "dossier_id": uid,
+            "contract_id": contract,
             "purchase_order": po,
             "invoices": [invoice],
             "goods_received_notes": [grn],

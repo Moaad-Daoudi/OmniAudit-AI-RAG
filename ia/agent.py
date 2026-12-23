@@ -29,13 +29,13 @@ from pydantic import BaseModel, Field
 from ia.agent_tools import (
     CALCULATIONS,
     KEY_PIECE,
-    PRINTED,
     VERDICTS,
     ContractSearch,
     PageReader,
     Toolbox,
     ToolError,
     call_json,
+    printed,
     verdicts,
 )
 from ia.checked_llm import numbers, tidy
@@ -193,7 +193,7 @@ def problem(box: Toolbox, conclusion: dict) -> tuple[str, str] | None:
             "Il reste une pièce à relire",
         )
     if verdict == "a_verifier":
-        if PRINTED.search(str(conclusion.get("mention") or "")):
+        if printed(str(conclusion.get("mention") or "")):
             message = (
                 "Ce texte est imprimé d'avance sur toutes les pièces : ce n'est pas une remarque sur l'écart. "
                 "Laisse « mention » vide et conclus d'après le contrat, avec un calcul si un article donne un chiffre."
@@ -327,10 +327,18 @@ def _question(box: Toolbox) -> str:
 
 
 def _explanation(box: Toolbox, conclusion: dict) -> str:
-    """Le texte du modèle s'il ne contient que des nombres vus, sinon une phrase établie par le code."""
+    """Quand le code a calculé, il explique. Sinon, le texte du modèle s'il ne contient que des nombres vus."""
     text = str(conclusion.get("explication") or "").strip()
     if conclusion["verdict"] == "a_verifier" and (note := box.mention(conclusion)):
         return f"La pièce porte la mention « {note} ». Une personne doit la confirmer."
+    if box.calculation and conclusion["verdict"] in ("justifie", "non_justifie", "penalite_due", "sans_penalite"):
+        # Un modèle peut recopier les bons nombres et les comparer à l'envers.
+        result = {
+            "price_variance": ("le plafond est respecté", "le plafond est dépassé"),
+            "late_delivery": ("aucune pénalité n'est due", "une pénalité est due"),
+        }.get(box.finding.type, ("la tolérance est respectée", "la tolérance est dépassée"))[box.due]
+        source = f", d'après l'article {conclusion['article']}" if conclusion.get("article") else ""
+        return f"{box.calculation['formule']}{source} : {result}."
     seen = " ".join(
         [
             *box.texts,

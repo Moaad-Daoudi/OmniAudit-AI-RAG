@@ -47,6 +47,18 @@ def test_rapport_avec_le_chemin_de_l_agent(client):
     assert client.get("/reconcile/T").json()["functional_status"] == report["functional_status"]
 
 
+def test_fournisseur_jamais_vu(client):
+    """Le contrat joint au dossier est consulté, même si le fournisseur n'est dans aucune liste."""
+    data = payload()
+    for piece in (data["purchase_order"], *data["goods_received_notes"], *data["invoices"]):
+        supplier = piece["document"]["supplier"]
+        supplier["name"]["value"], supplier["tax_id"]["value"] = "Entreprise Nouvelle", "000999888777666"
+    assert client.post("/reconcile", json=data).json()["investigations"] == []
+    report = client.post("/reconcile", json=data | {"contract_id": "CTR-NEUF"}).json()
+    assert report["contract_id"] == "CTR-NEUF" and report["investigations"]
+    assert report["contract_penalties"]["D-001"]["computed_penalty_percent"] == "4.00"
+
+
 def test_la_cle_reste_exigee(client, monkeypatch):
     monkeypatch.setenv("RECON_API_KEY", "essai")
     assert client.post("/reconcile", json=payload()).status_code == 401

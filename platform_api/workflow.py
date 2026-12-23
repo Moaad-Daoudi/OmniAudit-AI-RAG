@@ -369,7 +369,7 @@ def audit(uid: str, user: Writer, db: Database):
         db.commit()
         return {"id": None, "statut": d.statut, "avertissements": warnings}
     try:
-        raw = svc.reconcile(uid, docs, old_invoices(db, d))
+        raw = svc.reconcile(uid, docs, old_invoices(db, d), d.contrat)
         if not raw or raw["dossier_id"] != uid or not isinstance(raw["findings"], list):
             raise ValueError
         status = Statut(raw["functional_status"])

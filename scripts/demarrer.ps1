@@ -142,6 +142,7 @@ $env:EMBEDDING_LOCAL_FILES_ONLY = 'true'
 $env:HF_HUB_OFFLINE = '1'
 $env:CELERY_TASK_ALWAYS_EAGER = 'true'
 $env:DOC_SERVICE_LAYOUT_MODEL = $lecteur
+$env:DOC_SERVICE_STORAGE = 'minio'   # le texte des pieces survit a un redemarrage
 $env:PLATFORM_NO_AUTH = '1'   # poste local uniquement : tous les services ecoutent sur 127.0.0.1
 
 $services = @(
