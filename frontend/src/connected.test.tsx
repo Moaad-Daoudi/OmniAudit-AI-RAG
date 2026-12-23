@@ -85,7 +85,8 @@ it.each(['analyste', 'approbateur', 'admin'])('ne montre chaque page qu’une fo
   const links = [...menu.querySelectorAll('a')].map(a => a.getAttribute('href'))
   expect(new Set(links).size).toBe(links.length)
   expect(links).toContain('/cockpit')
-  expect(!!screen.queryByRole('link', { name: 'Nouveau dossier' })).toBe(role !== 'approbateur')
+  // Le bouton attend les droits du compte, qui arrivent après le menu.
+  await waitFor(() => expect(!!screen.queryByRole('link', { name: 'Nouveau dossier' })).toBe(role !== 'approbateur'))
 })
 it('affiche les seuils communiqués par le service d’audit', async () => {
   start('approbateur', '/regles')
