@@ -376,7 +376,7 @@ function Dashboard({ api, create, overview, title }: { api: HttpApi; create: boo
         {!overview && <div className="statuses">
           {statuses.map(s => (
             <button key={s} aria-pressed={activeStatus === s} onClick={() => toggleStatus(s)}>
-              <b>{rows.filter(r => r.status === s).length}</b> {s}
+              <b>{rows.filter(r => r.status === s).length}</b> {s.replace(' — ', ', ')}
             </button>
           ))}
         </div>}
