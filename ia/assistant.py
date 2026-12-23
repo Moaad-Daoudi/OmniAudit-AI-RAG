@@ -302,6 +302,8 @@ _STATES = {"rejeté": r"\brejete\w*", "approuvé": r"\bapprouve\w*"}
 
 
 _MONEY = re.compile(r"\b(?:euros?|EUR|dirhams?|MAD|dollars?|USD)\b|€", re.IGNORECASE)
+# « 104,187,00 » ou « 104,187.00 » : le modèle sépare parfois les milliers par une virgule.
+_GROUPED = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+)[.,](\d{2})(?![\d]|[.,]\d)")
 _ALL_FINE = re.compile(
     r"\b(?:aucun ecart non admis|aucun ecart n est (?:non admis|refuse)|ecarts (?:sont|ont ete) tous admis)\b"
 )
@@ -438,7 +440,10 @@ def build_graph(model: AssistantModel, control: bool = True, review: bool = True
             motif = args.get("motif") if args.get("motif") in MOTIFS else "pas_dans_les_documents"
             looked = [s for s in state["steps"] if s.outil not in ("controler", "relire")]
             inside = motif == "hors_sujet" and _TOPIC.search(plain(state["question"]))
-            if control and (inside or (motif == "pas_dans_les_documents" and len(looked) < 2 and not desk.several)):
+            if control and (
+                inside
+                or (motif == "pas_dans_les_documents" and len(looked) < 2 and not (desk.several or desk.no_letter))
+            ):
                 message = f"Avant de renoncer, essaie un de ces outils : {untried(state['steps'])}."
                 short = "La question porte bien sur la plateforme" if inside else "Une seule recherche ne suffit pas"
                 return refuse(state, name, "controler", message, short)
@@ -447,6 +452,7 @@ def build_graph(model: AssistantModel, control: bool = True, review: bool = True
         ids = re.findall(r"S\d+", " ".join(map(str, raw)) if isinstance(raw, list) else str(raw))
         text = str(args.get("reponse") or "")
         text = re.sub(r"\s*[\[(](?:S\d+(?:\s*,\s*)?)+[\])]", "", text).strip()
+        text = _GROUPED.sub(lambda m: m[1].replace(",", "") + "," + m[2], text)
         draft = {"reponse": text, "sources": list(dict.fromkeys(ids))}
         cited = [desk.sources[s] for s in draft["sources"] if s in desk.sources]
         if (
@@ -632,6 +638,8 @@ class Assistant:
             motif = result["motif"]
             if motif == "pas_dans_les_documents" and desk.several:
                 return Reponse(trouve=False, reponse=desk.several, motif="a_preciser", **common)
+            if motif == "pas_dans_les_documents" and desk.no_letter:
+                return Reponse(trouve=False, reponse=desk.no_letter, motif=motif, **common)
             read = [s for s in desk.sources.values() if s.genre != "regle"][:5]
             shown = read if motif == "pas_dans_les_documents" else []
             return Reponse(trouve=False, reponse=MOTIFS[motif], motif=motif, consultees=shown, **common)

@@ -97,6 +97,10 @@ démonstration. Les mêmes 24 questions, avant et après :
 | Réponses fausses | 7 | **0** |
 | Refus alors que la réponse existe | 4 | 4 |
 
+Deux petites corrections ont suivi : un montant écrit « 104,187,00 » est remis en « 104187,00 », et l'assistant dit clairement qu'il n'y a
+rien à contester au lieu de répondre qu'il n'a rien trouvé. Contrôle en un passage : 20 sur 24, sans réponse fausse, et 51 sur 61 avec
+7 réponses fausses, comme deux des trois passages du tableau.
+
 La correction est dans le code, pas dans la consigne. Une première version changeait la description des outils : elle faisait passer les
 61 questions de 53 à 47 réponses justes. Elle a été abandonnée. Le jeu a été mesuré après chaque version, sans lire ses erreurs.
 

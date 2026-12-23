@@ -253,10 +253,21 @@ def test_courrier_sans_ecart_a_verifier():
     assert "Retard" not in desk.letter.corps and "30,90 EUR" in desk.letter.corps
     assert "1 écart(s) à vérifier" in text
     clean = SCOPE.dossiers[0].model_copy(update={"ecarts": []})
-    with pytest.raises(ToolError, match="Aucun écart établi"):
+    with pytest.raises(ToolError, match="aucun écart n'est à contester"):
         Desk(SCOPE.model_copy(update={"dossiers": [clean], "dossier": "R1-a"}), Search(), PAGES).run(
             "preparer_courrier", {}
         )
+
+
+def test_rien_a_contester_est_dit_clairement():
+    clean = SCOPE.dossiers[0].model_copy(update={"ecarts": []})
+    scope = SCOPE.model_copy(update={"dossiers": [clean], "dossier": "R1-a"})
+    script = Script([("preparer_courrier", {})], give_up())
+    answer = Assistant(script, Search(), PAGES, open_first=False).ask(
+        Demande(question="Un courrier ?", perimetre=scope)
+    )
+    assert not answer.trouve and answer.courrier is None
+    assert answer.reponse == "Aucun courrier à préparer pour FA-R1-a : aucun écart n'est à contester."
 
 
 def test_trop_facture_sans_double_compte():
@@ -536,3 +547,16 @@ def test_un_filtre_que_la_question_ne_demande_pas_est_ignore():
     assert desk.run("lister_dossiers", {"ecart": "price_variance", "risque": "high"})[0] == whole
     desk = Desk(SCOPE, Search(), PAGES, question="Combien de dossiers ont un prix trop élevé ?")
     assert "(hausse de prix)" in desk.run("lister_dossiers", {"ecart": "price_variance"})[0]
+
+
+@pytest.mark.parametrize(
+    ("written", "shown"),
+    [
+        ("104,187,00 MAD", "104187,00 MAD"),
+        ("15,963.50 EUR.", "15963,50 EUR."),
+        ("1,234,567.89", "1234567,89"),
+        ("22392,00 MAD, puis 2,50 % et 4.2", "22392,00 MAD, puis 2,50 % et 4.2"),
+    ],
+)
+def test_les_milliers_separes_par_une_virgule_sont_remis_en_francais(written, shown):
+    assert module._GROUPED.sub(lambda m: m[1].replace(",", "") + "," + m[2], written) == shown

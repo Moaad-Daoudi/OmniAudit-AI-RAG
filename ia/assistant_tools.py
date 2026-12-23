@@ -326,6 +326,7 @@ class Desk:
     searches: dict[str, set[str]] = field(default_factory=dict)
     letter: Courrier | None = None
     several: str = ""  # à dire à la personne quand sa question désigne plusieurs dossiers
+    no_letter: str = ""  # à dire quand un courrier est demandé et qu'il n'y a rien à contester
 
     # ---------------------------------------------------------------- description pour le modèle
     def schemas(self) -> list[dict]:
@@ -917,7 +918,9 @@ class Desk:
         open_points = sum(e.verdict == "ambiguous" for e in d.ecarts)
         found = [e for e in contestables(d.ecarts) if e.verdict != "ambiguous"]
         if not found:
-            raise ToolError("Aucun écart établi à contester dans ce dossier : aucun courrier n'est utile.")
+            why = "un écart reste à vérifier par une personne" if open_points else "aucun écart n'est à contester"
+            self.no_letter = f"Aucun courrier à préparer pour {d.nom} : {why}."
+            raise ToolError(self.no_letter)
         invoice, order = d.valeur("facture", "invoice_number"), d.valeur("commande", "po_number")
         named = f" n° {invoice}" if invoice else ""
         items = []
